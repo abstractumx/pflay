@@ -25,7 +25,10 @@ Tokens live as CSS variables in `apps/web/src/app/globals.css` and are exposed t
 - Background `#000` with a faint grid. Dark only.
 - Fonts (`next/font/google` in `layout.tsx`): Rajdhani for headings (uppercase, wide tracking), JetBrains Mono for numbers and labels.
 - Corners at most `rounded-[2px]`.
-- Components: `src/components/ui.tsx` (`StatusPill`, `Card`, `SectionLabel`, `PageHeader` with optional sector code like "SEC-01 // Discovery", `SegmentMeter`, `CostMeter`) and `src/components/hud.tsx` (`HudBar`, `ScrambleText`, `Scope` radar, `useNow`).
+- Phase colors: `phaseColor` in `src/lib/journey.ts` gives each rail phase its color on the Journey Timeline; branches stay `--watch` yellow.
+- Shell: `AppShell.tsx` (numbered sector sidebar on `md+`, bottom tab bar below, `HudBar` on top) and `SubNav.tsx` (second column on `lg+`, a tab strip below that; Trips grouped into Live and Dossier, each row with a live detail from the store). `AlertTicker.tsx` scrolls live alerts on top of `/trips`.
+- Components: `src/components/ui.tsx` (`StatusPill`, `Card`, `SectionLabel`, `PageHeader` with optional sector code like "SEC-01 // Discovery", `SegmentMeter`, `CostMeter`) and `src/components/hud.tsx` (`HudBar`, `ScrambleText`, `Scope` radar, `useNow`). Trip widgets: `PhaseRail.tsx`, `FreeTime.tsx`.
+- Deleted nodes render struck through with their reason; manual nodes carry a "Manual" tag and attachments a paperclip count.
 - Icons: data carries string `IconName`s; `src/components/icons.ts` maps them to `lucide-react` components so data stays serializable.
 
 ## iOS: §4 tokens

@@ -166,6 +166,7 @@ apps/ios/
 │   │   ├── Cost/               §5.6
 │   │   ├── Incidents/          §5.7
 │   │   ├── StayChannel/        §5.11
+│   │   ├── Events/       new   §5.16 events between phases
 │   │   ├── Pack/         new   §5.13 pack inventory + declared sections
 │   │   ├── Archive/      new   §5.13 close-out
 │   │   ├── Emergency/    new   §5.14 emergency line
@@ -289,7 +290,7 @@ Port the web types one to one. Field names match `apps/web/src/lib/journey.ts` s
 
 ```swift
 enum NodeType: String, Codable, CaseIterable, Sendable {
-    case transit, stay, incident, encounter, expense, note, milestone
+    case transit, stay, incident, encounter, expense, note, milestone, event
 }
 
 enum AppleLink: String, Codable, Sendable {
@@ -304,7 +305,28 @@ enum PhaseID: String, Codable, CaseIterable, Sendable {
 }
 
 enum CostCategory: String, Codable, CaseIterable, Sendable {
-    case flight = "Flight", hotel = "Hotel", food = "Food", transport = "Transport", unexpected = "Unexpected"
+    case flight = "Flight", hotel = "Hotel", food = "Food", transport = "Transport", unexpected = "Unexpected",
+         activities = "Activities"
+}
+
+/// §5.16: what the traveller did between phases. Lives on a node with type == .event and manual == true.
+struct EventInfo: Codable, Hashable, Sendable {
+    enum Kind: String, Codable, CaseIterable, Sendable {
+        case social = "Social meeting", cinema = "Cinema", sport = "Sport", relax = "Relax", gym = "Gym",
+             club = "Club", restaurant = "Restaurant", museum = "Museum", show = "Show", tour = "Tour", custom = "Custom"
+    }
+    enum Payer: String, Codable, Sendable { case you = "You", partner = "Partner" }
+    var kind: Kind
+    var custom: String?             // name of a Custom event
+    var start: Date                 // events record what already happened: start <= now
+    var end: Date
+    var people: [String]            // each also becomes an encounter node with parentEvent
+    var payer: Payer
+    var payerName: String?
+    var recorded: Double?           // amount on the bill; your cash only when payer == .you
+    var planned: Bool               // extra spend you paid also sets cost (delta vs plan)
+    var gapID: String?              // free-time gap used: its minutes leave the time cost
+    var receipt: Bool               // a photo marked as the receipt
 }
 
 struct JourneyNode: Identifiable, Codable, Hashable, Sendable {
@@ -329,6 +351,8 @@ struct JourneyNode: Identifiable, Codable, Hashable, Sendable {
     var manual: Bool = false        // added by the traveller: only these can be deleted
     var deleted: Deletion?          // stays as a trace, leaves every total
     var attachments: [Attachment] = []
+    var event: EventInfo?           // §5.16, on .event nodes
+    var parentEvent: String?        // on encounter nodes written by an event
     var rateOverride: Double?       // EUR/h for this node only
     var source: String              // "Cirium", "Apple Pay", "You"
     var lane: Lane = .trunk
@@ -424,6 +448,12 @@ func isCash(_ n: JourneyNode) -> Bool {
     n.deleted == nil && n.state == .done && (n.amount ?? 0) > 0 && n.category != .flight && n.category != .hotel
 }
 
+/// Minutes inside events that used a free-time gap (§5.16): not time cost.
+func eventMinutes(inGap gapID: String, _ nodes: [JourneyNode]) -> Int {
+    nodes.filter { $0.deleted == nil && $0.event?.gapID == gapID }
+         .reduce(0) { $0 + max(0, Int($1.event!.end.timeIntervalSince($1.event!.start) / 60)) }
+}
+
 /// Gap buffer and status (§5.15): buffer = minutes left − minimum − walk.
 func buffer(_ g: Gap, left: Int? = nil) -> Int { (left ?? g.minutesLeft) - g.minimum - g.walk }
 func status(_ g: Gap, left: Int? = nil) -> GapStatus {
@@ -434,7 +464,7 @@ func status(_ g: Gap, left: Int? = nil) -> GapStatus {
 }
 ```
 
-`ledger(nodes, rates, tripType, liveWaitMin)` sums one line per done, non-deleted node with `waitMin > 0` (minutes × its rate), plus a live line for the current airside wait at the trip-type rate. Time and cash are never added into one charge: the "Together" figure is awareness only and Aether never bills it (§5.12). Read prices through `store.pricing`, never `store.rates`, so an archived trip never changes when a Profile rate does.
+`ledger(nodes, rates, tripType, liveWaitMin)` sums one line per done, non-deleted node with `waitMin > 0` (minutes × its rate), plus a live line for the current airside wait at the trip-type rate, minus the minutes of events that used that gap (`eventMinutes(inGap:)`). Time and cash are never added into one charge: the "Together" figure is awareness only and Aether never bills it (§5.12). Read prices through `store.pricing`, never `store.rates`, so an archived trip never changes when a Profile rate does.
 
 ## 7. Persistence and sync (CloudKit)
 
@@ -577,6 +607,7 @@ Each tab owns a `NavigationStack(path:)`. A `Router` (`@Observable`) holds the s
 | `.cost` | Cost dashboard | §5.6 | `/trips/cost` |
 | `.incidents` | Incident log | §5.7 | `/trips/incidents` |
 | `.stay` | Stay Channel | §5.11 | `/trips/stay` |
+| `.events` | Events | §5.16 | `/trips/events` |
 | `.pack` | Pack inventory + declared sections | §5.13 | `/trips/pack` |
 | `.archive(step:)` | Archive close-out | §5.13 | `/trips/archive` |
 | `.emergency(attach:)` | Emergency line (sheet, from SOS on every screen) | §5.14 | `/trips/emergency` |
@@ -616,7 +647,7 @@ Each screen below lists what to build, what it reads and writes, its states and 
 6. **Live status grid:** two columns of standard StatusCards: Flight, Weather, Bags, Hotel, Ground, Trip cost. Ordered by urgency; a card with news floats to the top with `Motion.smooth` and one glow pulse.
 7. **Trip vitals strip:** time in transit, carbon so far, stress score, budget variance; numeric.m with a sparkline (Swift Charts).
 8. **Recent incidents:** last 2 IncidentRows and "View log".
-9. **Mission links** to Journey, Cost, Incidents, Stay, Pack, Archive, each with a live count derived from nodes.
+9. **Trip sections**, grouped as on web (`components/SubNav.tsx`): **Live** (Incidents, Stay channel, Emergency) and **Dossier** (Journey timeline, Cost, Events, Pack, Archive), each row with a live detail derived from nodes. Web shows them as a second nav column instead of a list at the end of the Command Center.
 
 **Reads:** nodes (`tripTotals` for the cost card and vitals, incident nodes, Stay-origin node count), gate, decl, alerts. **Writes:** nothing directly; quick actions write through the screens they open.
 
@@ -723,11 +754,25 @@ Document vault (passport, visas, insurance) end-to-end encrypted, unlocked with 
 
 ### 10.15 Insights and Travel Atlas — §5.10 — `Features/Insights/`, `Features/Atlas/` — Partial
 
+Insights: every figure computed from archived trip history (frozen close-out records, web `lib/history.ts`) plus the live trip built from nodes and the ledger (web `lib/insights.ts`), with scope filters (year, trip, work/leisure, archived only): money split, cash vs time cost, estimate vs actual per trip, delay cost by cause, buffer used vs idle, claims and rewards, efficiency with its four inputs, repeat patterns, carbon by mode. Same as web: `app/insights/`.
+
 Atlas: year scrubber and stats strip; world heatmap (MapKit overlays or a pre-rendered country shape set) filled by days spent; region × month heatmap with countries-visited bars (Swift Charts `RectangleMark`); 52 × 7 travel-day calendar; progress per continent and goals; milestones linking to trips. Measure switch: days, spend, carbon. Share card "Year in Travel" with exact dates removed by default (`ImageRenderer` + `ShareLink`). All computed on device from trip history.
 
 ### 10.16 Profile — §5.9 — `Features/Profile/` — Partial
 
 Sections 01–07 with jump links: You (Sign in with Apple, iCloud sync status and devices, name and photo, documents as status only, masked loyalty numbers, companions), Travel defaults, Value of time (work €60/h, leisure €25/h, night 22:00–07:00 €80/h, with a delay calculator; writes `store.rates`), Alerts (Calm / Standard / Full; locked: cancellation, gate change under 45 min, missed-connection risk; optional: platform change, delay risk threshold default 30%, baggage, document expiry; each previews its banner and haptic), Journey and people, Apple permissions (one row per service: status, what it feeds, Enable or Revoke; Not asked rows ask only when Enable is pressed), Privacy (export my data, delete account with confirmation). If iCloud is off: "This device only, not syncing". A document within 6 months of expiry shows Watch and creates a reminder.
+
+### 10.17 Events — §5.16 — `Features/Events/` (new) — Missing
+
+What the traveller did between phases, each a Journey Timeline node, so there is no second ledger. Same as web: `app/trips/events/EventsSector.tsx`. Reachable from the Dossier links and from an Events mode in Explore (Aether records events; it does not sell tickets).
+
+**Layout:** "Log an event" button, then events newest first: kind and times, place, payer and amount, "Used free time" when linked to a gap, people chips linking to their encounter nodes, "On timeline" link, Delete.
+
+**Form:** title, kind (or Custom with its name), place (a Maps pin), start and end (local; start not later than now; inside the airside wait if a gap is used), people (Contacts picker or a name typed once), amount and payer (You or Partner), planned or extra, category for your cash (Activities, Food, Transport), notes, photos or video with one marked as the receipt (`PhotosPicker`), "used this free time". Validation errors in one line.
+
+**Writes:** one `.event` node (`manual = true`, `origin: .events`, `pending` until saved; `lane = .branch` if it replaced a planned block) and one encounter node per person with `parentEvent`. `amount`/`category` only when you paid; extra spend you paid also sets `cost`. `.success` haptic.
+
+**Rules:** time inside an event is not time cost; the gap card lists the events that used it. Delete asks for a reason and retires the event and its people as struck-through traces. After archive, nothing changes the frozen totals. The archive close-out shows count, Activities total, people and open receipts (you paid, no receipt).
 
 ## 11. Alerts and haptics
 
@@ -933,7 +978,7 @@ flowchart LR
   A[1 Store + models\nport from web] --> B[2 Journey Timeline\ngit-tree]
   B --> C[3 Command Center\nalerts, phase rail,\nfree time]
   C --> D[4 Cost + Incidents\nfrom nodes]
-  D --> E[5 Pack, declared\nsections, Archive]
+  D --> E[5 Events, Pack,\ndeclared sections,\nArchive]
   E --> F[6 Emergency line\n+ SOS everywhere]
   F --> G[7 Tests + widget\ntarget, Live Activity]
   G --> H[8 Sign in with Apple\n+ CloudKit sync]
@@ -942,9 +987,9 @@ flowchart LR
 
 1. **Store and models.** Add `Core/Store/TripStore.swift`, port the types in [§6](#6-data-model-in-swift), seed from sample data matching web `journey.ts`, move the gate simulation into the store, inject with `.environment`. Views stop reading `SampleData` directly.
 2. **Journey Timeline.** New `Features/Journey/`; graph, filters, expanded node, time-cost rail, deep links, add-node long-press. Remove `Features/Timeline/` once it ships.
-3. **Command Center.** Alert banner with lifecycle, phase rail, free time and gap cards, cards and vitals derived from nodes, mission links with live counts.
+3. **Command Center.** Alert banner with lifecycle, phase rail, free time and gap cards, cards and vitals derived from nodes, Live and Dossier section links with live details.
 4. **Cost and Incidents** derived from nodes; receipt scan writes expense nodes.
-5. **Pack, declared sections, Archive** with freeze at archive.
+5. **Events, Pack, declared sections, Archive** with freeze at archive.
 6. **Emergency line** sheet and SOS button on every tab root; demo never dials.
 7. **Test targets and the widget target** with the Live Activity on sample data.
 8. **Sign in with Apple and CloudKit** (needs the paid team, container, ADR 0005 for the sync choice).
@@ -961,8 +1006,11 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 - [ ] Connections and free time with live layover timer
 - [ ] Cost dashboard and incident log from nodes
 - [ ] Stay Channel writes nodes (`origin: .stay`)
+- [ ] Journey Now line: add manual nodes with photo/video attachments; delete manual nodes with a reason
+- [ ] Events (§5.16): event nodes, people as encounters, cash only when you paid, gap minutes leave time cost, delete retires people
 - [ ] Pack inventory, declared sections, root node detail
-- [ ] Archive three steps, frozen pricing
+- [ ] Archive three steps (with Events summary), frozen pricing
+- [ ] Insights computed from trip history plus the live trip, with scope filters
 - [ ] Emergency line, SOS everywhere, never dials in demo
 - [ ] Profile value of time writes `rates`; archived trips use `pricing`
 
@@ -972,7 +1020,8 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 
 - `tripTotals`, `ledger`, `rate(for:)` (night window edges 21:59, 22:00, 06:59, 07:00), `timeCost` rounding, `isCash` exclusions.
 - Gap `buffer`/`status` boundaries (buffer −1, 0, 44, 45; overnight; done).
-- Deleting a non-manual node is refused; a deleted node leaves every total.
+- Deleting a non-manual node is refused; a deleted node leaves every total; deleting an event retires its encounter nodes.
+- Event cash counts only when `payer == .you`; event minutes in a gap leave the live airside wait.
 - Archived trip prices with frozen rates after `rates` change.
 - Deep link parsing for every route in [§9.3](#93-deep-links--proposed).
 - UI: launch → Trips → gate alert appears after 5 s → "On timeline" opens the gate node.

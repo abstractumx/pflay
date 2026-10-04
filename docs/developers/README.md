@@ -46,6 +46,9 @@ Conventions:
 - One route per screen under `src/app/`. The page is a server component that exports `metadata`; its interactive part is a co-located `"use client"` component (for example `trips/CommandCenter.tsx`).
 - All trip state goes through the store (`src/lib/store.tsx`, `useTrip()`). Pages derive figures from timeline nodes and write events with `addNode(...)`. See [data-model.md](data-model.md).
 - Sample data uses fixed time strings so server and client render the same markup. Anything clock-based starts in a client effect.
+- **Times and ETAs come from `src/lib/schedule.ts` only.** Never type a time or ETA into a page; import it. Apple Maps links come from `appleMaps(to, mode, from)` there.
+- Every total skips `deleted` nodes. Read prices through the store's `pricing`, not `rates`.
+- When reading `<input type="file">`, copy the `FileList` into an array before clearing the input; a deferred state updater would read an empty list.
 - Computed SVG coordinates are rounded. Unrounded trigonometry differs between server and browser and breaks hydration.
 - Use the theme tokens and component classes in `globals.css`, never raw colors.
 

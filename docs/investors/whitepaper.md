@@ -43,6 +43,7 @@ Signature features, all designed and shown in the working prototypes:
 - **Live cost counter.** Estimate vs actual during the trip, from bookings, receipts and Apple Pay.
 - **Connections and free time.** Every gap between two fixed points, with a live layover timer and the buffer left after the walk to the gate.
 - **Stay Channel.** Direct messaging with the hotel or host, tied to the reservation, with structured requests (late check-out, airport pickup) and automatic "my flight is delayed" messages.
+- **Events.** Dinners, meetings, shows and tours between phases, logged on the same timeline: what the traveler paid lands on the cost dashboard, the people met become contacts to follow up, and time spent at an event is not counted as wasted waiting.
 - **Pack inventory and archive.** What left home is checked against what came back; a missing bag becomes an insurance-ready export.
 - **Emergency line.** One tap to the local emergency number and the traveler's own insurer, airline and consular lines.
 - **Travel Atlas.** A lifetime map of every trip, with a shareable "Year in Travel" card.
@@ -114,8 +115,8 @@ Competitor columns come from general product knowledge, not a fresh audit **[To 
 
 As of 2026-10-04, honestly:
 
-- Full product definition written (15 screen and flow sections, phases, metrics, design system).
-- **Working web prototype** of every core screen, including the Journey Timeline, cost, incidents, Stay Channel, pack and archive, phase rail and emergency line, on sample data.
+- Full product definition written (16 screen and flow sections, phases, metrics, design system).
+- **Working web prototype** of every core screen, including the Journey Timeline, cost, incidents, Stay Channel, events, pack and archive, phase rail, emergency line and insights computed from trip history, on sample data.
 - **Working iPhone prototype** of the main screens on sample data.
 - Backend architecture chosen; implementation not started.
 - No users, revenue or partner agreements yet.
@@ -125,7 +126,7 @@ As of 2026-10-04, honestly:
 | Phase | Window | Ships | Goal that unlocks the next phase |
 | --- | --- | --- | --- |
 | **MVP** | months 0–6 | iPhone: email import, Command Center, live alerts, Journey Timeline, incident and cost logging, document vault, Live Activities | **40%** of users open Aether on travel day |
-| **V1** | months 6–12 | Flight and hotel booking, true price, smart alternatives, debrief, Stay Channel, Atlas, Apple Watch | **15%** of tracked trips include an Aether booking |
+| **V1** | months 6–12 | Flight and hotel booking, true price, smart alternatives, debrief, Stay Channel, events, Atlas, Apple Watch | **15%** of tracked trips include an Aether booking |
 | **V2** | months 12–24 | Trains, cars, experiences; delay prediction; Mac, Vision Pro, CarPlay; business features | — |
 
 ## 12. How we measure success
