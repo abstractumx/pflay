@@ -15,4 +15,6 @@ Product definition: https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4
 | `infra/` | Docker and CI |
 | `docs/` | Whitepaper: developer track, investor track, ADRs ([docs/README.md](docs/README.md)) |
 
+Want to collaborate? See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
+
 Status: web and iOS clients run on sample data; backend not started. Details: [docs/developers/status-and-roadmap.md](docs/developers/status-and-roadmap.md).
