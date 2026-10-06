@@ -10,6 +10,7 @@ import {
 } from "@/lib/declarations";
 import { haptic } from "@/lib/haptics";
 import { useTrip } from "@/lib/store";
+import { incidentOf } from "@/lib/journey";
 
 const names: Record<SectionId, string> = { medical: "Medical", kids: "Kids", pets: "Pets", weapons: "Weapons" };
 
@@ -22,7 +23,8 @@ export default function Declarations() {
   const [entry, setEntry] = useState(examplePet.entry);
 
   const log = (title: string, detail: string, type: "note" | "incident" = "note") =>
-    addNode({ type, title, detail, place: "Pack inventory", coords: "—", source: "Pack inventory · private", origin: "/trips/pack", phase: "pack" });
+    addNode({ type, title, detail, place: "Pack inventory", coords: "—", source: "Pack inventory · private", origin: "/trips/pack", phase: "pack",
+      ...(type === "incident" ? { incident: incidentOf("Refusal at security", { payer: "Traveller", impact: "Safe" }) } : {}) });
   const mark = (id: SectionId, r: Review) => {
     haptic(r === "unreviewed" ? "selection" : "success");
     setDecl({ review: { ...review, [id]: r } });

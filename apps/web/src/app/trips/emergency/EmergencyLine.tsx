@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ambulance, ArrowUp, Link2, MapPin, MessageSquare, Paperclip, Phone, Video, WifiOff, X } from "lucide-react";
+import { Ambulance, ArrowUp, Landmark, Link2, Navigation, MapPin, MessageSquare, Paperclip, Phone, Video, WifiOff, X } from "lucide-react";
 import { StatusPill } from "@/components/ui";
-import { localEmergency, partnerLines, type PartnerLine } from "@/lib/emergency";
+import { localEmergency, nearestJails, partnerLines, type PartnerLine } from "@/lib/emergency";
+import { appleMaps } from "@/lib/schedule";
 import { useTrip } from "@/lib/store";
 import { haptic } from "@/lib/haptics";
 
@@ -128,6 +129,37 @@ export default function EmergencyLine() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section aria-label="Nearest jail" className="space-y-3">
+        <h2 className="hud-label flex items-center gap-3 text-label-2">
+          <span className="text-critical">{"//"}</span> Nearest jail <span className="h-px flex-1 bg-separator" aria-hidden />
+        </h2>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {nearestJails.map((j) => (
+            <article key={j.id} className="glass space-y-2 p-4" style={{ ["--b" as string]: "color-mix(in srgb, var(--critical) 55%, transparent)" }}>
+              <div className="flex flex-wrap items-start gap-2">
+                <Landmark size={14} className="mt-1 text-critical" aria-hidden />
+                <p className="flex-1 font-semibold">{j.name}</p>
+                <span className="hud-label border border-line px-1.5 py-0.5 text-label-2">{j.when}</span>
+              </div>
+              <p className="text-sm text-label-2">{j.address.split(", ").slice(1).join(", ")}</p>
+              <p className="font-mono text-[11px] uppercase text-label-3">
+                {j.distanceKm} km · {j.driveMin} min drive from {j.near} (Maps estimate) · {j.authority} · {j.phone}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a href={appleMaps(j.address, "drive")} target="_blank" rel="noreferrer" onClick={() => haptic("light")}
+                  className="hud-label inline-flex items-center gap-1.5 border border-critical/50 px-2.5 py-1.5 text-label hover:bg-critical/10">
+                  <Navigation size={12} /> Apple Maps
+                </a>
+                <Action icon={<Phone size={12} />} label="Call" onClick={() => show(`Would hand ${j.phone} to the Phone app. Works offline.`, `Called ${j.name} (demo)`)} />
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="font-mono text-[11px] uppercase text-label-3">
+          If someone on the trip is detained: call the consulate and the legal line above. Sample data, verify with local police.
+        </p>
       </section>
 
       {chatWith && (

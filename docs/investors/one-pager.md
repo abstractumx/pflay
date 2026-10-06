@@ -64,7 +64,7 @@ When you get home, your trip report is waiting: what you planned to spend and wh
 - Every delay and incident logged and priced, with compensation claims prefilled
 - A trip report you didn't have to build
 - A lifetime map of everywhere you've been
-- Your data in your own iCloud. Never sold.
+- Your travel record in your own iCloud. Never sold.
 
 ### Where we are
 
@@ -72,4 +72,4 @@ The product is designed end to end and running as a prototype on web and iPhone.
 
 **[To complete: rewards tiers, funding goal, timeline, team photo and story.]**
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-10-06

@@ -45,7 +45,7 @@ flowchart LR
   API --> WK
 ```
 
-The arrow that matters: **clients write the timeline to CloudKit, not to the backend.** The backend sees trip identifiers and live data, never the timeline itself (spec §9, [ADR 0002](../adr/0002-icloud-data-residency.md)).
+The arrow that matters: **clients write the timeline to CloudKit, not to the backend.** The backend sees trip identifiers and live data, never the timeline itself (spec §9, [ADR 0002](../adr/0002-icloud-data-residency.md)). One exception: bookings made through Explore are stored server-side with their travellers, so partner webhooks and admin tracking work ([ADR 0006](../adr/0006-bookings-stored-server-side.md)); hotel bookings keep the stay but no guest names ([ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)).
 
 ## Where data lives
 
@@ -74,12 +74,13 @@ Both clients have the same five tabs over one shared trip object: Explore, Trips
 | Persistence target | CloudKit JS for the timeline, REST for live data | CloudKit + offline cache in `Core/Persistence` |
 | Live behavior today | Simulated in the store (one gate change B38 → B42, raised as an alert in the ticker) | Simulated in views (`simulateGateChange()`) |
 | Times and ETAs | One module, `src/lib/schedule.ts`; walk and drive times are sample Apple Maps estimates (live ETAs need MapKit JS) | `SampleData`, relative to launch (target: `MKDirections`) |
+| Maps (Atlas, Explore route preview) | Projected on the server with d3-geo from the `world-atlas` 110m TopoJSON (`src/lib/worldmap.ts`); the client receives rounded SVG paths, never the TopoJSON | Not built (target: MapKit overlays or a pre-rendered shape set) |
 
-The web app is ahead: it has the shared store, the git-tree Journey Timeline with manual nodes and deletion, Events (§5.16), pack inventory, archive, declared sections, phase rail, connections and free time, the alert ticker, the emergency line and Insights computed from trip history. iOS has the earlier screen set. See [status-and-roadmap.md](status-and-roadmap.md).
+The web app is ahead: it has the shared store, the git-tree Journey Timeline with manual nodes and deletion, Events (§5.16), pack inventory, archive, declared sections, phase rail, connections and free time, the alert ticker, the emergency line (with nearest jail), structured incidents with claim states and status nodes, Insights computed from trip history and the Atlas world map. iOS has the earlier screen set. See [status-and-roadmap.md](status-and-roadmap.md).
 
 ## Backend
 
-Python / FastAPI with Postgres and Redis, run locally through Docker ([ADR 0003](../adr/0003-backend-stack.md)). The folder skeleton exists; there is no code yet.
+Python / FastAPI with Postgres and Redis, run locally through Docker ([ADR 0003](../adr/0003-backend-stack.md)). The first slice runs: search and booking. `POST /v1/search` fans out to every partner of a category (sandbox, Duffel, Ticketmaster) and merges their offers; `POST /v1/checkout` returns the partner's checkout URL (payment never reaches Aether); bookings come back through `POST /v1/webhooks/{partner}` (signature checked, replays ignored), the partner's status API on return, a reconcile loop, or manual confirmation for deep-link partners. Settings default to SQLite and an in-memory cache; Postgres and Redis take over through `DATABASE_URL` / `REDIS_URL` (`infra/docker/compose.yml`). Dev auth is an `X-Dev-User` header until Sign in with Apple is wired. The OpenAPI contract is exported to `shared/api-contracts/openapi.json`. Details in [status-and-roadmap.md](status-and-roadmap.md#backend-backend--in-progress).
 
 ```
 backend/app/
@@ -101,12 +102,12 @@ backend/app/
 | `costs` | Receipt parsing, currency conversion | MVP |
 | `notifications` | Push, Live Activity updates, throttling (§6 rules) | MVP |
 | `search` | Multi-modal search, true price, smart alternatives | V1 |
-| `booking` | Orchestration across suppliers, payments, holds | V1 |
+| `booking` | Hand-off to the partner's checkout (hosted or deep link; payment and card data stay with the partner), bookings returned by webhook, status API or manual confirmation | V1 |
 | `stay_channel` | Guest ↔ property relay, routing, escalation | V1 |
 | `wallet` | Pass generation and updates | V1 |
 | `debrief`, `insights`, `atlas` | Post-trip report, analytics, Travel Atlas | V1 |
 
-**Open conflict.** Several domain READMEs (`trips`, `costs`, `wallet`, `debrief`, `atlas`, `insights`) predate the iCloud decision and describe storing personal records server-side. Under ADR 0002 these domains must either work on data the client sends for one request and discard it, or move to the client. Resolve this per domain before writing its models.
+**Open conflict.** Several domain READMEs (`trips`, `costs`, `wallet`, `debrief`, `atlas`, `insights`) predate the iCloud decision and describe storing personal records server-side. Under ADR 0002 these domains must either work on data the client sends for one request and discard it, or move to the client. Resolve this per domain before writing its models. Bookings are settled: [ADR 0006](../adr/0006-bookings-stored-server-side.md) keeps them server-side with their travellers.
 
 ## Live update flow
 
@@ -126,10 +127,10 @@ sequenceDiagram
   W->>R: store new status, diff vs previous
   W->>N: emit "gate change" event
   N->>A: push + Live Activity update (.warning haptic)
-  A->>C: write incident node to the Journey Timeline
+  A->>C: write status node (incident if the buffer is under 45 min)
 ```
 
-The client, not the server, writes the timeline node, so personal history stays in iCloud.
+The client, not the server, writes the timeline node, so personal history stays in iCloud. A gate change is a `status` node on the flight; it becomes an incident only if it hurt (tight buffer, missed bag or money spent), per `gateChangeQualifies` in the web model.
 
 ## Decisions
 
@@ -139,5 +140,7 @@ The client, not the server, writes the timeline node, so personal history stays 
 | [0002](../adr/0002-icloud-data-residency.md) | Personal data in the user's CloudKit private DB; Sign in with Apple only |
 | [0003](../adr/0003-backend-stack.md) | Backend in Python / FastAPI with Postgres and Redis |
 | [0004](../adr/0004-journey-timeline-single-record.md) | The Journey Timeline is the single record every screen derives from |
+| [0006](../adr/0006-bookings-stored-server-side.md) | Bookings, travellers included, are stored on Aether's server; payment stays with the partner |
+| [0007](../adr/0007-hotel-search-merge-and-stay-data.md) | Hotel search merges the same property across partners; hotel bookings keep no guest names; photos that may not be hotlinked are served from Aether's copy |
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-10-06

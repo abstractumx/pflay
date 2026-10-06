@@ -2,18 +2,22 @@
 
 import { useState } from "react";
 import { Card, SectionLabel } from "@/components/ui";
-import { atlas } from "@/lib/data";
+import { atlasYears as years, daysByCountry, flightsFor, regionStats, visitsFor, type AtlasYear } from "@/lib/atlas";
 import { haptic } from "@/lib/haptics";
+import { MAP_H, MAP_W, type CountryPath } from "@/lib/worldmap";
 
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const years = ["2024", "2025", "2026", "All time"] as const;
 
 // Travel Atlas. Spec: product doc §5.10.
-export default function Atlas() {
-  const [year, setYear] = useState<(typeof years)[number]>("2026");
+export default function Atlas({ paths }: { paths: CountryPath[] }) {
+  const [year, setYear] = useState<AtlasYear>("2026");
   const [selected, setSelected] = useState<string | null>(null);
 
-  const peak = Math.max(...atlas.flatMap((r) => r.daysByMonth));
+  const visits = visitsFor(year);
+  const atlas = regionStats(visits);
+  const countries = daysByCountry(visits);
+
+  const peak = Math.max(1, ...atlas.flatMap((r) => r.daysByMonth));
   const visited = atlas.reduce((s, r) => s + r.visited, 0);
   const total = atlas.reduce((s, r) => s + r.total, 0);
   const days = atlas.flatMap((r) => r.daysByMonth).reduce((a, b) => a + b, 0);
@@ -22,7 +26,7 @@ export default function Atlas() {
     <div className="space-y-6">
       <div role="radiogroup" aria-label="Year" className="flex max-w-md border border-line p-0.5">
         {years.map((y) => (
-          <button key={y} role="radio" aria-checked={year === y} onClick={() => { haptic("selection"); setYear(y); }}
+          <button key={y} role="radio" aria-checked={year === y} onClick={() => { haptic("selection"); setYear(y); setSelected(null); }}
             className={`hud-label flex-1 py-2 ${year === y ? "bg-live/15 text-live" : "text-label-2 hover:text-label"}`}>
             {y}
           </button>
@@ -32,8 +36,10 @@ export default function Atlas() {
       <div className="grid grid-cols-3 gap-3">
         <Stat value={`${visited}`} label={`of ${total} countries`} />
         <Stat value={`${days}`} label="days abroad" />
-        <Stat value="38" label="flights" />
+        <Stat value={`${flightsFor(year)}`} label="flights" />
       </div>
+
+      <WorldMap paths={paths} countries={countries} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card className="space-y-3">
@@ -76,6 +82,53 @@ export default function Atlas() {
       </div>
       <p className="text-sm text-label-3">Illustrative sample data</p>
     </div>
+  );
+}
+
+function WorldMap({ paths, countries }: { paths: CountryPath[]; countries: Map<string, { name: string; days: number }> }) {
+  const [focus, setFocus] = useState<string | null>(null);
+  const peak = Math.max(1, ...[...countries.values()].map((c) => c.days));
+  const shown = focus ? countries.get(focus) : undefined;
+  const pick = (id: string) => { if (id !== focus) haptic("selection"); setFocus(id); };
+
+  return (
+    <Card className="space-y-3">
+      <SectionLabel code={`${countries.size} visited`}>World coverage</SectionLabel>
+      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block h-auto w-full" role="group" aria-label="World map of visited countries">
+        {paths.map((c) => {
+          const v = countries.get(c.id);
+          if (!v) return <path key={c.id} d={c.d} fill="var(--inset)" stroke="var(--line)" strokeWidth={0.5} aria-hidden />;
+          return (
+            <path
+              key={c.id}
+              d={c.d}
+              role="button"
+              tabIndex={0}
+              aria-label={`${v.name}: ${v.days} days`}
+              onMouseEnter={() => pick(c.id)}
+              onFocus={() => pick(c.id)}
+              onClick={() => pick(c.id)}
+              stroke={focus === c.id ? "var(--live)" : "var(--line)"}
+              strokeWidth={focus === c.id ? 1.5 : 0.5}
+              className="cursor-pointer outline-none motion-safe:transition-[fill]"
+              style={{ fill: `color-mix(in srgb, var(--accent) ${Math.round(25 + 75 * (v.days / peak))}%, transparent)` }}
+            />
+          );
+        })}
+      </svg>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="min-h-6 text-sm">
+          {shown ? <><span>{shown.name}</span> <span className="num text-label-2">· {shown.days} days</span></> : <span className="text-label-3">Hover or tap a highlighted country</span>}
+        </p>
+        <div className="flex items-center gap-2 text-xs text-label-2">
+          Fewer days
+          {[0.25, 0.44, 0.63, 0.81, 1].map((o) => (
+            <span key={o} className="size-3.5 rounded-[1px]" style={{ background: `color-mix(in srgb, var(--accent) ${o * 100}%, transparent)` }} />
+          ))}
+          More days
+        </div>
+      </div>
+    </Card>
   );
 }
 

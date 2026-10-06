@@ -2,14 +2,16 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Review, SectionId, WeaponStatus } from "@/lib/declarations";
-import { journey, type JourneyNode, type PhaseId } from "@/lib/journey";
+import { gateChangeQualifies, incidentOf, isOpenIncident, journey, type JourneyNode, type PhaseId } from "@/lib/journey";
 import { haptic } from "@/lib/haptics";
-import { airsideWaitMinutes, gates, sched } from "@/lib/schedule";
+import { airsideWaitMinutes, boardingInMinutes, gates, sched } from "@/lib/schedule";
+
+const phaseOrder: PhaseId[] = ["plan", "pack", "preflight", "flight", "arrival", "ontrip", "prereturn", "return", "close"];
 
 // One trip store: the Journey Timeline's nodes are the single record every page reads from and writes to.
 
 export type NewNode = Omit<JourneyNode, "id" | "time" | "utc" | "state" | "lane" | "links" | "phase"> &
-  Partial<Pick<JourneyNode, "links" | "phase" | "lane">> & { at?: string }; // `at` = local HH:MM, defaults to now
+  Partial<Pick<JourneyNode, "links" | "phase" | "lane" | "state">> & { at?: string }; // `at` = local HH:MM, defaults to now; state defaults to "done"
 
 export interface Declarations {
   review: Record<SectionId, Review>;
@@ -89,10 +91,14 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
     const now = clock();
     const time = at ?? now.time;
     const utc = at ? `${hhmm((Number(at.slice(0, 2)) * 60 + Number(at.slice(3, 5)) - 120 + 1440) % 1440)}Z` : now.utc;
-    const node: JourneyNode = { lane: 0, links: [], phase: "preflight", ...rest, id, time, utc, state: "done" };
+    const node: JourneyNode = { lane: 0, links: [], phase: "preflight", ...rest, id, time, utc, state: rest.state ?? "done" };
     setNodes((list) => {
       // Chronological: before the first later node, and never after the first upcoming one.
-      const i = list.findIndex((x) => x.state === "upcoming" || x.time > time);
+      // An upcoming node (a booked train) goes before the first upcoming node of a later phase.
+      const later = (p: PhaseId) => phaseOrder.indexOf(p) > phaseOrder.indexOf(node.phase);
+      const i = node.state === "upcoming"
+        ? list.findIndex((x) => x.state === "upcoming" && later(x.phase))
+        : list.findIndex((x) => x.state === "upcoming" || x.time > time);
       return i === -1 ? [...list, node] : [...list.slice(0, i), node, ...list.slice(i)];
     });
     return id;
@@ -130,10 +136,14 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
       }]);
       setNodes((list) => {
         const i = list.findIndex((n) => n.id === "n11");
+        // A gate change is a status change on the flight unless it hurt (tight buffer, missed bag, money spent).
+        const bufferAfter = boardingInMinutes - 15 - gates.B42.walkMin;
+        const promoted = gateChangeQualifies(bufferAfter);
         const node: JourneyNode = {
-          id: "gate", time: "11:41", utc: "09:41Z", type: "incident", title: "Gate B38 → B42",
-          detail: "Reassigned · +86 m walk · boarding time unchanged", place: "Malpensa T1 airside",
+          id: "gate", time: "11:41", utc: "09:41Z", type: promoted ? "incident" : "status", statusOf: "n12", title: "Gate B38 → B42",
+          detail: `Status change · +${gates.B42.distanceM - gates.B38.distanceM} m walk · boarding time unchanged · buffer ${bufferAfter} min`, place: "Malpensa T1 airside",
           coords: "45.6318N 008.7262E", source: "Cirium", lane: 0, state: "done", links: ["Wallet"], phase: "preflight",
+          ...(promoted ? { incident: incidentOf("Delay", { impact: "Tight", payer: "Unknown" }) } : {}),
         };
         const updated = list.map((n) => (n.id === "n11" ? { ...n, detail: "Gate B42 · group 2 · seat 4A", place: "Gate B42" } : n));
         return [...updated.slice(0, i), node, ...updated.slice(i)];
@@ -233,3 +243,12 @@ const minOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slic
 export const eventMinutes = (n: JourneyNode) => (n.event ? Math.max(0, minOf(n.event.end) - minOf(n.event.start)) : 0);
 export const eventMinutesInGap = (nodes: JourneyNode[], gapId: string) =>
   nodes.filter((n) => n.event?.gapId === gapId && !n.deleted).reduce((s, n) => s + eventMinutes(n), 0);
+
+// Incident figures: cash stays cash; time is minutes × the trip's rate (frozen once archived), never billed.
+export function incidentTotals(nodes: JourneyNode[], rates: Rates, tripType: TripType) {
+  const list = nodes.filter((n) => n.type === "incident" && !n.deleted);
+  const cash = list.reduce((s, n) => s + (n.amount ?? 0), 0);
+  const priced = list.map((n) => ({ node: n, minutes: n.waitMin ?? 0, rate: rateFor(n, rates, tripType), time: timeCost(n.waitMin ?? 0, rateFor(n, rates, tripType)) }));
+  const time = priced.reduce((s, p) => s + p.time, 0);
+  return { list: priced, cash, time, timeMin: priced.reduce((s, p) => s + p.minutes, 0), open: list.filter(isOpenIncident).length };
+}

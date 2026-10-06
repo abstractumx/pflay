@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Explore" };
 export default function ExplorePage() {
   return (
     <>
-      <PageHeader code="SEC-01 // Discovery" title="Explore" subtitle="Every mode, true price upfront" />
+      <PageHeader code="SEC-01 // Discovery" title="Explore" subtitle="Live partner inventory · book at the partner, tracked here" />
       <Explore />
     </>
   );

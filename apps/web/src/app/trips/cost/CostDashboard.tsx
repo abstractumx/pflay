@@ -8,7 +8,7 @@ import { categories, estimate } from "@/lib/data";
 import { euro } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { useNow } from "@/components/hud";
-import { ledger, liveWait, useTrip } from "@/lib/store";
+import { incidentTotals, ledger, liveWait, useTrip } from "@/lib/store";
 
 // Cost dashboard: every amount on the Journey Timeline. Spec: product doc §5.6.
 export default function CostDashboard() {
@@ -38,6 +38,7 @@ export default function CostDashboard() {
           <span className="text-label-3">Not included in these totals.</span>
           <Link href="/trips/journey" className="hud-label ml-auto text-live">Ledger on timeline →</Link>
         </p>
+        <IncidentLine />
         <section className="space-y-3">
           <SectionLabel>By category</SectionLabel>
           <div className="glass divide-y divide-separator">
@@ -66,7 +67,7 @@ export default function CostDashboard() {
             const c = categories.find((cat) => cat.name === e.category) ?? categories[4];
             const Icon = icons[c.icon];
             return (
-              <li key={e.id} className="flex items-center gap-3 px-4 py-3 animate-[rise_0.3s_ease-out]">
+              <li key={e.id} id={`spend-${e.id}`} className="scroll-mt-24 flex items-center gap-3 px-4 py-3 target:bg-live/10 animate-[rise_0.3s_ease-out]">
                 <Icon size={18} style={{ color: c.color }} aria-hidden />
                 <div className="flex-1">
                   <p>{e.title}</p>
@@ -82,5 +83,20 @@ export default function CostDashboard() {
         </ul>
       </section>
     </div>
+  );
+}
+
+// Incidents on the dashboard: cash is already in the totals above; time stays non-cash.
+function IncidentLine() {
+  const { nodes, pricing: { rates, tripType } } = useTrip();
+  const t = incidentTotals(nodes, rates, tripType);
+  return (
+    <p className="flex flex-wrap items-center gap-2 border border-line px-3 py-2 text-sm">
+      <span className="hud-label text-label-2">Incidents</span>
+      <span className="num">cash {euro(t.cash)}</span>
+      <span className="num text-watch">· time {euro(t.time)} ({t.timeMin} min, non-cash)</span>
+      <span className="text-label-3">· {t.open} open</span>
+      <Link href="/trips/incidents" className="hud-label ml-auto text-live">Incident log →</Link>
+    </p>
   );
 }

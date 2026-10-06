@@ -4,6 +4,8 @@ import Link from "next/link";
 import { SectionLabel, StatusPill } from "@/components/ui";
 import { status, tripGaps } from "@/lib/gaps";
 import { useTrip } from "@/lib/store";
+import { isOpenIncident } from "@/lib/journey";
+import { useBookings } from "@/lib/useBookings";
 
 type Level = "critical" | "watch" | "info";
 interface Action { id: string; level: Level; label: string; context: string; action?: { label: string; href: string }; detail: string }
@@ -14,7 +16,8 @@ const levelText: Record<Level, string> = { critical: "Now", watch: "Soon", info:
 // What the traveller still has to do, most urgent first. Derived from the trip's gaps
 // (open "todo" items, ranked by the gap's buffer) and the declared sections not yet reviewed.
 export default function ActionQueue() {
-  const { decl } = useTrip();
+  const { decl, nodes } = useTrip();
+  const { data: bookings } = useBookings(); // backend offline → no booking actions, nothing else changes
 
   const actions: Action[] = [
     ...tripGaps.filter((g) => !g.done).flatMap((g) => {
@@ -28,11 +31,24 @@ export default function ActionQueue() {
       id: `decl-${k}`, level: "watch" as Level, label: `${k[0].toUpperCase()}${k.slice(1)} section not reviewed`, context: "Pack · declared sections",
       action: { label: "Pack inventory", href: "/trips/pack" }, detail: "#phase-rail",
     })),
+    // Open incidents keep the trip out of a clean archive: resolve them with a disposition.
+    ...nodes.filter(isOpenIncident).map((n) => ({
+      id: `inc-${n.id}`, level: (n.incident?.severity === "Critical" || n.incident?.severity === "High" ? "critical" : "watch") as Level,
+      label: `Resolve: ${n.title}`, context: `Incident · ${n.incident?.state ?? "Open"} · ${n.time}`,
+      action: { label: "Incident log", href: `/trips/incidents#incident-${n.id}` }, detail: `/trips/journey#node=${n.id}`,
+    })),
+    // A partner changed or cancelled a booking: check it and rebook or claim the refund.
+    ...(bookings ?? []).filter((b) => b.status === "changed" || b.status === "cancelled").map((b) => ({
+      id: `bk-${b.id}`, level: (b.status === "cancelled" ? "critical" : "watch") as Level,
+      label: `${b.status === "cancelled" ? "Cancelled" : "Changed"} by ${b.partner_name}: ${b.title}`,
+      context: `Booking · ${b.confirmation_code ?? b.partner_ref}`,
+      action: { label: "Booking", href: `/trips/bookings/${b.id}` }, detail: `/trips/bookings/${b.id}`,
+    })),
   ].sort((a, b) => rank[a.level] - rank[b.level]);
 
   return (
     <section aria-label="Actions" className="space-y-3">
-      <SectionLabel code="02">Actions · {actions.length} open</SectionLabel>
+      <SectionLabel code="03">Actions · {actions.length} open</SectionLabel>
       {actions.length === 0 ? (
         <p className="glass px-4 py-3 text-sm text-label-2">Nothing to do right now.</p>
       ) : (

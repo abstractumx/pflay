@@ -1,0 +1,77 @@
+LINKEDIN POST · THE ORIGIN STORY (24 HOURS AFTER A LONG TRIP)
+=============================================================
+
+A personal post: why Aether exists, how the front end was built in 24 hours, a call for
+feedback, a demo for anyone curious, and the plan for the Apple apps.
+
+Fill in the [placeholders] with real details from your trip: real moments beat general
+statements. Delete any example line that didn't happen to you.
+Suggested images: Command Center (7.08.52), Journey Timeline (7.09.50), Incidents (7.09.05).
+
+
+------------------------------------------------------------------
+LONG VERSION (about 1,500 characters with placeholders filled)
+------------------------------------------------------------------
+
+I just came back from a long trip: [number] flights, [number] cities, [number] days.
+
+Booking it was easy. Living it wasn't.
+
+[One real moment, for example: a gate change I found out about at the wrong gate. A transfer that waited at the other terminal. Hours of waiting that nobody counted.]
+
+Every app I used stopped at the booking. None of them told me what was happening next, what a delay was costing me, or who should pay for it.
+
+So when I landed, I started building the app I wanted on that trip.
+
+24 hours later, the front end of Aether is up:
+→ a Command Center that runs the trip live: flight, gate, countdown, the next thing to do
+→ a timeline where every deviation from the plan is logged with its time and its cost
+→ an incident log: what it cost, who pays, what it breaks next
+→ one search for flights, hotels, trains, cars, rides and events, booked at the partner
+→ your personal travel record kept in your own iCloud, not on our servers
+
+It runs on sample data for now. It's a first version, and I want honest feedback before going further.
+
+Three ways to help:
+1. Tell me what's missing, or wrong, from your own worst trip.
+2. Want to see how the web app works? Comment "demo" and I'll walk you through it.
+3. Next comes the Apple ecosystem: iPhone first, then Apple Watch, Mac and iPad, with Sign in with Apple, iCloud sync and Live Activities on the lock screen. If you build for Apple platforms, I'd love to talk.
+
+#travel #traveltech #buildinpublic #startup #ios #apple
+
+
+------------------------------------------------------------------
+SHORT VERSION (about 520 characters)
+------------------------------------------------------------------
+
+After a long trip ([number] flights, [number] days), I realised every travel app stops at the booking. Nobody runs the trip itself.
+
+So I built the front end of Aether in 24 hours: a live Command Center, a timeline of every delay and its cost, and one search for flights, hotels, trains, cars and rides.
+
+It's a first version on sample data. I'd love your feedback.
+
+Comment "demo" to see how the web app works. Next: iPhone, Apple Watch and Mac apps. Apple developers, let's talk.
+
+#traveltech #buildinpublic #apple
+
+
+------------------------------------------------------------------
+FIRST COMMENT (post it yourself right after publishing)
+------------------------------------------------------------------
+
+For the curious, what's under the hood:
+- Web: Next.js 16, React 19, TypeScript, Tailwind.
+- Backend: Python / FastAPI for search and booking.
+- Apple: a SwiftUI iPhone app already has the first screens; Sign in with Apple and iCloud
+  (CloudKit) sync are next.
+Prices come from sandbox partners for now, clearly labelled on screen.
+Feedback welcome here or in a message.
+
+
+------------------------------------------------------------------
+REPLY TO PEOPLE WHO COMMENT "DEMO"
+------------------------------------------------------------------
+
+Thanks [name]! Happy to show you. It's a 15-minute walkthrough of the web app: a sample
+Milan → New York trip from the airport to the hotel, including a delay and how Aether logs it.
+Does [day] at [time] work, or would you like a short screen recording instead?

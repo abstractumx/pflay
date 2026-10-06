@@ -291,6 +291,7 @@ Port the web types one to one. Field names match `apps/web/src/lib/journey.ts` s
 ```swift
 enum NodeType: String, Codable, CaseIterable, Sendable {
     case transit, stay, incident, encounter, expense, note, milestone, event
+    case status                     // a status change (gate, platform) that did not hurt; not an incident
 }
 
 enum AppleLink: String, Codable, Sendable {
@@ -329,6 +330,32 @@ struct EventInfo: Codable, Hashable, Sendable {
     var receipt: Bool               // a photo marked as the receipt
 }
 
+/// §5.7: something that changed cost, time, inventory or safety. Lives on a node with type == .incident.
+struct IncidentInfo: Codable, Hashable, Sendable {
+    enum Kind: String, Codable, CaseIterable, Sendable {
+        case delay = "Delay", cancellation = "Cancellation", missedConnection = "Missed connection", bag = "Bag",
+             medical = "Medical", theft = "Theft", refusal = "Refusal at security", other = "Other"
+    }
+    enum Severity: String, Codable, Sendable { case low = "Low", medium = "Medium", high = "High", critical = "Critical" }
+    enum Payer: String, Codable, Sendable { case traveller = "Traveller", airline = "Airline", insurer = "Insurer", unknown = "Unknown" }
+    enum Impact: String, Codable, Sendable { case safe = "Safe", tight = "Tight", blocked = "Blocked" }   // on the next phase
+    enum State: String, Codable, CaseIterable, Sendable {
+        case open = "Open", needsDocument = "Needs document", claimDrafted = "Claim drafted",
+             withInsurer = "With insurer", resolved = "Resolved"
+    }
+    enum Disposition: String, Codable, CaseIterable, Sendable {
+        case refunded = "Refunded", claimed = "Claimed", absorbed = "Absorbed", falseAlarm = "False alarm"
+    }
+    var kind: Kind
+    var severity: Severity          // default from kind + impact (web defaultSeverity)
+    var payer: Payer = .unknown
+    var impact: Impact = .safe
+    var state: State = .open
+    var disposition: Disposition?   // required once resolved
+    var pinned = false              // pinned to the Emergency line
+    var packDiff = false            // pack diff attached to the claim
+}
+
 struct JourneyNode: Identifiable, Codable, Hashable, Sendable {
     enum Lane: Int, Codable, Sendable { case trunk = 0, branch = 1 }
     enum State: String, Codable, Sendable { case done, upcoming }
@@ -353,6 +380,8 @@ struct JourneyNode: Identifiable, Codable, Hashable, Sendable {
     var attachments: [Attachment] = []
     var event: EventInfo?           // §5.16, on .event nodes
     var parentEvent: String?        // on encounter nodes written by an event
+    var incident: IncidentInfo?     // §5.7, on .incident nodes
+    var statusOf: String?           // on .status nodes: the node whose status changed
     var rateOverride: Double?       // EUR/h for this node only
     var source: String              // "Cirium", "Apple Pay", "You"
     var lane: Lane = .trunk
@@ -391,6 +420,8 @@ struct Branch: Identifiable, Codable, Hashable, Sendable {
 **Web uses strings for time, iOS uses `Date`.** Web keeps `time`/`utc` as fixed strings so server and browser render identical markup. iOS has no such constraint: store the instant plus the place's time zone, and format "08:52 · 06:52Z" at display time (§4: local time with the UTC offset in tertiary text).
 
 `amount` and `cost` stay separate on purpose: a €18 meal during a delay is €18 of spend and +€18 against the plan; a planned €22 shuttle is spend with no delta.
+
+**Incident rules** (port from web `journey.ts`): severity defaults from kind and impact (`Blocked` → Critical; Medical, Theft, Refusal, Missed connection, Cancellation → High; Delay and Bag → High when Tight, else Medium; others Low). A gate or platform change is a `.status` node with `statusOf` unless it hurt (`gateChangeQualifies`: buffer under 45 min, missed bag or cash spent). `isOpenIncident` (not deleted, not resolved) blocks a clean archive; `isSafetyIncident` (Medical, Theft or pinned) shows the Emergency line. `incidentTotals` (in [§6.3](#63-derived-figures)) gives incident cash, time cost at the trip rate, minutes and open count; time is never billed.
 
 Phase colors (timeline trunk, markers, phase headers; deviation branches stay yellow), same values as web `phaseColor`:
 
@@ -461,6 +492,27 @@ func status(_ g: Gap, left: Int? = nil) -> GapStatus {
     if g.kind == .overnight { return .overnight }
     let b = buffer(g, left: left)
     return b < 0 ? .missed : b < 45 ? .tight : .safe
+}
+
+/// Incidents (§5.7): cash stays cash; time is minutes × the node's rate, never billed.
+struct IncidentTotals { var cash: Double; var time: Int; var minutes: Int; var open: Int }
+
+func isOpenIncident(_ n: JourneyNode) -> Bool {
+    n.type == .incident && n.deleted == nil && n.incident?.state != .resolved
+}
+
+func incidentTotals(_ all: [JourneyNode], rates: Rates, tripType: TripType) -> IncidentTotals {
+    let list = all.filter { $0.type == .incident && $0.deleted == nil }
+    return IncidentTotals(
+        cash: list.reduce(0) { $0 + ($1.amount ?? 0) },
+        time: list.reduce(0) { $0 + timeCost(minutes: $1.waitMin ?? 0, rate: rate(for: $1, rates: rates, tripType: tripType)) },
+        minutes: list.reduce(0) { $0 + ($1.waitMin ?? 0) },
+        open: list.filter(isOpenIncident).count)
+}
+
+/// A gate or platform change is an incident only if it hurt.
+func gateChangeQualifies(bufferMin: Int, missedBag: Bool = false, cash: Double = 0) -> Bool {
+    bufferMin < 45 || missedBag || cash > 0
 }
 ```
 
@@ -640,14 +692,16 @@ Each screen below lists what to build, what it reads and writes, its states and 
 **Layout, top to bottom:**
 
 1. **Alert banner** for live alerts ([§11.1](#111-alert-lifecycle)), above everything, collapsing away when none is left. Web: `components/AlertTicker.tsx`.
-2. **Mission header:** trip name (display.hero), current leg ("MXP → JFK · Leg 2 of 5"), countdown to the next critical moment in numeric.xl ("Boarding in 42 min"). Background: destination photo under glass.ultraThin.
+2. **Flight status header:** web now shows the flight itself instead of a trip title and leg code: flight number, status, gate, departure and arrival (web `flight` in `lib/data.ts`), and the route from `route` in `lib/schedule.ts` ("Nonstop · AZ 610", or each hub with inbound arrival, connecting flight and layover, tight under 60 min, plus total distance and ETE). Then the countdown to the next critical moment in numeric.xl ("Boarding in 42 min"). Background: destination photo under glass.ultraThin.
 3. **Now card,** pinned and expanded: the next action only ("Go to Gate B42, 9 min walk. Boarding 14:05."), a map snippet (`Map` from MapKit) and one primary button: Navigate (opens Apple Maps walking directions, [§12.6](#126-location-and-maps)) or Show boarding pass (Wallet).
 4. **Phase rail** (§5.14, [§10.12](#1012-phase-rail--514--featurescommandcenterphaserail--missing)).
 5. **Connections and free time** (§5.15, [§10.13](#1013-connections-and-free-time--515--featurescommandcenterfreetime--missing)).
-6. **Live status grid:** two columns of standard StatusCards: Flight, Weather, Bags, Hotel, Ground, Trip cost. Ordered by urgency; a card with news floats to the top with `Motion.smooth` and one glow pulse.
+6. **Live status grid:** two columns of compact StatusCards: Flight, Weather, Bags, Hotel, Ground, Trip cost (web `useLiveCards()` in `lib/live.ts`; web also repeats them in the HUD bar on every page). Ordered by urgency; a card with news floats to the top with `Motion.smooth` and one glow pulse.
 7. **Trip vitals strip:** time in transit, carbon so far, stress score, budget variance; numeric.m with a sparkline (Swift Charts).
 8. **Recent incidents:** last 2 IncidentRows and "View log".
 9. **Trip sections**, grouped as on web (`components/SubNav.tsx`): **Live** (Incidents, Stay channel, Emergency) and **Dossier** (Journey timeline, Cost, Events, Pack, Archive), each row with a live detail derived from nodes. Web shows them as a second nav column instead of a list at the end of the Command Center.
+
+Web order today: flight status and Now card (the boarding countdown moved to the HUD bar next to SOS), live status, phase rail (detail closed until a phase is tapped or blocked), action queue (gaps, unresolved incidents, unreviewed declared sections), connections and free time. Follow that order.
 
 **Reads:** nodes (`tripTotals` for the cost card and vitals, incident nodes, Stay-origin node count), gate, decl, alerts. **Writes:** nothing directly; quick actions write through the screens they open.
 
@@ -675,7 +729,7 @@ The permanent record drawn as a git history. Replaces `Features/Timeline/TripTim
 
 ### 10.3 Cost dashboard — §5.6 — `Features/Cost/` — Partial
 
-Hero CostMeter (estimate vs actual, variance in status color), category breakdown (Flight, Hotel, Food, Transport, Unexpected) with drill-in to line items, variance alert list, receipts inbox (parsed, awaiting confirmation), incident cost total. All figures from `tripTotals` over nodes; today the iOS view reads its own `Expense` array — move it to nodes.
+Hero CostMeter (estimate vs actual, variance in status color), category breakdown (Flight, Hotel, Food, Transport, Unexpected) with drill-in to line items, variance alert list, receipts inbox (parsed, awaiting confirmation), incident line from `incidentTotals` (cash is already in the totals; time cost shown apart). All figures from `tripTotals` over nodes; today the iOS view reads its own `Expense` array — move it to nodes.
 
 **Receipt scan:** VisionKit `VNDocumentCameraViewController` (or `DataScannerViewController` for live text) → on-device text recognition (Vision) → currency, VAT, category. Low-confidence parses are flagged for review and not counted until confirmed. A confirmed receipt writes `addNode(type: .expense, amount:, category:, origin: .cost)` and plays `.light`. Currency shows in the home currency with the original in tertiary text.
 
@@ -683,7 +737,14 @@ Hero CostMeter (estimate vs actual, variance in status color), category breakdow
 
 ### 10.4 Incident log — §5.7 — `Features/Incidents/` — Partial
 
-Reverse-chronological IncidentRows filtered by type (delay, cancellation, baggage, overbooking, medical, other), derived from incident nodes (today iOS reads its own `Incident` array — move to nodes). Detail page: time, sources, affected segments, cost breakdown ("3h delay: €47 meals + €180 lost productivity at your €60/h rate", priced through `pricing`), resolution status, entitlement ("EU261: you may claim €600") with a prefilled claim. Auto-detected incidents are labeled "Detected from flight data" and editable. Empty: "Clean run. No incidents logged".
+Web (`app/trips/incidents/IncidentLog.tsx`) is the reference:
+
+- **Totals strip:** cash, time cost (minutes × trip rate via `pricing`, frozen once archived) and their "awareness" sum, with cash restated alone. Time is never billed.
+- **Report form:** kind, title, time (trip clock), place, minutes, cash, impact, pin to the Emergency line. Severity shows its default as you pick kind and impact. Medical and Theft reach the Emergency line automatically. Writes `addNode(type: .incident, incident:, manual: true, origin: .incidents)`.
+- **Per incident:** kind · severity and impact pills, payer picker, state picker (Open → Needs document → Claim drafted → With insurer → Resolved); Resolve asks for a disposition (Refunded, Claimed, Absorbed, False alarm). Attach receipts (photo, video, PDF; a "Needs document" incident returns to Open), attach the pack diff, Send to insurer (sets With insurer and writes a note node), pin/unpin to the Emergency line, Emergency line link for safety incidents (`attach=<id>`), delete with a reason if manual. Locked when archived or deleted.
+- **Status changes** (`.status` nodes) are listed apart and never counted.
+
+Older notes from the spec that still apply: reverse-chronological IncidentRows filtered by type (delay, cancellation, baggage, overbooking, medical, other), derived from incident nodes (today iOS reads its own `Incident` array — move to nodes). Detail page: time, sources, affected segments, cost breakdown ("3h delay: €47 meals + €180 lost productivity at your €60/h rate", priced through `pricing`), resolution status, entitlement ("EU261: you may claim €600") with a prefilled claim. Auto-detected incidents are labeled "Detected from flight data" and editable. Empty: "Clean run. No incidents logged".
 
 ### 10.5 Stay Channel — §5.11 — `Features/StayChannel/` — Partial
 
@@ -714,7 +775,7 @@ Web: `app/trips/archive/`. Available only after the last segment. Three steps:
 2. **Rewards check:** per paid segment: card used (typed by the user, no card data stored), program, expected miles or points, status Posted / Pending / Missing; Missing links to the partner's claim page.
 3. **Close-out report:** route, costs vs estimate, Aether fees, incidents, time cost and cash (frozen), bag result, rewards result, people met. Export PDF and JSON. Archiving calls `store.freeze(ledger)` and sets `archived = true`; the trip becomes read-only except notes and late reward updates.
 
-The archive cannot close clean while a declared weapon, pet or essential medication is unmarked. **Archived trips list:** completed trips newest first; route, total, incidents, pending rewards, bag exceptions, a flag until rewards and insurance exports clear.
+The archive cannot close clean while a declared weapon, pet or essential medication is unmarked, or while any incident is unresolved (`isOpenIncident`; the report links to the first one in the incident log). A missing bag or medication writes a structured incident (`incidentOf(.bag / .medical, payer: .insurer, state: .claimDrafted, packDiff: true)`). The report shows incident cash, time and open count. **Archived trips list:** completed trips newest first; route, total, incidents, pending rewards, bag exceptions, a flag until rewards and insurance exports clear.
 
 ### 10.8 Emergency line — §5.14 — `Features/Emergency/` (new) — Missing
 
@@ -724,6 +785,8 @@ Web: `app/trips/emergency/`, data `lib/emergency.ts`. Presented as a sheet from 
 - Partner lines the user has on this trip (insurer medical, legal, card benefit, airline special assistance, consular), each with hours, what it covers and labels.
 - Channels: Call (Phone app, works offline), Chat (in-app thread with trip ref, phase and location if allowed; waits for connection), Video (FaceTime only when the partner publishes an endpoint; Aether opens FaceTime and never proxies).
 - From an incident node, `attach=<node id>` attaches the node and the pack diff before connecting.
+- **Nearest jail**, now and on arrival (web `nearestJails` in `lib/emergency.ts`: name, address, authority, distance and drive time from the airport, masked phone), with Apple Maps and call actions, so the consulate and legal line can be pointed there. Sample data; a real source must be verified with local police.
+- Pinned and safety incidents (`isSafetyIncident`) can be attached from the incident log.
 - Police and ambulance stay on the official number; an assistance desk is never a substitute dispatch. The Weapons section is never used here.
 
 Calling is `openURL(URL(string: "tel:112")!)` behind a confirmation — **disabled in demo builds** ([§18](#18-rules-that-are-not-negotiable)). Add a `DEMO` compilation condition and show "Demo: would call 112" instead.
@@ -731,6 +794,8 @@ Calling is `openURL(URL(string: "tel:112")!)` behind a confirmation — **disabl
 ### 10.9 Explore and results — §5.2, §5.3 — `Features/Explore/` — Partial (search is V1)
 
 Smart field that parses into chips (origin, destination, dates, travelers, modes); mode segments All · Flights · Hotels · Trains · Cars · Experiences; multi-city builder; PriceCalendar with drag-to-select (`.selection` per day crossed) and forecast dots. Results: sort bar (Best · Cheapest true price · Fastest door-to-door · Greenest), list/matrix toggle, true total as hero number with breakdown, door-to-door, CO₂e, reliability, smart alternatives strip; matrix pins up to 4 (`.light` on pin/unpin). States per §5.2–5.3, including "Price rechecking" blocking booking.
+
+**Flight preview minimap** (web: `routeGlobe()` in `lib/worldmap.ts`): a small globe turned to face the picked fare's route, drawn as great circles between its airports (each fare carries `route`, positions in `airports`), with distance, duration, stops and times; tapping a fare previews it. On iOS use `Map` with `MapPolyline(coordinates:contourStyle: .geodesic)`, or a `Canvas` orthographic projection.
 
 ### 10.10 Booking — §5.4 — `Features/Booking/` — V1
 
@@ -756,7 +821,7 @@ Document vault (passport, visas, insurance) end-to-end encrypted, unlocked with 
 
 Insights: every figure computed from archived trip history (frozen close-out records, web `lib/history.ts`) plus the live trip built from nodes and the ledger (web `lib/insights.ts`), with scope filters (year, trip, work/leisure, archived only): money split, cash vs time cost, estimate vs actual per trip, delay cost by cause, buffer used vs idle, claims and rewards, efficiency with its four inputs, repeat patterns, carbon by mode. Same as web: `app/insights/`.
 
-Atlas: year scrubber and stats strip; world heatmap (MapKit overlays or a pre-rendered country shape set) filled by days spent; region × month heatmap with countries-visited bars (Swift Charts `RectangleMark`); 52 × 7 travel-day calendar; progress per continent and goals; milestones linking to trips. Measure switch: days, spend, carbon. Share card "Year in Travel" with exact dates removed by default (`ImageRenderer` + `ShareLink`). All computed on device from trip history.
+Atlas: year scrubber and stats strip; world heatmap (MapKit overlays or a pre-rendered country shape set) filled by days spent (web: countries shaded by days from `atlasVisits`, keyed by ISO 3166-1 numeric code; the year buttons filter the map, stats, heatmap and region counts — `lib/atlas.ts`); region × month heatmap with countries-visited bars (Swift Charts `RectangleMark`); 52 × 7 travel-day calendar; progress per continent and goals; milestones linking to trips. Measure switch: days, spend, carbon. Share card "Year in Travel" with exact dates removed by default (`ImageRenderer` + `ShareLink`). All computed on device from trip history.
 
 ### 10.16 Profile — §5.9 — `Features/Profile/` — Partial
 
@@ -922,9 +987,9 @@ Next node via iCloud, critical-alert haptics only (Profile 04), complications fr
 
 ## 14. Backend access, offline and security
 
-### 14.1 Backend — not built yet
+### 14.1 Backend — in progress
 
-FastAPI with Postgres and Redis (ADR 0003); OpenAPI in `shared/api-contracts` (planned). Until it exists, `Core/Networking` exposes protocols with a sample implementation, so swapping in the real client changes no views:
+FastAPI with Postgres and Redis (ADR 0003); OpenAPI in `shared/api-contracts` (planned). First modules exist (settings, dev auth via `X-Dev-User`, cache, booking tables, the `Partner` adapter contract with sandbox, Duffel and Ticketmaster packages) but no routes. Booking hands the user to the partner's own checkout, so the app never collects card data for partner bookings; see [status-and-roadmap.md](status-and-roadmap.md#backend-backend--in-progress). Until it exists, `Core/Networking` exposes protocols with a sample implementation, so swapping in the real client changes no views:
 
 ```swift
 protocol LiveStatusService { func status(for segment: SegmentID) async throws -> SegmentStatus }
@@ -939,7 +1004,8 @@ protocol SearchService { func search(_ query: SearchQuery) -> AsyncThrowingStrea
 | `incidents` | Detection from feeds, EU261 entitlement | MVP |
 | `costs` | Receipt parsing fallback, currency conversion | MVP |
 | `notifications` | APNs and Live Activity tokens | MVP |
-| `search`, `booking`, `stay_channel`, `wallet` | Search, booking, Stay relay, pass issuing | V1 |
+| `search`, `booking` | Normalized offers across partners; hand-off to partner checkout, booking status back by webhook or status API | V1 (started) |
+| `stay_channel`, `wallet` | Stay relay, pass issuing | V1 |
 
 Generate Swift types from the OpenAPI spec with Apple's `swift-openapi-generator` once the contract exists (Proposed).
 
@@ -1005,13 +1071,17 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 - [ ] Phase rail with blocked state and node counts
 - [ ] Connections and free time with live layover timer
 - [ ] Cost dashboard and incident log from nodes
+- [ ] Structured incidents (kind, severity, payer, impact, claim state, disposition), `.status` nodes for harmless gate changes, open incidents block a clean archive
+- [ ] Flight status header with route and connections; live status cards also in a top status strip
 - [ ] Stay Channel writes nodes (`origin: .stay`)
 - [ ] Journey Now line: add manual nodes with photo/video attachments; delete manual nodes with a reason
 - [ ] Events (§5.16): event nodes, people as encounters, cash only when you paid, gap minutes leave time cost, delete retires people
 - [ ] Pack inventory, declared sections, root node detail
 - [ ] Archive three steps (with Events summary), frozen pricing
 - [ ] Insights computed from trip history plus the live trip, with scope filters
-- [ ] Emergency line, SOS everywhere, never dials in demo
+- [ ] Atlas world map shaded by days, year filter on map, stats, heatmap and regions
+- [ ] Explore flight preview minimap (great-circle route of the picked fare)
+- [ ] Emergency line with nearest jail, SOS everywhere, never dials in demo
 - [ ] Profile value of time writes `rates`; archived trips use `pricing`
 
 ## 17. Testing, signing and release
@@ -1065,4 +1135,4 @@ Quality guardrails (§8): crash-free sessions ≥ 99.8%, push opt-out below 10%,
 | Swift 6 language mode and strict concurrency | Code quality; independent change | iOS |
 | How the iOS session token and CloudKit identity map to one user on the backend | Sign in with Apple wiring | Backend + iOS |
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-10-06

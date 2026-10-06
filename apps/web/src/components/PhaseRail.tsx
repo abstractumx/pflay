@@ -51,13 +51,14 @@ export default function PhaseRail() {
   const nodeCount = (id: string) => nodes.filter((n) => n.phase === id).length;
 
   const current = phases.find((p) => p.state === "current" || p.state === "blocked") ?? phases[0];
-  const open = phases.find((p) => p.id === selected) ?? current;
+  // The detail panel stays closed unless a phase is picked or the current one is blocked.
+  const open = phases.find((p) => p.id === selected) ?? (current.state === "blocked" ? current : null);
 
   return (
     <section id="phase-rail" aria-label="Trip phases" className="scroll-mt-16 space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="hud-label flex items-center gap-3 text-label-2">
-          <span className="text-live">{"//"}</span><span className="text-label-3">03</span> Phase
+          <span className="text-live">{"//"}</span><span className="text-label-3">02</span> Phases
         </h2>
         <span className="h-px flex-1 bg-separator" aria-hidden />
         <label className="hud-label flex items-center gap-1.5 text-label-3">
@@ -69,11 +70,11 @@ export default function PhaseRail() {
 
       <ol className="glass flex overflow-x-auto p-0">
         {phases.map((p, i) => {
-          const isOpen = open.id === p.id;
+          const isOpen = open?.id === p.id;
           const color = p.state === "blocked" ? "var(--critical)" : p.state === "current" ? "var(--live)" : p.state === "done" ? "var(--label-2)" : "var(--label-3)";
           return (
             <li key={p.id} className="min-w-[7.5rem] flex-1">
-              <button onClick={() => { haptic("selection"); setSelected(p.id); }} aria-pressed={isOpen}
+              <button onClick={() => { haptic("selection"); setSelected(isOpen ? "" : p.id); }} aria-pressed={isOpen}
                 aria-label={`${p.name}: ${stateText[p.state]}${p.blocker ? `, ${p.blocker}` : ""}`}
                 className={`relative w-full px-3 pb-3 pt-4 text-left transition-colors ${isOpen ? "bg-white/[0.05]" : "hover:bg-white/[0.025]"}`}>
                 {/* rail segment */}
@@ -107,7 +108,7 @@ export default function PhaseRail() {
         })}
       </ol>
 
-      <div className={`glass p-4 ${open.state === "blocked" ? "border-critical/50!" : open.state === "current" ? "live" : ""}`}
+      {open && <div className={`glass p-4 ${open.state === "blocked" ? "border-critical/50!" : open.state === "current" ? "live" : ""}`}
         style={open.state === "blocked" ? { ["--b" as string]: "var(--critical)" } : undefined}>
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <p className="font-display text-xl font-semibold uppercase tracking-[0.08em]">{open.name}</p>
@@ -160,7 +161,7 @@ export default function PhaseRail() {
             ))}
           </dl>
         )}
-      </div>
+      </div>}
     </section>
   );
 }

@@ -27,7 +27,7 @@ Aether covers the full lifecycle in one place, on one shared trip record:
 | Stage | What Aether does |
 | --- | --- |
 | **Plan** | Search every mode with the full price upfront: fare, bags, seats, fees and carbon |
-| **Book** | One itinerary across suppliers, three steps, one Apple Pay confirmation |
+| **Book** | One search across partners for flights, hotels, trains, cars and events; payment in the partner's own checkout; the booking comes back into the trip and is tracked from then on |
 | **Command** | A live Command Center: each booking becomes a status card that shows its impact before it happens; every incident is logged with a time, a source and a cost |
 | **Debrief** | A post-trip report: budget vs actual, time, stress, carbon, and what to change next time |
 
@@ -44,6 +44,7 @@ Signature features, all designed and shown in the working prototypes:
 - **Connections and free time.** Every gap between two fixed points, with a live layover timer and the buffer left after the walk to the gate.
 - **Stay Channel.** Direct messaging with the hotel or host, tied to the reservation, with structured requests (late check-out, airport pickup) and automatic "my flight is delayed" messages.
 - **Events.** Dinners, meetings, shows and tours between phases, logged on the same timeline: what the traveler paid lands on the cost dashboard, the people met become contacts to follow up, and time spent at an event is not counted as wasted waiting.
+- **Services.** Laundry (hotel service, express press or a nearby wash & fold) ordered from the clothes in the pack inventory; where to eat at each phase with a meal log; and an adults-only gaming section that checks the legal age, keeps a budget the traveler sets and always shows a help line. Every order lands on the same timeline.
 - **Pack inventory and archive.** What left home is checked against what came back; a missing bag becomes an insurance-ready export.
 - **Emergency line.** One tap to the local emergency number and the traveler's own insurer, airline and consular lines.
 - **Travel Atlas.** A lifetime map of every trip, with a shareable "Year in Travel" card.
@@ -61,7 +62,7 @@ Market size for these segments: **[To validate]**. We will size it bottom-up fro
 
 - **The iPhone became a live travel surface.** Live Activities and the Dynamic Island let an app show a gate change on the lock screen without being opened. Aether is built for this from day one.
 - **On-device intelligence** makes it possible to personalize without sending personal travel history to a server.
-- **Privacy expectations rose.** Aether stores the traveler's record in their own iCloud, not on Aether's servers: a structural difference from ad- and commission-funded competitors.
+- **Privacy expectations rose.** Aether stores the traveler's record (timeline, documents, notes, expenses) in their own iCloud, not on Aether's servers: a structural difference from ad- and commission-funded competitors. Only bookings made through Aether are kept server-side, so partner updates reach them; payment never passes through Aether.
 - **Passenger rights are under-claimed.** EU261 entitles passengers to compensation for long delays and cancellations; an app that logs the incident with evidence can prefill the claim. Size of unclaimed compensation: **[To validate]**.
 
 ## 6. Business model
@@ -70,7 +71,7 @@ Aether never sells data and never ranks results by commission. Revenue comes fro
 
 | Stream | Phase | How |
 | --- | --- | --- |
-| Booking revenue | V1 (month 6+) | Supplier margin or fee on flights and hotels booked in Aether; Aether fees shown openly in the trip report |
+| Booking revenue | V1 (month 6+) | Partner commission or fee on bookings made through Aether; Aether fees shown openly in the trip report |
 | Partner lines | V1 | Insurers, assistance desks and card benefit programs plug into the emergency line and archive as named partners |
 | Business | V2 (month 12+) | Expense export (Concur, Expensify) and team trips |
 | Premium tier | **Open question** | Whether advanced tracking, debrief and Atlas sit behind a subscription is not decided |
@@ -89,7 +90,7 @@ Booking ships after tracking on purpose: supplier contracts take months, while e
 | | Google Flights | Skyscanner / Kayak | Booking.com | TripIt Pro | **Aether** |
 | --- | --- | --- | --- | --- | --- |
 | Search | Flights | Metasearch | Stays-first | No | All modes, true total price |
-| Booking | Hands off | Mostly redirects | Native | No | Native, one itinerary, Apple Pay |
+| Booking | Hands off | Mostly redirects | Native | No | Aggregates partners; pays at the partner; booking tracked live in the trip |
 | Live tracking | Basic | No / basic | Minimal | Strong | Impact and delay probability |
 | Incident log with cost | No | No | No | No | Yes, with EU261 claims |
 | Budget vs actual | No | No | No | No | Live, with receipts |
@@ -178,4 +179,4 @@ Guardrails: crash-free sessions ≥ 99.8%, price-shown vs price-charged mismatch
 
 Product spec: <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4> · Developer docs: [../developers/README.md](../developers/README.md)
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-10-06

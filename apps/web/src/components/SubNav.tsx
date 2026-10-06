@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { estimate } from "@/lib/data";
 import { euro, percent } from "@/lib/format";
 import { tripTotals, useTrip } from "@/lib/store";
+import { isOpenIncident } from "@/lib/journey";
 
 type Trip = ReturnType<typeof useTrip>;
 interface Item { code: string; href: string; label: string; detail: (t: Trip) => string }
@@ -20,7 +21,7 @@ const sectors: Record<string, Sector> = {
         label: "Live",
         items: [
           { code: "CC", href: "/trips", label: "Command center", detail: (t) => `GATE ${t.gate} · ${t.alerts.filter((a) => !a.leaving).length} ALERTS` },
-          { code: "IN", href: "/trips/incidents", label: "Incidents", detail: (t) => `${tripTotals(t.nodes, estimate).incidents.length} INCIDENT NODES` },
+          { code: "IN", href: "/trips/incidents", label: "Incidents", detail: (t) => `${tripTotals(t.nodes, estimate).incidents.length} INCIDENTS · ${t.nodes.filter(isOpenIncident).length} OPEN` },
           { code: "SC", href: "/trips/stay", label: "Stay channel", detail: (t) => `${t.nodes.filter((n) => n.origin === "/trips/stay").length} NODES WRITTEN` },
           { code: "EM", href: "/trips/emergency", label: "Emergency", detail: () => "SOS · LOCAL LINE" },
         ],
@@ -29,10 +30,26 @@ const sectors: Record<string, Sector> = {
         label: "Dossier",
         items: [
           { code: "JT", href: "/trips/journey", label: "Journey timeline", detail: (t) => `${t.nodes.length} NODES` },
+          { code: "BK", href: "/trips/bookings", label: "Bookings", detail: () => "BOOKED AT PARTNERS" },
           { code: "CX", href: "/trips/cost", label: "Cost", detail: (t) => { const x = tripTotals(t.nodes, estimate); return `${euro(x.spent)} · ${percent(x.variance)}`; } },
           { code: "EV", href: "/trips/events", label: "Events", detail: (t) => { const n = t.nodes.filter((x) => x.type === "event" && !x.deleted).length; return `${n} EVENT${n === 1 ? "" : "S"}`; } },
           { code: "PK", href: "/trips/pack", label: "Pack", detail: (t) => `${Object.values(t.decl.review).filter((r) => r !== "unreviewed").length}/4 DECLARED REVIEWED` },
           { code: "AR", href: "/trips/archive", label: "Archive", detail: (t) => (t.archived ? "ARCHIVED" : "CLOSE-OUT PENDING") },
+        ],
+      },
+    ],
+  },
+  "/services": {
+    code: "SEC-05",
+    title: "Services",
+    groups: [
+      {
+        label: "On trip",
+        items: [
+          { code: "SV", href: "/services", label: "All services", detail: () => "LAUNDRY · FOOD · 21+" },
+          { code: "LD", href: "/services/laundry", label: "Laundry", detail: (t) => { const n = t.nodes.filter((x) => x.origin === "/services/laundry" && !x.deleted).length; return n ? `${n} ORDER${n === 1 ? "" : "S"}` : "NO ORDERS"; } },
+          { code: "FD", href: "/services/food", label: "Food", detail: (t) => { const n = t.nodes.filter((x) => x.origin === "/services/food" && !x.deleted).length; return `${n} MEAL${n === 1 ? "" : "S"} LOGGED`; } },
+          { code: "21", href: "/services/gaming", label: "Gaming · 21+", detail: () => "ADULTS ONLY" },
         ],
       },
     ],

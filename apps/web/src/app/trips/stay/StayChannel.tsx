@@ -12,6 +12,7 @@ import { euro, initials } from "@/lib/format";
 import Link from "next/link";
 import { haptic } from "@/lib/haptics";
 import { useTrip } from "@/lib/store";
+import { incidentOf } from "@/lib/journey";
 import { arrival, hotelEta } from "@/lib/schedule";
 
 const requestStatus: Record<StayRequest["state"], Status> = {
@@ -68,6 +69,7 @@ export default function StayChannel() {
       type: issue ? "incident" : "note", title: issue ? title.replace("Issue: ", "Hotel issue: ") : `Requested: ${title}`,
       detail: issue ? "Reported in the Stay channel · response time 30 min · escalates to manager" : "Request card sent to the front desk",
       place: "The Greenwich", coords: "40.7197N 074.0100W", source: "Stay channel", origin: "/trips/stay",
+      ...(issue ? { incident: incidentOf("Other", { payer: "Unknown", impact: "Safe" }) } : {}),
     });
     setRequests((r) => [{ id: `r${Date.now()}`, title, icon, state: "Requested", node }, ...r]);
   };

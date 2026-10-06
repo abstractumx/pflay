@@ -1,1 +1,5 @@
-Live trip dashboard: Now card, status grid, vitals, recent incidents. Spec: §5.1.
+# Command Center (§5.1)
+
+Today: `CommandCenterView` with the Now card, live status grid, trip vitals, an alert banner and a "Mission" list linking to Timeline, Cost, Incidents and Stay. `simulateGateChange()` flips gate B38 → B42 five seconds after launch.
+
+Next, as on web (`apps/web/src/app/trips/CommandCenter.tsx`): flight status header with route and connections in place of the Mission header, alert banner with acknowledge and expiry, phase rail (§5.14), action queue (gaps, unresolved incidents, declared sections), connections and free time (§5.15), cards and vitals derived from timeline nodes, and the trip sections grouped as **Live** (Incidents, Stay channel, Emergency) and **Dossier** (Journey timeline, Cost, Events, Pack, Archive), each with a live detail. The gate simulation moves into `TripStore`. Guide [§10.1](../../../../../docs/developers/ios-build-guide.md#101-command-center--51--featurescommandcenter--partial), [§10.12](../../../../../docs/developers/ios-build-guide.md#1012-phase-rail--514--featurescommandcenterphaserail--missing), [§10.13](../../../../../docs/developers/ios-build-guide.md#1013-connections-and-free-time--515--featurescommandcenterfreetime--missing).

@@ -12,8 +12,10 @@ import { euro, percent } from "@/lib/format";
 import { medications } from "@/lib/declarations";
 import { estimate } from "@/lib/data";
 import { useNow } from "@/components/hud";
-import { isCash, ledger, liveWait, tripTotals, useTrip } from "@/lib/store";
+import { incidentTotals, isCash, ledger, liveWait, tripTotals, useTrip } from "@/lib/store";
+import { incidentOf, isOpenIncident } from "@/lib/journey";
 import { haptic } from "@/lib/haptics";
+import TrainCheck from "./TrainCheck";
 
 const returnOptions: ReturnStatus[] = ["Present", "Missing", "Damaged", "Left behind"];
 const returnLevel = { Present: "onTime", Missing: "critical", Damaged: "delayed", "Left behind": "watch" } as const;
@@ -33,7 +35,7 @@ function download(name: string, data: unknown) {
 
 // Archive close-out and archived trips. Spec: product doc §5.13.
 export default function Archive() {
-  const { nodes, addNode, setArchived, rates, tripType, mountedAt, frozen, freeze, archived: tripArchived } = useTrip();
+  const { nodes, addNode, setArchived, rates, tripType, mountedAt, frozen, freeze, archived: tripArchived, pricing: pricingRates } = useTrip();
   const now = useNow(1000);
   const liveLedger = ledger(nodes, rates, tripType, liveWait(mountedAt, now));
   const timeLedger = tripArchived && frozen ? frozen : liveLedger;
@@ -67,6 +69,9 @@ export default function Archive() {
   const exceptions = Object.entries(returned).filter(([, s]) => s !== "Present");
   const missing = exceptions.filter(([, s]) => s === "Missing");
   const unmarkedEssential = medications.filter((m) => m.essential && meds[m.id].status === null);
+  // Unresolved incidents keep the trip out of a clean archive. Gate renames are status, not incidents.
+  const openIncidents = nodes.filter(isOpenIncident);
+  const inc = incidentTotals(nodes, pricingRates.rates, pricingRates.tripType);
   const missingMeds = medications.filter((m) => meds[m.id].status === "Missing");
   const rewardCounts = useMemo(
     () => rewards.reduce((c, r) => ({ ...c, [r.status]: (c[r.status] ?? 0) + 1 }), {} as Record<RewardStatus, number>),
@@ -90,10 +95,12 @@ export default function Archive() {
     missing.forEach(([id]) => addNode({
       type: "incident", title: `Missing: ${nameOf(id)}`, detail: `${bagOf(id)?.kind ?? ""} bag · insurance hand-off exported`,
       place: "JFK T1 security", coords: "40.6413N 073.7781W", source: "Archive · bag check", origin: "/trips/archive", phase: "close",
+      incident: incidentOf("Bag", { payer: "Insurer", state: "Claim drafted", packDiff: true }),
     }));
     missingMeds.forEach((m) => addNode({
       type: "incident", title: `Medication missing: ${m.name}`, detail: `${m.bag}`, place: "Archive", coords: "—",
       source: "Archive · bag check", origin: "/trips/archive", phase: "close",
+      incident: incidentOf("Medical", { payer: "Insurer", state: "Claim drafted", packDiff: true }),
     }));
     addNode({
       type: "milestone", title: "Trip archived", detail: `${exceptions.length} bag exceptions · ${(rewardCounts.Pending ?? 0) + (rewardCounts.Missing ?? 0)} rewards open`,
@@ -285,6 +292,7 @@ export default function Archive() {
                   </tbody>
                 </table>
               </div>
+              <TrainCheck />
             </div>
           )}
 
@@ -295,7 +303,8 @@ export default function Archive() {
                 <Fig label="Spent vs estimate" value={euro(totals.spent)} sub={`${percent(totals.variance)} vs ${euro(estimate)} · from timeline`} color="var(--watch)" />
                 <Fig label="Aether fees" value={euro(closeOut.aetherFees)} />
                 <Fig label="Delay cost" value={euro(closeOut.delayCost)} sub="value of time" color="var(--watch)" />
-                <Fig label="Incidents" value={String(totals.incidents.length + missing.length + missingMeds.length)} sub="timeline incident nodes + bag check" />
+                <Fig label="Incidents" value={String(totals.incidents.length + missing.length + missingMeds.length)}
+                  sub={`cash ${euro(inc.cash)} · time ${euro(inc.time)} (${inc.timeMin} min) · ${openIncidents.length} open`} />
                 <Fig label="Bags" value={exceptions.length ? `${exceptions.length} exceptions` : "All present"}
                   sub={exceptions.map(([id, s]) => `${nameOf(id)}: ${s}`).join(" · ")} color={exceptions.length ? "var(--critical)" : "var(--on-time)"} />
                 <Fig label="Rewards" value={`${rewardCounts.Posted ?? 0} posted`} sub={`${rewardCounts.Pending ?? 0} pending · ${rewardCounts.Missing ?? 0} missing`} />
@@ -312,11 +321,17 @@ export default function Archive() {
                 <button onClick={() => download("new-york-summit-closeout.json", report)} className="hud-label inline-flex items-center gap-1.5 border border-line px-3 py-2 text-label-2">
                   <FileJson size={12} aria-hidden /> Export JSON
                 </button>
-                <button onClick={archive} disabled={unmarkedEssential.length > 0}
+                <button onClick={archive} disabled={unmarkedEssential.length > 0 || openIncidents.length > 0}
                   className="hud-label ml-auto inline-flex items-center gap-1.5 bg-live px-4 py-2 font-bold text-black disabled:bg-inset disabled:text-label-3">
                   <ArchiveIcon size={12} aria-hidden /> Archive trip
                 </button>
               </div>
+              {openIncidents.length > 0 && (
+                <p className="flex flex-wrap items-center gap-2 border border-critical/40 bg-critical/5 px-3 py-2 text-sm text-critical">
+                  Cannot close clean: {openIncidents.length} unresolved incident{openIncidents.length > 1 ? "s" : ""} ({openIncidents.map((n) => n.title).join(", ")}).
+                  <Link href={`/trips/incidents#incident-${openIncidents[0].id}`} className="hud-label text-live">Resolve in the incident log</Link>
+                </p>
+              )}
               {unmarkedEssential.length > 0 && (
                 <p className="flex flex-wrap items-center gap-2 border border-critical/40 bg-critical/5 px-3 py-2 text-sm text-critical">
                   Cannot close clean: {unmarkedEssential.map((m) => m.name).join(", ")} (essential medication) is unmarked.

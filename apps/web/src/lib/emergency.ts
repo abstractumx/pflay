@@ -1,5 +1,7 @@
 // Emergency line. Spec: product doc §5.14. Numbers are placeholders: the web demo never dials.
 
+import { places, sched } from "./schedule";
+
 export type ContactLabel = "Medical" | "Legal" | "Police / local emergency" | "Insurer" | "Airline" | "Card benefit" | "Consular";
 
 export const localEmergency = {
@@ -32,4 +34,25 @@ export const partnerLines: PartnerLine[] = [
     covers: "Reduced mobility, medical clearance, unaccompanied items, rebooking", phone: "+39 06 •••• ••••", chat: true },
   { id: "consulate", name: "Consolato Generale d'Italia · New York", labels: ["Consular"], hours: "Mon–Fri 09–12 · emergency line after hours",
     covers: "Lost passport, arrest, serious accident, emergency travel document", phone: "+1 212 ••• ••••", chat: false, secureLink: "Consulate online form" },
+];
+
+// Nearest jail: where a detained traveller would be taken, so the consulate and the
+// legal line can be pointed there. Sample data: verify with local police.
+export interface Jail {
+  id: string;
+  when: string; // which leg it applies to
+  name: string;
+  address: string;
+  near: string; // the place the distance is measured from
+  driveMin: number; // sample Maps estimate
+  distanceKm: number;
+  authority: string;
+  phone: string; // masked placeholder
+}
+
+export const nearestJails: Jail[] = [
+  { id: "mxp", when: "Now · Malpensa", name: "Casa Circondariale di Busto Arsizio", address: places.jailMxp,
+    near: "Malpensa T1", driveMin: sched.driveToJailMxpMin, distanceKm: 16, authority: "Ministero della Giustizia · DAP", phone: "+39 0331 ••• •••" },
+  { id: "jfk", when: "On arrival · New York", name: "Queens Central Booking", address: places.jailJfk,
+    near: "JFK T1", driveMin: sched.driveToJailJfkMin, distanceKm: 11, authority: "NYPD · arrest processing, then NYC DOC", phone: "+1 718 ••• ••••" },
 ];

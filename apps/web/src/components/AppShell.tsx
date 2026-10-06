@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartLine, CircleUserRound, Crosshair, Plane, Search, WalletCards } from "lucide-react";
+import { ChartLine, CircleUserRound, ConciergeBell, Crosshair, Plane, Search, WalletCards } from "lucide-react";
 import { HudBar } from "@/components/hud";
 import { SubNav, SubNavStrip } from "@/components/SubNav";
 import { TripProvider } from "@/lib/store";
+import RailWatch from "@/components/RailWatch";
 
 const tabs = [
   { href: "/explore", label: "Explore", Icon: Search },
   { href: "/trips", label: "Trips", Icon: Plane },
   { href: "/insights", label: "Insights", Icon: ChartLine },
-  { href: "/profile", label: "Profile", Icon: CircleUserRound },
   { href: "/wallet", label: "Wallet", Icon: WalletCards },
+  { href: "/services", label: "Services", Icon: ConciergeBell },
+  // Last: pinned to the bottom of the sidebar, last tab on phones.
+  { href: "/profile", label: "Profile", Icon: CircleUserRound, pinned: true },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -21,6 +24,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <TripProvider>
+    <RailWatch />
     <div className="flex min-h-dvh">
       <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-separator bg-black md:flex">
         <Link href="/trips" className="flex h-9 items-center gap-2 border-b border-separator px-4">
@@ -29,23 +33,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <p className="hud-label px-4 pb-2 pt-6 text-label-3">Sectors</p>
         <div className="flex flex-col">
-          {tabs.map(({ href, label, Icon }, i) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={`group relative flex items-center gap-3 px-4 py-2.5 transition-colors ${
-                isActive(href) ? "bg-white/[0.04] text-label" : "text-label-2 hover:bg-white/[0.02] hover:text-label"
-              }`}
-            >
-              {isActive(href) && <span className="absolute inset-y-0 left-0 w-0.5 bg-live" aria-hidden />}
-              <span className="num w-5 text-[10px] text-label-3">{String(i + 1).padStart(2, "0")}</span>
-              <Icon size={15} aria-hidden className={isActive(href) ? "text-live" : ""} />
-              <span className="font-display text-sm font-semibold uppercase tracking-[0.18em]">{label}</span>
-            </Link>
-          ))}
+          {tabs.filter((t) => !t.pinned).map((t, i) => <SectorLink key={t.href} tab={t} n={i + 1} active={isActive(t.href)} />)}
         </div>
-        <div className="hud-label mt-auto space-y-1 border-t border-separator px-4 py-4 text-label-3">
+        <div className="mt-auto border-t border-separator py-2">
+          {tabs.filter((t) => t.pinned).map((t) => <SectorLink key={t.href} tab={t} n={tabs.indexOf(t) + 1} active={isActive(t.href)} />)}
+        </div>
+        <div className="hud-label space-y-1 border-t border-separator px-4 py-4 text-label-3">
           <p>Build 0.1 · Sample data</p>
           <p className="flex items-center gap-1.5"><span className="size-1.5 bg-on-time" aria-hidden /> All systems nominal</p>
         </div>
@@ -73,5 +66,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
     </div>
     </TripProvider>
+  );
+}
+
+function SectorLink({ tab: { href, label, Icon }, n, active }: { tab: (typeof tabs)[number]; n: number; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`group relative flex items-center gap-3 px-4 py-2.5 transition-colors ${
+        active ? "bg-white/[0.04] text-label" : "text-label-2 hover:bg-white/[0.02] hover:text-label"
+      }`}
+    >
+      {active && <span className="absolute inset-y-0 left-0 w-0.5 bg-live" aria-hidden />}
+      <span className="num w-5 text-[10px] text-label-3">{String(n).padStart(2, "0")}</span>
+      <Icon size={15} aria-hidden className={active ? "text-live" : ""} />
+      <span className="font-display text-sm font-semibold uppercase tracking-[0.18em]">{label}</span>
+    </Link>
   );
 }

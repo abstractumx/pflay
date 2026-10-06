@@ -9,6 +9,7 @@ export const account = {
     { name: "Apple Watch Ultra 3", last: "1m ago" },
     { name: "MacBook Pro", last: "2h ago" },
   ],
+  homeStation: "eu:8490", // Milano Centrale (station directory id); sits first in train From / To boxes
 };
 
 // Status only: numbers are never shown in lists.

@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { icons } from "@/components/icons";
+import { statusMeta } from "@/components/ui";
+import { trip } from "@/lib/data";
+import { useLiveCards } from "@/lib/live";
+import { sched } from "@/lib/schedule";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>";
 
@@ -66,8 +71,9 @@ export const hms = (d: Date, utc = false) =>
     ? `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
     : `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 
+// Top strip on every page: the trip's live status, then link telemetry and SOS.
 export function HudBar() {
-  const now = useNow();
+  const cards = useLiveCards();
   const [latency, setLatency] = useState(42);
   useEffect(() => {
     const id = setInterval(() => setLatency(34 + Math.floor(Math.random() * 18)), 1600);
@@ -76,19 +82,54 @@ export function HudBar() {
 
   return (
     <div className="hud-label sticky top-0 z-30 flex h-9 items-center gap-5 border-b border-separator bg-black/90 px-4 text-label-2 backdrop-blur sm:px-6">
-      <span className="flex items-center gap-2 text-live">
-        <span className="size-1.5 bg-live blink" aria-hidden /> Link
-      </span>
-      <span className="num">UTC {now ? hms(now, true) : "--:--:--"}</span>
-      <span className="num hidden sm:inline">LCL {now ? hms(now) : "--:--:--"}</span>
-      <span className="num hidden lg:inline">45.6306N 008.7281E · MXP T1</span>
-      <span className="ml-auto hidden md:inline">6 Src</span>
-      <span className="num hidden md:inline">RTT {latency}ms</span>
-      <span className="hidden md:inline">Enc AES-256</span>
-      <Link href="/trips/emergency" className="-mr-1 ml-auto flex items-center gap-1.5 border border-critical/60 md:ml-0 bg-critical/10 px-2 py-0.5 font-bold text-critical hover:bg-critical/20">
+      <ul aria-label="Live status" className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto [scrollbar-width:none]">
+        {cards.map((c) => {
+          const Icon = icons[c.icon];
+          const { label, color, Icon: StatusIcon } = statusMeta[c.status];
+          return (
+            <li key={c.id} className="shrink-0">
+              <Link href="/trips" title={`${c.title} · ${c.impact} · SRC ${c.source}`} className="flex items-center gap-1.5 hover:text-label">
+                <Icon size={12} aria-hidden className={c.live ? "text-live" : ""} />
+                <span className="sr-only 2xl:not-sr-only">{c.title}</span>
+                <span className="num text-label"><ScrambleText text={c.primary} /></span>
+                <StatusIcon size={11} aria-hidden style={{ color }} />
+                <span className="sr-only">{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <span className="hidden 2xl:inline">6 Src</span>
+      <span className="num hidden 2xl:inline">RTT {latency}ms</span>
+      <span className="hidden 2xl:inline">Enc AES-256</span>
+      <BoardingTimer />
+      <Link href="/trips/emergency" className="-mr-1 flex shrink-0 items-center gap-1.5 border border-critical/60 bg-critical/10 px-2 py-0.5 font-bold text-critical hover:bg-critical/20">
         <span className="size-1.5 bg-critical" aria-hidden /> SOS
       </Link>
     </div>
+  );
+}
+
+// Time to boarding, next to SOS on every page. The clock starts on the client (sample data: boarding is
+// `trip.boardingInMinutes` after load), so server and browser render the same "-:--:--" first.
+function BoardingTimer() {
+  const now = useNow();
+  const [boardingAt, setBoardingAt] = useState<number | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setBoardingAt(Date.now() + trip.boardingInMinutes * 60_000), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const ms = now && boardingAt ? Math.max(0, boardingAt - now.getTime()) : null;
+  const hh = ms === null ? "-" : String(Math.floor(ms / 3_600_000));
+  const mm = ms === null ? "--" : String(Math.floor((ms % 3_600_000) / 60_000)).padStart(2, "0");
+  const ss = ms === null ? "--" : String(Math.floor((ms % 60_000) / 1000)).padStart(2, "0");
+  return (
+    <Link href="/trips" title={`Boarding · gate close ${sched.gateClose} · departure ${sched.departure} local`}
+      className="flex shrink-0 items-center gap-2 border border-live/40 px-2 py-0.5 hover:bg-live/10">
+      <span className="text-label-3">T−<span className="hidden sm:inline"> Board</span></span>
+      <span className="num font-semibold text-live" aria-label={`Boarding in ${hh} hours ${mm} minutes ${ss} seconds`}>{hh}:{mm}:{ss}</span>
+      <span className="num hidden text-label-3 xl:inline">GC {sched.gateClose} · Dep {sched.departure}</span>
+    </Link>
   );
 }
 

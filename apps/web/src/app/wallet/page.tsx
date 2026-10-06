@@ -25,7 +25,7 @@ const sections: { title: string; rows: [LucideIcon, string, string, string?][] }
 export default function WalletPage() {
   return (
     <>
-      <PageHeader code="SEC-05 // Secure vault" title="Wallet" subtitle="Bookings, documents and loyalty" />
+      <PageHeader code="SEC-04 // Secure vault" title="Wallet" subtitle="Bookings, documents and loyalty" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {sections.map((s) => (
           <section key={s.title} className="space-y-3">

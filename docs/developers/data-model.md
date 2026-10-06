@@ -1,6 +1,6 @@
 # Data model
 
-Every screen in Aether reads from one record, the Journey Timeline, and writes events back to it. The cost dashboard, incident log, phase rail, Command Center cost card and action queue and archive report are all derived from timeline nodes. Nothing a screen shows is stored separately (spec §3, §5.12, [ADR 0004](../adr/0004-journey-timeline-single-record.md)).
+Every screen in Aether reads from one record, the Journey Timeline, and writes events back to it. The cost dashboard, incident log, phase rail, Command Center cost card, action queue and archive report are all derived from timeline nodes. Nothing a screen shows is stored separately (spec §3, §5.12, [ADR 0004](../adr/0004-journey-timeline-single-record.md)).
 
 ## The Journey Timeline
 
@@ -22,7 +22,7 @@ gitGraph
   checkout main
   merge shuttle-delay id: "At MXP, +€47"
   commit id: "Fast-track €12"
-  commit id: "Gate B38→B42"
+  commit id: "Gate B38→B42 (status)"
   commit id: "Board AZ 610"
 ```
 
@@ -32,7 +32,7 @@ gitGraph
 | --- | --- | --- |
 | `id` | string | Stable id. Deep link: `/trips/journey#node=<id>` |
 | `time`, `utc` | string | Local time and UTC (`"08:52"`, `"06:52Z"`) |
-| `type` | `transit` · `stay` · `incident` · `encounter` · `expense` · `note` · `milestone` · `event` | Node kind (§5.12 table; `event` is §5.16) |
+| `type` | `transit` · `stay` · `incident` · `encounter` · `expense` · `note` · `milestone` · `event` · `status` | Node kind (§5.12 table; `event` is §5.16; `status` is a status change that is not an incident, see below) |
 | `title`, `detail` | string | One-line title and detail |
 | `place`, `coords` | string | Place name and coordinates |
 | `phase` | `PhaseId` | Which phase on the rail it belongs to (`plan` … `close`). Each phase has a color in `phaseColor`; branches stay `--watch` yellow |
@@ -48,6 +48,8 @@ gitGraph
 | `deleted` | `{ at, reason }` | Set by `deleteNode`. The node stays as a struck-through trace and leaves every total |
 | `attachments` | `Attachment[]` | Photos and videos (`id`, `kind`, `name`, `url`, `size`). In-memory object URLs today; nothing is uploaded |
 | `event` | `EventInfo` | Present on `event` nodes (see below) |
+| `incident` | `IncidentInfo` | Present on `incident` nodes (see below) |
+| `statusOf` | string | On `status` nodes: the node whose status changed (e.g. `n12`, the flight). The Journey shows these under that node as "Status history · not incidents" |
 | `parentEvent` | string | On encounter nodes written by an event: the event's id |
 | `links` | `AppleLink[]` | Wallet, Calendar, Contacts, Photos, Maps, Weather, Reminders, Apple Pay |
 | `media`, `person` | object | Voice/photo attachment; encounter details |
@@ -69,6 +71,27 @@ An event records what the traveller did between phases. It is an ordinary node w
 | `receipt` | A photo is marked as the receipt. A paid event with no receipt is an "open receipt" in the archive |
 
 If the event replaced a planned block it sits on `lane: 1` (a short branch); otherwise on the trunk. Deleting an event also marks its encounter nodes deleted.
+
+### `IncidentInfo` (§5.7)
+
+An incident is something that changed cost, time, inventory or safety. Defined in `journey.ts` with its helpers.
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| `kind` | Delay, Cancellation, Missed connection, Bag, Medical, Theft, Refusal at security, Other (`incidentKinds`) | What happened |
+| `severity` | Low, Medium, High, Critical | Defaults from kind and impact (`defaultSeverity`): Blocked is Critical; Medical, Theft, Refusal, Missed connection and Cancellation are High; Delay and Bag are High when Tight, else Medium; the rest Low |
+| `payer` | Traveller, Airline, Insurer, Unknown | Who bears the cost |
+| `impact` | Safe, Tight, Blocked | Effect on the next phase |
+| `state` | Open, Needs document, Claim drafted, With insurer, Resolved (`incidentStates`) | Where the claim stands |
+| `disposition` | Refunded, Claimed, Absorbed, False alarm (`dispositions`) | Required once Resolved |
+| `pinned` | bool | Pinned to the Emergency line by the user |
+| `packDiff` | bool | The pack diff is attached to the claim |
+
+Build one with `incidentOf(kind, extra)`, which fills severity, payer `Unknown`, impact `Safe` and state `Open`. Rules:
+
+- **A status change is not an incident.** A gate or platform change is written as a `status` node with `statusOf`, unless it hurt: `gateChangeQualifies(bufferMin, missedBag, cash)` promotes it to an incident when the buffer drops under 45 min, a bag was missed or money was spent. The simulated gate change in the store follows this rule.
+- **Open incidents block a clean archive.** `isOpenIncident` (not deleted, not Resolved) feeds the action queue ("Resolve: …"), the Trips nav detail, the Insights banner and the archive button, which stays disabled until each one has a disposition.
+- **Only safety incidents reach the Emergency line:** `isSafetyIncident` is true for Medical or Theft, or when the user pinned it.
 
 `amount` and `cost` are separate on purpose: a €18 meal during a delay is both €18 of spend and +€18 against the plan, but a planned €22 shuttle is spend with no delta.
 
@@ -92,7 +115,7 @@ If the event replaced a planned block it sits on `lane: 1` (a short branch); oth
 | `pricing` | The rates that price this trip: `rates`/`tripType` while live, the frozen ones once archived. Screens read prices from here, never from `rates` |
 | `mountedAt` | When the store mounted; drives the live airside wait |
 
-Derived helpers in the same file: `tripTotals` (spent, delta, variance vs estimate, incidents), `ledger` (time cost and cash), `rateFor`, `timeCost`, `isCash`, `liveWait`, `eventMinutes`, `eventMinutesInGap`.
+Derived helpers in the same file: `tripTotals` (spent, delta, variance vs estimate, incidents), `ledger` (time cost and cash), `incidentTotals` (incident cash, time cost of their `waitMin` at the trip rate, minutes, open count; shown on the incident log, cost dashboard and archive), `rateFor`, `timeCost`, `isCash`, `liveWait`, `eventMinutes`, `eventMinutesInGap`.
 
 Rules the helpers enforce:
 
@@ -100,6 +123,7 @@ Rules the helpers enforce:
 - **Time cost is never cash.** `ledger()` prices `waitMin` on done nodes plus the live airside wait at the trip-type rate (night rate 22:00–07:00). Cash is in-trip `amount`s, excluding Flight and Hotel. The two are shown side by side, never added into one charge.
 - **Time inside an event is not time cost.** Minutes of events linked to a gap are subtracted from the live airside wait.
 - **Event cash is yours only if you paid.**
+- **Incident time is never billed.** `incidentTotals` shows cash and time side by side; their sum is labelled "awareness", and cash stays cash.
 
 State resets on a full reload; client-side navigation keeps it. This is a placeholder for CloudKit (see [architecture.md](architecture.md)).
 
@@ -107,16 +131,56 @@ State resets on a full reload; client-side navigation keeps it. This is a placeh
 
 | Module | Spec | Holds |
 | --- | --- | --- |
-| `src/lib/schedule.ts` | §5.14, §5.15 | The single source of times: committed points (boarding, departure, block, pickup…) and everything derived from them (landing in local time across time zones, minutes to boarding, airside wait, landing → pickup, kerb time, pickup buffer, hotel ETA, gate walks). `appleMaps(to, mode, from)` builds Apple Maps direction links. Pages import times from here, never type them |
+| `src/lib/schedule.ts` | §5.14, §5.15 | The single source of times: committed points (boarding, departure, block, pickup…) and everything derived from them (landing in local time across time zones, minutes to boarding, airside wait, landing → pickup, kerb time, pickup buffer, hotel ETA, gate walks, drive to the nearest jail). `route` holds the leg's stops and flights (`hops`); `connections` derives each hub's inbound arrival, connecting flight and layover (tight under 60 min), and `routeKm` / `routeMin` / `ete` the totals. `appleMaps(to, mode, from)` builds Apple Maps direction links. Pages import times from here, never type them |
 | `src/lib/phases.ts` | §5.14 | The phase rail: Plan, Pack, Pre-flight, Flight, Arrival, On trip, Pre-return, Return, Close; each with checks and a single blocker |
 | `src/lib/gaps.ts` | §5.15 | Gaps between committed points. `buffer = minutes left − minimum − walk`; status is `missed` below 0, `tight` below 45, else `safe`. Tight or missed gaps feed the Flight phase through `flightGapAlert`. The gap card lists events that used the gap |
 | `src/lib/pack.ts` | §5.13 | Bags, items, high-value serials, return status (Present, Missing, Damaged, Left behind) |
 | `src/lib/declarations.ts` | §5.13 | Medical, Kids, Pets, Weapons declarations. Store only |
-| `src/lib/emergency.ts` | §5.14 | Local emergency number and partner lines |
+| `src/lib/emergency.ts` | §5.14 | Local emergency number, partner lines, and `nearestJails` (now and on arrival: address, authority, drive time, masked phone; sample data, to verify with local police) |
+| `src/lib/live.ts` | §5.1 | `useLiveCards()`: the live status cards with store-derived values (gate move, trip cost). Shared by the HUD bar and the Command Center so both show the same figures |
+| `src/lib/atlas.ts` | §5.10 | Travel Atlas filters over `atlasVisits`: `atlasYears`, `visitsFor(year)`, `flightsFor(year)`, `daysByCountry`, `regionStats` (countries and days per month by region) |
+| `src/lib/worldmap.ts` | §5.10 | Server-side map projection (d3-geo, `world-atlas` 110m TopoJSON): `worldPaths()` for the Atlas. Paths are rounded so markup matches on server and client |
+| `src/lib/routeglobe.ts` | §5.2 | Server-only `routeGlobe(routes)` for the Explore flight preview: orthographic globe, great-circle routes, airport names on each point. Served by `/api/globe`; an unknown stop is skipped, a route without two known ends is a 404 |
+| `src/lib/airports.ts` + `airports.json` | §5.2 | Server-only: every open airport with an IATA code (OurAirports, ~9,000: code, name, city, country, position, rank, aliases). `airport(code)` and `searchAirports(q)` (code, metro code such as MIL/NYC, city, name, alias; scheduled service first). Served by `/api/airports?q=` / `?code=`. Regenerate with `npm run data:airports` (`scripts/build-airports.mjs`) |
+| `src/lib/places.ts` + `places.json` | §5.2 | Server-only: GeoNames cities over 15,000 people plus named areas inside cities (~34,000, CC BY 4.0; an area carries its city). `searchPlaces(q)` (name, word of the name, Latin alternate names such as Milano / München, "brera milan"; bigger places first). Served by `/api/places?q=` for the hotel search picker. Regenerate with `npm run data:places` (`scripts/build-places.mjs`) |
+| `src/components/Combobox.tsx` | — | Search-and-pick field shared by the airport and place pickers: the value changes only when an option is chosen |
 | `src/lib/history.ts` | §5.8, §5.13 | Archived trips as frozen close-out records: spend by bucket, waits by cause, rates at archive, rewards, claims, pack exceptions, carbon by mode. The archive list in `pack.ts` is derived from it |
 | `src/lib/insights.ts` | §5.8 | Insights figures computed from `history` plus the live trip (`liveRecord`, built from timeline nodes and the ledger): scope filter, money, time, recovery, efficiency inputs, patterns, carbon |
 | `src/lib/profile.ts` | §5.9 | Profile sample data: account and devices, documents (status only), loyalty, companions, Apple permissions and what each feeds |
-| `src/lib/data.ts` | various | Remaining sample data: live cards, expenses, Stay Channel, Atlas, fares |
+| `src/lib/data.ts` | various | Remaining sample data: `flight` (number, status, delay risk), live cards, expenses, Stay Channel, Atlas (`atlasRegions`, `atlasVisits` by ISO numeric country code, `atlasFlights`) and fares (each with a `route` of airport codes) |
+
+## Offers and bookings (backend)
+
+Explore talks to the backend, not the store. Shapes live in `backend/app/integrations/base.py` and `backend/app/domains/booking/schemas.py`; the web types are generated from `shared/api-contracts/openapi.json` into `apps/web/src/lib/api-types.ts` (`npm run api:types`) and re-exported by `src/lib/api.ts`.
+
+| Shape | Fields | Notes |
+| --- | --- | --- |
+| `Offer` | `id` (`<partner>:<partner offer id>`), `mode`, `partner {id, name, mock}`, `title`, `subtitle`, `price`, `currency`, `start`, `end` (local ISO), `origin`, `destination`, `place`, `duration_min`, `stops`, `route` (flight airport codes), `availability`, `refundable`, `checkout` (`hosted` or `deep_link`), `details` | Snapshotted for 30 min so checkout books what the user saw. `mock` offers come from sandbox partners and are always labelled Sandbox |
+| `Offer` (cars) | Also `car_mode` (`rent` or `ride`), `provider` (Uber, SIXT…), `service_level` (ride level or vehicle class), `eta_min`, `price_max` (estimate range), `inclusions {insurance, mileage, deposit}`, `handoff_url` (provider link with the search applied); `checkout = affiliate` | A cars search needs `car_mode`; rides take `origin`, `destination`, `start_date`, `start_time`; rentals take `city`, optional `dropoff`, dates and times |
+| `Booking` | `partner_id`, `partner_name`, `partner_ref`, `confirmation_code`, `mode`, `title`, `start`, `end`, `origin`, `destination`, `place`, `travellers [{name}]`, `price`, `currency`, `status`, `cancellation_rules`, `manage_url`, `cancel_url`, `source` (`webhook`, `status_api`, `manual`), `events` | Stored server-side ([ADR 0006](../adr/0006-bookings-stored-server-side.md)); unique on partner + partner ref |
+| `BookingEvent` | `status`, `source`, `note`, `created_at`, partner event id | Status history; the partner event id makes webhook replays harmless |
+| `CheckoutSession` | `user_id`, `partner_id`, offer snapshot, `state` (`redirected`, `external`, `completed`, `cancelled`, `failed`) | One hand-off to a partner |
+
+Train offers carry `rail` (`legs` with station ids, operator, number, times and platforms; `connections` with `gap_min`, `minimum`, `walk_min`, `buffer_min` and `status` safe / tight, tight under 10 min spare; `travel_class`, `refund_rule`, `seller`, `apple_pay`, `pet_rule`, `luggage_rule`) and `fee` (Aether's fee as quoted: referral or service, rate, amount, whether it is added to the price). A train search needs `origin_id` and `destination_id` from the station directory. Train bookings keep `rail` and `ticket` (reference, coach, seat, Wallet and PDF links, `cancel_by`, live `delay_min` and `platform`, payer).
+
+On the timeline, `components/RailWatch.tsx` (mounted in `AppShell`) turns each train booking into a trunk `transit` node with `train: TrainInfo` (station ids, times, seat, reference, payer, seller), amount under the new **Trains** cost category (euro bookings), state upcoming until departure. A delay or platform change from the operator feed is a `status` node on it; it becomes an incident only under `railChangeQualifies` (money, a missed connection when the delay exceeds a change's spare minutes, or a blocked next phase such as a cancellation). Archive's Rewards check lists each train ticket and any open refund (`trips/archive/TrainCheck.tsx`).
+
+Car bookings also store `car_mode`, `provider`, `service_level` and Aether's referral fee: `fee_rate`, `commission`, `commission_currency`, `commission_status` (`pending`, `approved` or `reversed`). Fee fields are filled only from the partner's postback and stay empty until it reports them; a cancellation reverses a reported fee. Source `postback` joins `webhook`, `status_api` and `manual`.
+
+Hotels ([ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)) use their own shapes, in `backend/app/integrations/hotels.py` and `backend/app/domains/hotels/service.py`:
+
+| Shape | Fields | Notes |
+| --- | --- | --- |
+| `HotelQuery` | `place` (label), `lat`, `lon` (search point), `check_in`, `check_out`, `guests`, `rooms`, `radius_km` (default 5) | Check-out after check-in; at least one guest per room |
+| `HotelContent` | One partner's listing: `partner_ref`, `name`, `address`, `lat`, `lon`, `stars`, `review_score` (0–10), `review_count`, `description`, `amenities`, `house_rules`, `check_in_time`, `check_out_time`, `cancellation_summary`, `photos [{url, caption, credit, hosting}]`, `phone`, `codes` (e.g. `giata`) | `hosting = copy` means the partner forbids hotlinking: Aether serves its own copy |
+| `RoomOffer` | `room_name` (partner's wording), `room_type` (normalized, e.g. `deluxe-king`), `bed_type`, `max_occupancy`, `rooms`, `price_per_night`, `total`, `currency`, `taxes_included`, `fees_at_property`, `meal_plan`, `refundable`, `cancellation`, `available` | `room_type` groups offers from different partners side by side |
+| `HotelCard` / `HotelDetail` | Merged property: `id` (`g-<giata>` or `h-<hash>`, and it answers to every member listing), best price and its partner, partners with rooms and their from-price, distance, review score with its source; the detail adds content, photos and `sources` | Built by `merge()` in `backend/app/domains/hotels/merge.py` |
+| `StayDetails` | On a hotel `Offer` and `Booking` as `stay`: hotel id, name, address, position, room name and type, bed, meal plan, dates and times, nights, guests, rooms, nightly price, taxes, fees at property | Hotel bookings keep no guest names: `travellers` stays empty |
+| `HotelPhoto` | `id`, `partner_id`, `source_url`, `credit`, `content_type`, `stored` | Index of hosted photo copies (`/v1/hotels/photos/{id}`) |
+
+Hotel bookings use the same fee fields as cars, filled only from what the partner reports (in its booking webhook or later); a partner that reports later leaves them empty.
+
+Booking status: `pending` → `confirmed` → `changed` / `cancelled` / `refunded`, as the partner reports it. When a booking is confirmed, the return page also writes a `milestone` node ("Booked · …") to the timeline.
 
 ## iOS
 
@@ -135,4 +199,4 @@ Target mapping, to confirm when the sync layer is built:
 | Declarations | `Declaration` | One per section per trip; never shared unless the user attaches it |
 | Documents | `Document` | Encrypted fields; Wallet vault |
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-10-06

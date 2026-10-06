@@ -1,0 +1,84 @@
+AETHER · FOR PEOPLE WHO WANT TO JOIN
+====================================
+
+Send this (or paste parts of it) to anyone who replies to a post. Replace [placeholders].
+
+
+WHAT AETHER IS
+
+Aether is a travel app that books every leg of a trip and then runs it live. Most travel apps
+stop at the booking; Aether is built for what happens after: gate changes, delays, missed
+connections, transfers, the hotel, and what it all costs you.
+
+Everything on the trip is written to one record, the Journey Timeline. The plan is the trunk;
+every deviation is a branch with its time, place, source and cost. Every screen reads from that
+one record, so the numbers always agree.
+
+
+HOW SOMEONE USES IT · A TRAVEL DAY
+
+  Before the trip
+    Search flights, hotels, trains, rental cars, rides and events in Explore. Book at the
+    partner (airline, SIXT, Uber, Trainline…) and pay there. The booking comes back to Aether and
+    joins the trip. Pack with the inventory; declare medication, kids or pets if relevant.
+
+  At the airport
+    The Command Center shows the flight, gate, a countdown to boarding and the next thing to do,
+    with walking time to the gate. If the gate moves, an alert appears and the timeline records it.
+
+  When something goes wrong
+    A 40-minute shuttle delay becomes an incident: cash spent, time lost (priced at the user's
+    own hourly rate), who should pay, and what it breaks next. The claim can be followed until
+    it is resolved.
+
+  On arrival
+    The pickup, the hotel check-in and the Stay Channel (chat with the hotel) are on the same
+    screen. A train or ride booked in Explore appears on the timeline with its ticket or trip details.
+
+  In an emergency
+    The local emergency number first, then the partner lines the traveller already has:
+    insurance, card benefits, airline, consulate.
+
+  After the trip
+    A three-step close-out checks bags, rewards and tickets. Insights show where the money and
+    time went, estimate versus actual, and the Travel Atlas fills in the map.
+
+
+WHAT IS REAL TODAY (BE HONEST WITH PEOPLE)
+
+  Works now
+    - Web app (Next.js 16, React 19, TypeScript, Tailwind) with every screen in the screenshots.
+    - Python backend (FastAPI, SQLAlchemy, Postgres or SQLite, Redis optional) for search and
+      booking, with tests. It searches every partner of a category, sends the user to the
+      partner's checkout, and records the booking from the partner's webhook or confirmation.
+    - A station directory of about 44,700 train stations (Europe and Amtrak), and the real
+      Amtrak timetable.
+    - An iPhone app (SwiftUI) with an earlier version of the screens.
+
+  Demo only
+    - Trip data is sample data (a Milan → New York trip).
+    - Partner prices come from sandbox partners, labelled "Sandbox" on every screen.
+    - Sign in with Apple and iCloud sync are designed but not connected yet.
+
+
+PRINCIPLES WE DON'T BEND
+
+  - Payment never touches Aether's servers. Users pay at the partner.
+  - The personal travel record lives in the user's own iCloud, not on our servers.
+    (Bookings made through Aether are the one exception, so partners can update them.)
+  - No data sales, no ads, no commission-ranked results.
+  - Status is shown with a label and an icon, never colour alone.
+  - The emergency line never replaces the local emergency number.
+
+
+HOW TO JOIN
+
+  1. Read help-wanted.txt and tell me which part you'd like to take, or what you'd add.
+  2. We have a 30-minute call: I show the demo, you ask anything.
+  3. If it's a fit, I give you access to the private GitHub repository. It has a contributor
+     guide, setup in a few commands, and documentation for developers and investors.
+
+  What contributors get: [To complete: equity, paid work, credit, advisory role… decide before
+  promising anything]
+
+  Contact: [your name] · [LinkedIn profile link] · [email you want to use for this]

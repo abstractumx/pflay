@@ -9,7 +9,7 @@ import {
 import { ScrambleText, useNow } from "@/components/hud";
 import { Card, SectionLabel, StatusPill } from "@/components/ui";
 import { buffer, status as gapStatus, tripGaps } from "@/lib/gaps";
-import { branches, phaseColor, type AppleLink, type Attachment, type JourneyNode, type NodeType, type PhaseId } from "@/lib/journey";
+import { branches, incidentOf, isSafetyIncident, phaseColor, type AppleLink, type Attachment, type JourneyNode, type NodeType, type PhaseId } from "@/lib/journey";
 import { euro, initials } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { isConsumption, isCash, ledger, liveWait, rateFor, timeCost, useTrip, type TripType } from "@/lib/store";
@@ -48,7 +48,7 @@ const linkIcon: Record<AppleLink, LucideIcon> = {
 
 const typeLabel: Record<NodeType, string> = {
   transit: "Transit", stay: "Stay", incident: "Incident", encounter: "Encounter",
-  expense: "Expense", note: "Note", milestone: "Milestone", event: "Event",
+  expense: "Expense", note: "Note", milestone: "Milestone", event: "Event", status: "Status",
 };
 
 // Graph geometry (px): trunk and branch lane x, node centre y within a row.
@@ -92,6 +92,7 @@ export default function JourneyTimeline() {
       type: d.type, title: d.title, detail: d.notes || "Added manually from the Now line", place: d.place, coords: "45.6309N 008.7290E",
       source: "You", pending: true, origin: "/trips/journey", manual: true, at: d.time, phase: "preflight",
       attachments: d.attachments, links: d.attachments.length ? ["Photos"] : [],
+      ...(d.type === "incident" ? { incident: incidentOf("Other", { payer: d.amount > 0 ? "Traveller" : "Unknown" }) } : {}),
       ...(spend ? { amount: d.amount, cost: d.amount, category: d.type === "expense" ? ("Food" as const) : ("Unexpected" as const) } : {}),
     });
     setExpanded(id);
@@ -355,6 +356,14 @@ function Row({ node, first, last, reversed, dimmed, expanded, onToggle, nowLine,
                   <span className={node.deleted ? "line-through decoration-critical decoration-2" : ""}><ScrambleText text={node.title} /></span>
                   {node.deleted && <StatusPill status="critical" text={`Deleted ${node.deleted.at}`} />}
                   {node.manual && !node.deleted && <span className="hud-label border border-line px-1 text-label-3">Manual</span>}
+                  {node.incident && !node.deleted && (
+                    <>
+                      <StatusPill status={node.incident.state === "Resolved" ? "onTime" : node.incident.severity === "Critical" || node.incident.severity === "High" ? "critical" : "watch"}
+                        text={`${node.incident.kind} · ${node.incident.severity}`} />
+                      <StatusPill status={node.incident.state === "Resolved" ? "onTime" : "info"}
+                        text={node.incident.state === "Resolved" ? `Resolved · ${node.incident.disposition}` : node.incident.state} />
+                    </>
+                  )}
                   {(node.attachments?.length ?? 0) > 0 && (
                     <span className="hud-label inline-flex items-center gap-1 text-live"><Paperclip size={11} aria-hidden />{node.attachments!.length}</span>
                   )}
@@ -457,6 +466,19 @@ function NodeDetail({ node }: { node: JourneyNode }) {
 
       {(node.attachments?.length ?? 0) > 0 && <Gallery items={node.attachments!} />}
 
+      {nodes.some((x) => x.statusOf === node.id) && (
+        <div className="space-y-1 border border-line p-3">
+          <p className="hud-label text-label-3">Status history · not incidents</p>
+          {nodes.filter((x) => x.statusOf === node.id).map((x) => (
+            <p key={x.id} className="flex items-center gap-3 text-sm">
+              <span className="num w-12 text-label-2">{x.time}</span>
+              <Link href={`/trips/journey#node=${x.id}`} className="flex-1 hover:text-live">{x.title}</Link>
+              <span className="font-mono text-[10px] uppercase text-label-3">{x.source}</span>
+            </p>
+          ))}
+        </div>
+      )}
+
       {node.media?.kind === "photo" && (
         <figure className="relative aspect-[16/7] max-w-md overflow-hidden border border-line"
           style={{ background: "linear-gradient(160deg, #0b2233 0%, #0a0f14 55%, #1a1408 100%)" }}>
@@ -487,7 +509,11 @@ function NodeDetail({ node }: { node: JourneyNode }) {
         <Link href={node.origin} className="hud-label inline-flex items-center gap-1.5 text-live">Written by {originNames[node.origin]} →</Link>
       )}
 
-      {node.type === "incident" && (
+      {node.type === "incident" && !node.deleted && (
+        <Link href={`/trips/incidents#incident-${node.id}`} className="hud-label inline-flex items-center gap-1.5 text-live">Incident log · state, payer, receipts →</Link>
+      )}
+
+      {node.type === "incident" && isSafetyIncident(node) && (
         <a href={`/trips/emergency#attach=${node.id}`}
           className="hud-label inline-flex items-center gap-1.5 border border-critical/60 bg-critical/10 px-2.5 py-1.5 text-critical hover:bg-critical/20">
           Emergency line · attach this node and the pack diff
@@ -793,6 +819,7 @@ function Marker({ type, color, hollow, deleted }: { type: NodeType; color: strin
       {type === "expense" && <polygon points="8,1.5 14.5,13.5 1.5,13.5" {...p} />}
       {type === "note" && <polygon points="1.5,2.5 14.5,2.5 8,14.5" {...p} />}
       {type === "milestone" && <rect x="0.5" y="5.5" width="15" height="5" {...p} />}
+      {type === "status" && <circle cx="8" cy="8" r="4" fill="#000" stroke={color} strokeWidth="2" />}
       {type === "event" && <polygon points="8,0.8 10.1,5.6 15.3,6 11.3,9.4 12.6,14.6 8,11.8 3.4,14.6 4.7,9.4 0.7,6 5.9,5.6" {...p} />}
       {type === "encounter" && (
         <>

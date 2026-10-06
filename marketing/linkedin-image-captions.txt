@@ -1,0 +1,80 @@
+LINKEDIN IMAGE CAPTIONS
+=======================
+
+LinkedIn lets you add alt text to each image (Edit image → Alt text). Use the "Alt" line.
+The "Caption" line works as a slide title if you turn the images into a PDF carousel.
+
+
+RECOMMENDED ORDER FOR THE LAUNCH POST (8 images)
+
+  1. Command Center          Screenshot 2026-10-06 at 7.08.52 AM.png
+  2. Journey Timeline        Screenshot 2026-10-06 at 7.09.50 AM.png
+  3. Incidents               Screenshot 2026-10-06 at 7.09.05 AM.png
+  4. Explore · Flights       Screenshot 2026-10-06 at 7.08.40 AM.png
+  5. Explore · Ride now      Screenshot 2026-10-06 at 7.11.58 AM.png
+  6. Explore · Trains        Screenshot 2026-10-06 at 7.11.29 AM.png
+  7. Stay Channel            Screenshot 2026-10-06 at 7.09.18 AM.png
+  8. Travel Atlas            Screenshot 2026-10-06 at 7.13.38 AM.png
+
+
+ALL SCREENSHOTS
+
+Command Center · 7.08.52
+  Caption: The trip, live. Flight, gate, countdown and the next action in one screen.
+  Alt: Aether Command Center. Flight AZ 610 Milan to New York, gate B42, a radar pointing to the gate with walk time, live status cards for flight, weather, bags, hotel, ground transport and trip cost, a phase rail from Plan to Close, and a ranked list of actions.
+
+Journey Timeline · 7.09.50
+  Caption: The plan is the trunk. Every deviation is a branch, with its cost.
+  Alt: Aether Journey Timeline. A vertical timeline of nodes from packing to the flight; a yellow branch shows a 40-minute shuttle delay with its time cost of €40 at the traveller's hourly rate.
+
+Incidents · 7.09.05
+  Caption: Every delay has a cash cost, a time cost and a payer.
+  Alt: Aether Incidents screen. Totals for cash, time cost and open incidents; a missed train connection and a shuttle delay, each with who pays, impact on the next phase and claim state.
+
+Explore · Flights · 7.08.40
+  Caption: One search, many partners. You book and pay at the partner.
+  Alt: Aether Explore, Flights tab. Milan Malpensa to New York JFK, a globe showing the route via Paris, and offers from several airlines with price, times, stops and seats left.
+
+Explore · Hotels · 7.11.17
+  Caption: One hotel, every partner's price side by side.
+  Alt: Aether Explore, Hotels tab. New York hotels with rating, distance and prices from several booking partners, free cancellation dates shown.
+
+Explore · Trains · 7.11.29
+  Caption: Station boxes, not free text. Direct trains first, then connections.
+  Alt: Aether Explore, Trains tab. Milano Centrale to Roma Termini, a list of direct trains with operator, times, class, refund rule and price.
+
+Explore · Rent a car · 7.11.49
+  Caption: Rental cars compared on what matters: insurance, mileage, deposit.
+  Alt: Aether Explore, Cars, Rent a car. JFK Airport pickup, offers from SIXT, Avis and Hertz with vehicle class, total price, insurance excess, mileage and deposit.
+
+Explore · Ride now · 7.11.58
+  Caption: Uber, Lyft and taxi for the same trip, compared before you open the app.
+  Alt: Aether Explore, Cars, Ride now. JFK Terminal 1 to a Manhattan hotel, a table of ride services with service level, estimated price range, pickup time and trip time, each with an Open button.
+
+Stay Channel · 7.09.18
+  Caption: Talk to the people running your stay.
+  Alt: Aether Stay Channel. A chat with the hotel front desk, pinned Wi-Fi and digital key, and requests for late check-in, airport pickup and extra pillows with their status.
+
+Emergency line · 7.09.31
+  Caption: Local emergency number first. Then the lines you already pay for.
+  Alt: Aether Emergency line. The local number 112 at the top, then partner lines: travel insurance medical and legal assistance, card benefits, airline and consulate.
+
+Insights · 7.10.11
+  Caption: What travel really costs you, in money and in time.
+  Alt: Aether Insights. Total spend, delay cost, open claims and an efficiency score, a spending breakdown and estimate versus actual for each trip.
+
+Wallet · 7.10.24
+  Caption: Bookings, documents and loyalty in one place.
+  Alt: Aether Wallet. Bookings for the flight, hotel and car pickup, travel documents and loyalty programmes.
+
+Services · 7.10.46
+  Caption: What you use during the trip, logged like everything else.
+  Alt: Aether Services. Laundry, food and gaming (adults only), each order recorded on the trip timeline.
+
+Profile · 7.12.35
+  Caption: Your defaults, and what an hour of your time is worth.
+  Alt: Aether Profile. Sign in with Apple and iCloud sync, travel documents, home stations, flight and hotel preferences, and hourly rates for work, leisure and night used to price delays.
+
+Travel Atlas · 7.13.38
+  Caption: Everywhere you've been, and how much is left.
+  Alt: Aether Travel Atlas. A world map with visited countries highlighted, days abroad, flights, and a month-by-region heatmap.

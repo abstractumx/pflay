@@ -1,6 +1,75 @@
 // Journey Timeline sample data. Spec: product doc §5.12.
 
-export type NodeType = "transit" | "stay" | "incident" | "encounter" | "expense" | "note" | "milestone" | "event";
+export type NodeType = "transit" | "stay" | "incident" | "encounter" | "expense" | "note" | "milestone" | "event" | "status";
+
+// An incident changed cost, time, inventory or safety. Gate and platform changes are "status" nodes unless promoted.
+export const incidentKinds = ["Delay", "Cancellation", "Missed connection", "Bag", "Medical", "Theft", "Refusal at security", "Other"] as const;
+export type IncidentKind = (typeof incidentKinds)[number];
+export type Severity = "Low" | "Medium" | "High" | "Critical";
+export type Payer = "Traveller" | "Airline" | "Insurer" | "Unknown";
+export type Impact = "Safe" | "Tight" | "Blocked";
+export const incidentStates = ["Open", "Needs document", "Claim drafted", "With insurer", "Resolved"] as const;
+export type IncidentState = (typeof incidentStates)[number];
+export const dispositions = ["Refunded", "Claimed", "Absorbed", "False alarm"] as const;
+export type Disposition = (typeof dispositions)[number];
+
+export interface IncidentInfo {
+  kind: IncidentKind;
+  severity: Severity;
+  payer: Payer;
+  impact: Impact; // on the next phase
+  state: IncidentState;
+  disposition?: Disposition; // required once Resolved
+  pinned?: boolean; // the user pinned it to the Emergency line
+  packDiff?: boolean; // the pack diff is attached
+}
+
+export function defaultSeverity(kind: IncidentKind, impact: Impact): Severity {
+  if (impact === "Blocked") return "Critical";
+  if (["Medical", "Theft", "Refusal at security", "Missed connection", "Cancellation"].includes(kind)) return "High";
+  if (kind === "Delay" || kind === "Bag") return impact === "Tight" ? "High" : "Medium";
+  return "Low";
+}
+
+export const incidentOf = (kind: IncidentKind, extra: Partial<IncidentInfo> = {}): IncidentInfo => {
+  const impact = extra.impact ?? "Safe";
+  return { kind, severity: defaultSeverity(kind, impact), payer: "Unknown", impact, state: "Open", ...extra };
+};
+
+// Emergency line only for medical or safety incidents, or when the user pins it.
+export const isSafetyIncident = (n: { incident?: IncidentInfo }) =>
+  !!n.incident && (n.incident.kind === "Medical" || n.incident.kind === "Theft" || !!n.incident.pinned);
+
+export const isOpenIncident = (n: { type: string; deleted?: unknown; incident?: IncidentInfo }) =>
+  n.type === "incident" && !n.deleted && n.incident?.state !== "Resolved";
+
+// A booked train on the timeline. Station ids come from the station directory; the seller holds the money.
+export interface TrainInfo {
+  bookingId: string;
+  fromId: string;
+  from: string;
+  toId: string;
+  to: string;
+  depart: string; // local ISO
+  arrive: string;
+  trains: string; // "Trenitalia FR 9615 → SNCF TGV 1712"
+  travelClass?: string;
+  reference?: string;
+  coach?: string;
+  seat?: string;
+  walletUrl?: string;
+  pdfUrl?: string;
+  cancelBy?: string;
+  payer: string;
+  seller: string;
+}
+
+// A train delay or platform change becomes an incident only if it costs money, misses a connection,
+// or blocks the next phase; otherwise it stays a status node on the train.
+export const railChangeQualifies = (missedConnection: boolean, cash = 0, blocksNext = false) => missedConnection || cash > 0 || blocksNext;
+
+// A gate or platform change becomes an incident only if it hurt: tight buffer, a missed bag, or money spent.
+export const gateChangeQualifies = (bufferMin: number, missedBag = false, cash = 0) => bufferMin < 45 || missedBag || cash > 0;
 
 // Events: what the traveller did between phases. Custom uses the same fields, named by the user.
 export const eventKinds = ["Social meeting", "Cinema", "Sport", "Relax", "Gym", "Club", "Restaurant", "Museum", "Show", "Tour", "Custom"] as const;
@@ -21,7 +90,7 @@ export interface EventInfo {
 }
 export type AppleLink = "Wallet" | "Calendar" | "Contacts" | "Photos" | "Maps" | "Weather" | "Reminders" | "Apple Pay";
 export type PhaseId = "plan" | "pack" | "preflight" | "flight" | "arrival" | "ontrip" | "prereturn" | "return" | "close";
-export type CostCategory = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities";
+export type CostCategory = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains";
 
 // One color per phase for the timeline's trunk, markers and phase headers. Deviation branches stay yellow.
 export const phaseColor: Record<PhaseId, string> = {
@@ -51,6 +120,9 @@ export interface JourneyNode {
   deleted?: { at: string; reason: string }; // deleted nodes stay as a trace and leave every total
   attachments?: Attachment[];
   event?: EventInfo;
+  incident?: IncidentInfo;
+  statusOf?: string; // status nodes: the node whose status changed (e.g. the flight)
+  train?: TrainInfo; // a booked train (trunk node), from the Explore hand-off
   parentEvent?: string; // encounter nodes written by an event
   rateOverride?: number; // EUR/h for this node only
   source: string;
@@ -92,7 +164,8 @@ export const journey: JourneyNode[] = [
   { id: "n3", time: "08:40", utc: "06:40Z", type: "transit", title: "Shuttle LIN → MXP", detail: "Planned transfer · booked",
     place: "Linate Airport", coords: "45.4451N 009.2767E", amount: 22, category: "Transport", source: "Calendar", lane: 0, fork: true, state: "done", links: ["Calendar", "Wallet"], phase: "preflight" },
   { id: "n4", time: "08:52", utc: "06:52Z", type: "incident", title: "Shuttle delayed 40 min", detail: "Opens branch “Shuttle delay” · rebooked transfer · buffer 2h 55m → 2h 15m",
-    place: "A8 motorway, km 12", coords: "45.5612N 008.9934E", cost: 29, amount: 29, category: "Unexpected", waitMin: 40, source: "Operator feed", lane: 1, branch: "delay", state: "done", links: ["Maps"], phase: "preflight" },
+    place: "A8 motorway, km 12", coords: "45.5612N 008.9934E", cost: 29, amount: 29, category: "Unexpected", waitMin: 40, source: "Operator feed", lane: 1, branch: "delay",
+    incident: { kind: "Delay", severity: "Medium", payer: "Traveller", impact: "Safe", state: "Open" }, state: "done", links: ["Maps"], phase: "preflight" },
   { id: "n5", time: "09:05", utc: "07:05Z", type: "expense", title: "Meal during delay", detail: "Autogrill · coffee + panino",
     place: "Autogrill Villoresi", coords: "45.5701N 008.9512E", cost: 18, amount: 18, category: "Food", source: "Apple Pay", lane: 1, branch: "delay", state: "done", links: ["Apple Pay"], phase: "preflight" },
   { id: "n6", time: "09:12", utc: "07:12Z", type: "note", title: "Voice memo", detail: "Moved the 15:00 call to Monday",
@@ -111,7 +184,7 @@ export const journey: JourneyNode[] = [
   { id: "n9", time: "11:25", utc: "09:25Z", type: "encounter", title: "Met Sara Lind", detail: "Lufthansa Innovation Hub · lounge",
     place: "Lounge Pergolesi", coords: "45.6309N 008.7290E", source: "You", lane: 0, state: "done", links: ["Contacts", "Reminders"],
     person: { name: "Sara Lind", role: "Partnerships, Lufthansa Innovation Hub", context: "Talked about corporate travel APIs; wants a demo." }, phase: "preflight" },
-  { id: "n9g", time: "11:30", utc: "09:30Z", type: "incident", title: "Gate B12 → B38", detail: "Reassigned · boarding time unchanged",
+  { id: "n9g", time: "11:30", utc: "09:30Z", type: "status", statusOf: "n12", title: "Gate B12 → B38", detail: "Status change · boarding time unchanged · buffer safe",
     place: "Malpensa T1 airside", coords: "45.6318N 008.7262E", source: "Cirium", lane: 0, state: "done", links: ["Wallet"], phase: "preflight" },
   { id: "n9b", time: "11:35", utc: "09:35Z", type: "expense", title: "Lounge bar", detail: "Within the food allowance",
     place: "Lounge Pergolesi", coords: "45.6309N 008.7290E", amount: 38, category: "Food", source: "Apple Pay", lane: 0, state: "done", links: ["Apple Pay"], phase: "preflight" },

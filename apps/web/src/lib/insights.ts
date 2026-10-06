@@ -22,7 +22,7 @@ export function liveRecord(args: {
   const nodes = args.nodes.filter((n) => !n.deleted);
   const sum = (f: (n: JourneyNode) => boolean) => nodes.filter(f).reduce((s, n) => s + (n.amount ?? 0), 0);
   const spend: Spend = {
-    fares: sum((n) => n.category === "Flight"),
+    fares: sum((n) => n.category === "Flight" || n.category === "Trains"), // flights and rail tickets
     hotels: sum((n) => n.category === "Hotel"),
     activities: sum((n) => n.category === "Activities"),
     cash: sum((n) => !!n.category && !["Flight", "Hotel", "Activities"].includes(n.category)),

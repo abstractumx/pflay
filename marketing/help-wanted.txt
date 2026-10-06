@@ -1,0 +1,68 @@
+AETHER · HELP WANTED TO MAKE IT LIVE
+====================================
+
+The beta front end is done. This is what remains between the demo and a live product,
+grouped by skill. Each item says what "done" looks like. Share this with anyone who asks
+"how can I help?".
+
+
+1. TRAVEL PARTNERSHIPS (business development)
+   The search and booking code is ready for real partners; each one needs an account,
+   API access and usually an affiliate or distribution agreement.
+   - Flights: Duffel (test mode is wired; needs a live account).
+   - Hotels: a hotel supplier or bed bank (e.g. Duffel Stays, Expedia, Hotelbeds).
+   - Trains in Europe: a rail seller API (e.g. Trainline Partner, Rail Europe, carriers).
+   - Rental cars: a rental API (e.g. CarTrawler, SIXT partner programme).
+   - Rides: Uber and Lyft API access and affiliate programmes (their price APIs are restricted).
+   - Events: Ticketmaster (free key works for search; an affiliate deal for revenue).
+   - Live flight status: a provider account and key (e.g. Cirium, FlightAware).
+   Done when: each category returns live, bookable results and pays a referral fee.
+
+2. iOS / SwiftUI DEVELOPMENT
+   - Bring the iPhone app to parity with the web app (the full spec is in the repo).
+   - Sign in with Apple, iCloud sync (CloudKit), offline cache, Live Activities, Apple Wallet.
+   Done when: the iPhone app runs a real trip end to end, offline included.
+
+3. BACKEND / PYTHON (FastAPI)
+   - The remaining domains: trips, live status, incidents, costs.
+   - Real Sign in with Apple verification (today a developer stand-in is used).
+   - Background workers on Redis, monitoring, email trip import.
+   - Connect the web app, then the iPhone app, to the API.
+   Done when: a signed-in user's trip updates live without sample data.
+
+4. APPLE PLATFORM SETUP
+   - Paid Apple Developer account, iCloud container, MapKit token for live walking and
+     driving times, WeatherKit.
+   Done when: real ETAs, real weather and iCloud sync work in web and iOS.
+
+5. SECURITY, PRIVACY AND LEGAL
+   - Bookings are stored on our servers: they need encryption at rest, logging of admin access,
+     a retention rule and full deletion when an account is closed.
+   - Privacy policy, terms of use, GDPR review.
+   - Affiliate and partner contract review.
+   - The European station list derives from an ODbL-licensed open dataset: confirm attribution
+     and share-alike obligations before launch.
+   Done when: a lawyer and a security reviewer sign off on real bookings.
+
+6. INFRASTRUCTURE / DEVOPS
+   - Hosting for the web app and the backend, managed Postgres and Redis, CI with tests,
+     error monitoring, backups.
+   Done when: every push is tested and deployed, and outages page someone.
+
+7. DESIGN AND QA
+   - Phone-size layouts for every screen, accessibility review, a test runner for the web app.
+   Done when: every screen works on a phone and with a screen reader.
+
+8. TESTERS
+   - Frequent travellers who will run a real trip with the beta and report what breaks.
+   Done when: ten real trips have been run end to end.
+
+
+WHAT WE CAN SAY ABOUT THE PROJECT
+
+  Stack: Next.js 16 · React 19 · TypeScript · Tailwind · Python / FastAPI · SQLAlchemy ·
+  Postgres · Redis · SwiftUI · CloudKit.
+  Repository: private on GitHub; access after a short call.
+  Stage: beta front-end demo on sample data and sandbox partners; no users yet.
+  Terms for contributors: [To complete before sharing]
+  Contact: [your name] · [LinkedIn link]

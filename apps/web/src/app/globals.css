@@ -122,6 +122,7 @@
 @keyframes sweep { to { transform: rotate(360deg); } }
 
 @keyframes fill { from { transform: scaleX(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .blink { animation: none; }

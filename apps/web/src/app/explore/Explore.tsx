@@ -1,133 +1,260 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Clock, Leaf, Sparkles, WandSparkles } from "lucide-react";
-import { Card, SectionLabel, StatusPill } from "@/components/ui";
-import { fares, octoberPrices } from "@/lib/data";
-import { euro } from "@/lib/format";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ArrowRight, Loader2, Radar } from "lucide-react";
+import { SectionLabel } from "@/components/ui";
+import { SandboxBadge } from "@/components/BookingStatus";
+import { api, ApiError, minutes, modeLabel, money, when, type Mode, type Offer, type SearchQuery, type SearchResponse } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
-import { useTrip } from "@/lib/store";
+import { kerbReady, places } from "@/lib/schedule";
+import AirportPicker from "./AirportPicker";
+import FlightPreview from "./FlightPreview";
+import { ChipGroup, FilterBar, OptionGroup, RangeFilter, SortGroup, Toggle } from "./Filters";
+import { HotelForm, HotelPartnerStrip, HotelResults, useHotelSearch } from "./hotels/HotelSearch";
+import { CarChooser, CarModeSwitch, RentResults, RideResults, type CarMode } from "./Cars";
+import { useBook } from "./useBook";
+import { TrainsForm, TrainsResults, useTrains } from "./Trains";
 
-const modes = ["All", "Flights", "Hotels", "Trains", "Cars", "Events"] as const;
-const sorts = ["Best", "True price", "Greenest"] as const;
+const modes: Mode[] = ["flights", "hotels", "trains", "cars", "events"];
 
-// Search and results. Spec: product doc §5.2–5.3.
+type Form = Omit<SearchQuery, "mode">;
+// A slot is one search with its own form and results: each mode, with cars split into rent and ride.
+// Hotels have their own search (merged per property, by city or area): hotels/HotelSearch.tsx.
+type Slot = Exclude<Mode, "cars" | "hotels" | "trains"> | CarMode;
+const slotOf = (mode: Mode, car: CarMode | null): Slot | null => (mode === "cars" ? car : mode === "hotels" || mode === "trains" ? null : mode);
+const defaults: Record<Slot, Form> = {
+  flights: { origin: "MXP", destination: "JFK", start_date: "2026-10-21", end_date: null, travellers: 1 },
+  rent: { city: "JFK Airport", dropoff: "", start_date: "2026-10-21", start_time: "10:00", end_date: "2026-10-23", end_time: "10:00", travellers: 1 },
+  // The arrival ride: JFK kerb → hotel, at the kerb time the schedule derives.
+  ride: { origin: places.jfk, destination: places.hotel, start_date: "2026-10-21", start_time: kerbReady, travellers: 1 },
+  events: { city: "New York", start_date: "2026-10-21", end_date: "2026-10-23", keyword: "", travellers: 2 },
+};
+
+// Which inputs each mode asks for: [field, label, input type] ("airport" = AirportPicker, picked from the list).
+const fields: Record<Slot, [keyof Form, string, string][]> = {
+  flights: [["origin", "From", "airport"], ["destination", "To", "airport"], ["start_date", "Depart", "date"], ["end_date", "Return", "date"], ["travellers", "Pax", "number"]],
+  rent: [["city", "Pickup", "text"], ["dropoff", "Return (if different)", "text"], ["start_date", "From", "date"], ["start_time", "At", "time"],
+    ["end_date", "Until", "date"], ["end_time", "At", "time"]],
+  ride: [["origin", "Pickup", "text"], ["destination", "Drop-off", "text"], ["start_date", "Date", "date"], ["start_time", "Time", "time"]],
+  events: [["city", "City", "text"], ["start_date", "From", "date"], ["end_date", "Until", "date"], ["keyword", "Keyword", "text"], ["travellers", "Tickets", "number"]],
+};
+
+const sorts = ["Price", "Departure", "Duration"] as const;
+type Sort = (typeof sorts)[number];
+
+// Explore: one scanner over partner inventory for every mode. Spec: product doc §5.2–5.3.
+// Results come from the backend, which asks each connected partner; booking hands off to the partner's checkout.
 export default function Explore() {
-  const [query, setQuery] = useState("Milan to New York, late Oct, 2 nights");
-  const [mode, setMode] = useState<(typeof modes)[number]>("Flights");
-  const [day, setDay] = useState(21);
-  const [sort, setSort] = useState<(typeof sorts)[number]>("Best");
+  const [mode, setMode] = useState<Mode>("flights");
+  const [car, setCar] = useState<CarMode | null>(null); // cars search nothing until rent or ride is picked
+  const [forms, setForms] = useState(defaults);
+  const [results, setResults] = useState<Partial<Record<Slot, SearchResponse>>>({});
+  const [loading, setLoading] = useState<Slot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const slot = slotOf(mode, car);
+  const hotels = useHotelSearch();
+  const trains = useTrains(); // trains run their own legs (multi-city) between directory stations
 
-  const ranked = useMemo(() => [...octoberPrices].sort((a, b) => a - b), []);
-  const sorted = useMemo(() => {
-    if (sort === "True price") return [...fares].sort((a, b) => a.fare + a.extras - (b.fare + b.extras));
-    if (sort === "Greenest") return [...fares].sort((a, b) => a.co2 - b.co2);
-    return fares;
-  }, [sort]);
+  const run = async (m: Slot, form: Form = forms[m]) => {
+    haptic("light");
+    setLoading(m);
+    setError(null);
+    const base = m === "rent" || m === "ride" ? { mode: "cars" as const, car_mode: m } : { mode: m };
+    try {
+      const res = await api.search({ ...base, ...form, end_date: form.end_date || null, keyword: form.keyword || null,
+        dropoff: form.dropoff || null, start_time: form.start_time || null, end_time: form.end_time || null });
+      setResults((r) => ({ ...r, [m]: res }));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setLoading(null);
+    }
+  };
 
+  // First scan on arrival, deferred out of the effect body. `?mode=cars&car=ride` opens a mode directly.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const q = new URLSearchParams(window.location.search);
+      const m = (modes as string[]).includes(q.get("mode") ?? "") ? (q.get("mode") as Mode) : "flights";
+      const c = q.get("car") === "rent" || q.get("car") === "ride" ? (q.get("car") as CarMode) : null;
+      setMode(m);
+      setCar(c);
+      const first = slotOf(m, c);
+      if (first) run(first, defaults[first]);
+      if (m === "trains") trains.search();
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pick = (m: Mode) => {
+    haptic("selection");
+    setMode(m);
+    setError(null);
+    const next = slotOf(m, car);
+    if (next && !results[next]) run(next);
+    if (m === "trains" && !trains.results.length) trains.search();
+  };
+  const pickCar = (c: CarMode) => {
+    setCar(c);
+    if (!results[c]) run(c);
+  };
+  const set = (k: keyof Form, v: string) => slot &&
+    setForms((f) => ({ ...f, [slot]: { ...f[slot], [k]: k === "travellers" ? Math.max(1, Math.min(9, Number(v) || 1)) : v } }));
+
+  const res = slot ? results[slot] : undefined;
   return (
     <div className="space-y-6">
-      <label className="flex items-center gap-3 border border-line bg-white/[0.02] px-4 py-3.5 font-mono text-sm focus-within:border-live">
-        <Sparkles size={16} className="text-live" aria-hidden />
-        <span className="sr-only">Search</span>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Where to?"
-          className="flex-1 bg-transparent outline-none placeholder:text-label-3" />
-      </label>
-
-      <Segmented options={modes} value={mode} onChange={setMode} label="Mode" />
-
-      {mode === "Events" && <EventsMode />}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]">
-        <div className="space-y-6">
-          <Card className="space-y-3">
-            <div className="flex items-center justify-between">
-              <SectionLabel>October · price calendar</SectionLabel>
-              <StatusPill status="watch" text="Likely to rise" />
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {octoberPrices.map((price, i) => {
-                const cheapness = 1 - ranked.indexOf(price) / octoberPrices.length;
-                return (
-                  <button
-                    key={i}
-                    onClick={() => { haptic("selection"); setDay(i + 1); }}
-                    aria-pressed={day === i + 1}
-                    aria-label={`October ${i + 1}, ${euro(price)}`}
-                    className={`rounded-[2px] py-1.5 text-center transition ${day === i + 1 ? "ring-2 ring-accent" : ""}`}
-                    style={{ background: `color-mix(in srgb, var(--accent) ${8 + 40 * cheapness}%, transparent)` }}
-                  >
-                    <span className="block text-xs font-semibold">{i + 1}</span>
-                    <span className="num block text-[10px] text-label-2">€{price}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="font-mono text-[11px] uppercase text-label-2">
-              Brighter = cheaper. Forecast: Oct {day} likely +€40 within 5 days (70% confidence).
-            </p>
-          </Card>
-
-          <Card live className="flex items-start gap-3">
-            <WandSparkles className="mt-0.5 shrink-0 text-live" aria-hidden />
-            <div>
-              <p className="hud-label text-live">Smart alternative · Model v0.3</p>
-              <p>Fly Oct 14: arrive same time, 33% cheaper, better on-time record.</p>
-            </div>
-          </Card>
-        </div>
-
-        <section className="space-y-3">
-          <Segmented options={sorts} value={sort} onChange={setSort} label="Sort" />
-          {sorted.map((f) => (
-            <Card key={f.id} className="space-y-2">
-              <div className="flex items-center gap-2">
-                <p className="font-semibold">{f.airline}</p>
-                {f.tag && <StatusPill status="info" text={f.tag} />}
-                <p className="num ml-auto text-2xl font-medium">{euro(f.fare + f.extras)}</p>
-              </div>
-              <p>{f.times} · {f.duration} · {f.stops}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                <span className="flex items-center gap-1 text-carbon"><Leaf size={14} aria-hidden /> {f.co2} kg</span>
-                <span className="flex items-center gap-1"><Clock size={14} aria-hidden /> {f.reliability}% on time</span>
-                <span className="ml-auto text-label-2">{f.extras ? `incl. €${f.extras} bag + seat` : "bag + seat included"}</span>
-              </div>
-            </Card>
+      {/* Scanner: stays pinned under the HUD bar while results scroll. */}
+      <div className="sticky top-9 z-20 -mx-4 space-y-3 border-b border-separator bg-black/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div role="radiogroup" aria-label="Mode" className="flex border border-line p-0.5">
+          {modes.map((m) => (
+            <button key={m} role="radio" aria-checked={mode === m} onClick={() => pick(m)}
+              className={`hud-label flex-1 px-2 py-2 transition ${mode === m ? "bg-live/15 text-live" : "text-label-2 hover:text-label"}`}>
+              {modeLabel[m]}
+            </button>
           ))}
-        </section>
+        </div>
+        {mode === "cars" && !car && <CarChooser onPick={pickCar} />}
+        {mode === "cars" && car && <CarModeSwitch value={car} onChange={pickCar} />}
+        {slot && <form onSubmit={(e) => { e.preventDefault(); run(slot); }} className="flex flex-wrap items-end gap-2">
+          {fields[slot].map(([k, label, type]) => type === "airport" ? (
+            <AirportPicker key={k} label={label} value={String(forms[slot][k] ?? "")} onChange={(code) => set(k, code)} />
+          ) : (
+            <label key={k} className={`flex flex-col gap-1 ${type === "number" ? "w-16" : type === "date" ? "w-36" : type === "time" ? "w-32" : "min-w-28 flex-1"}`}>
+              <span className="hud-label text-label-3">{label}</span>
+              <input type={type} value={(forms[slot][k] as string | number | null | undefined) ?? ""} min={type === "number" ? 1 : undefined}
+                max={type === "number" ? 9 : undefined} required={k === "start_date"} onChange={(e) => set(k, e.target.value)}
+                className="num border border-line bg-black px-2 py-1.5 text-sm outline-none [color-scheme:dark] focus:border-live" />
+            </label>
+          ))}
+          <button type="submit" disabled={loading === slot}
+            className="hud-label inline-flex h-[34px] items-center gap-2 bg-live px-4 font-bold text-black disabled:opacity-60">
+            {loading === slot ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Radar size={14} aria-hidden />} Scan
+          </button>
+        </form>}
+        {res && <PartnerStrip res={res} />}
+        {mode === "trains" && <TrainsForm t={trains} />}
+        {mode === "trains" && trains.results[trains.active] && <PartnerStrip res={trains.results[trains.active]!} />}
+        {mode === "hotels" && <HotelForm h={hotels} />}
+        {mode === "hotels" && hotels.res && <HotelPartnerStrip res={hotels.res} />}
       </div>
+
+      {error && <p role="alert" className="hud-label border border-critical/50 bg-critical/5 px-3 py-2 text-critical">{error}</p>}
+      {mode === "events" && (
+        <p className="text-sm text-label-2">
+          Tickets come from event partners. Events you log during a trip (meetings, dinners) live in <Link href="/trips/events" className="text-live">Trips → Events</Link>.
+        </p>
+      )}
+      {mode === "hotels" && <HotelResults h={hotels} />}
+      {mode === "trains" && <TrainsResults t={trains} />}
+      {!slot ? null : !res ? !error && <p className="hud-label text-label-3">Scanning partners…</p>
+        : slot === "ride" ? <RideResults key="ride" res={res} />
+        : slot === "rent" ? <RentResults key="rent" res={res} />
+        : <Results key={slot} mode={mode} res={res} />}
     </div>
   );
 }
 
-function Segmented<T extends string>({ options, value, onChange, label }: {
-  options: readonly T[]; value: T; onChange: (v: T) => void; label: string;
-}) {
+function PartnerStrip({ res }: { res: SearchResponse }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex border border-line p-0.5">
-      {options.map((o) => (
-        <button key={o} role="radio" aria-checked={value === o}
-          onClick={() => { haptic("selection"); onChange(o); }}
-          className={`hud-label flex-1 px-2 py-2 transition ${value === o ? "bg-live/15 text-live" : "text-label-2 hover:text-label"}`}>
-          {o}
-        </button>
+    <p className="hud-label flex flex-wrap items-center gap-x-4 gap-y-1 text-label-3">
+      {res.partners.map((p) => (
+        <span key={p.id} className="inline-flex items-center gap-1.5" title={p.error ?? undefined}>
+          <span className={`size-1.5 ${p.status === "ok" ? "bg-on-time" : "bg-critical"}`} aria-hidden />
+          <span className="text-label-2">{p.name}</span> {p.status === "ok" ? `${p.count} · ${(p.latency_ms / 1000).toFixed(1)} s` : p.status}
+          {p.mock && <SandboxBadge />}
+        </span>
       ))}
+      {res.cached && <span>cached</span>}
+    </p>
+  );
+}
+
+function Results({ mode, res }: { mode: Mode; res: SearchResponse }) {
+  const prices = res.offers.map((o) => o.price ?? 0);
+  const ceiling = Math.ceil(Math.max(0, ...prices));
+  const [maxPrice, setMaxPrice] = useState(ceiling);
+  const [partners, setPartners] = useState<string[]>([]);
+  const [refundable, setRefundable] = useState(false);
+  const [maxStops, setMaxStops] = useState(2);
+  const [sort, setSort] = useState<Sort>("Price");
+  const [pickedId, setPicked] = useState<string | null>(null);
+
+  const shown = useMemo(() => {
+    const list = res.offers.filter((o) =>
+      (o.price ?? 0) <= maxPrice && (!partners.length || partners.includes(o.partner.id)) &&
+      (!refundable || o.refundable) && (mode !== "flights" || (o.stops ?? 0) <= maxStops));
+    const key: Record<Sort, (o: Offer) => number | string> = {
+      Price: (o) => o.price ?? Infinity, Departure: (o) => o.start ?? "", Duration: (o) => o.duration_min ?? Infinity,
+    };
+    return [...list].sort((a, b) => (key[sort](a) < key[sort](b) ? -1 : key[sort](a) > key[sort](b) ? 1 : 0));
+  }, [res.offers, maxPrice, partners, refundable, maxStops, sort, mode]);
+
+  const offerPartners = [...new Map(res.offers.map((o) => [o.partner.id, o.partner])).values()];
+  const pickedOffer = shown.find((o) => o.id === pickedId) ?? shown[0]; // defaults to the top result
+  const picked = pickedOffer?.id;
+
+  const list = (
+    <section aria-label="Results" className="space-y-3">
+      <SectionLabel>{shown.length} of {res.offers.length} offers</SectionLabel>
+      {shown.map((o) => <OfferCard key={o.id} offer={o} picked={o.id === picked} onPick={() => setPicked(o.id)} />)}
+      {!shown.length && <p className="hud-label text-label-3">No offers match. Loosen the filters or change the search.</p>}
+    </section>
+  );
+  return (
+    <div className="space-y-4">
+      <FilterBar>
+        <SortGroup options={sorts.filter((s) => s !== "Duration" || mode === "flights")} value={sort} onChange={setSort} />
+        <ChipGroup label="Partner" values={offerPartners.map((p) => p.name)} picked={offerPartners.filter((p) => partners.includes(p.id)).map((p) => p.name)}
+          onChange={(names) => setPartners(offerPartners.filter((p) => names.includes(p.name)).map((p) => p.id))} />
+        {mode === "flights" && <OptionGroup label="Stops" options={[["Any", 2], ["≤1", 1], ["Nonstop", 0]] as const} value={maxStops} onChange={setMaxStops} />}
+        <Toggle label="Refundable only" on={refundable} onChange={setRefundable} />
+        <RangeFilter label="Max price" value={maxPrice} max={ceiling} display={money(maxPrice, res.offers[0]?.currency)} onChange={setMaxPrice} />
+      </FilterBar>
+      {mode === "flights" ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.4fr]">
+          <aside className="lg:sticky lg:top-56 lg:self-start">{pickedOffer?.route && <FlightPreview offer={pickedOffer} />}</aside>
+          {list}
+        </div>
+      ) : list}
     </div>
   );
 }
 
-// Events sit beside Hotels, Trains and Cars. Aether records events on the trip; it does not sell tickets.
-function EventsMode() {
-  const { nodes } = useTrip();
-  const events = nodes.filter((n) => n.type === "event" && !n.deleted);
+function OfferCard({ offer: o, picked, onPick }: { offer: Offer; picked: boolean; onPick: () => void }) {
+  const { book, busy, error } = useBook(o);
+
   return (
-    <Card className="flex flex-wrap items-center gap-4">
-      <div className="min-w-0 flex-1">
-        <p className="hud-label text-live">Events on this trip · {events.length}</p>
-        <p className="text-sm text-label-2">Social meetings, restaurants, shows, tours and more, logged as Journey Timeline nodes. Cash goes to Activities, Food or Transport; people become encounters.</p>
+    <article className={`glass grid grid-cols-[1fr_auto] gap-3 p-4 ${picked ? "live" : ""}`}>
+      <button onClick={onPick} aria-pressed={picked} className="min-w-0 space-y-1.5 text-left">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold">{o.title}</p>
+          <span className="hud-label border border-line px-1.5 py-0.5 text-label-2">{o.partner.name}</span>
+          {o.partner.mock && <SandboxBadge />}
+        </div>
+        {o.subtitle && <p className="text-sm text-label-2">{o.subtitle}</p>}
+        <p className="num text-sm">
+          {when(o.start)}{o.end && <> <ArrowRight size={11} className="inline" aria-hidden /> {when(o.end)}</>}
+          {o.duration_min != null && <span className="text-label-2"> · {minutes(o.duration_min)}</span>}
+          {o.stops != null && o.mode === "flights" && <span className="text-label-2"> · {o.stops ? `${o.stops} stop${o.stops > 1 ? "s" : ""}` : "Nonstop"}</span>}
+        </p>
+        {o.place && <p className="text-sm text-label-2">{o.place}</p>}
+        <p className="hud-label flex flex-wrap gap-x-3 text-label-3">
+          <span className="text-label-2">{o.availability}</span>
+          {o.refundable != null && <span className={o.refundable ? "text-on-time" : ""}>{o.refundable ? "Refundable" : "Non-refundable"}</span>}
+          {Object.entries(o.details ?? {}).map(([k, v]) => <span key={k}>{k} {v}</span>)}
+        </p>
+      </button>
+      <div className="flex flex-col items-end justify-between gap-2">
+        <p className="num text-2xl font-medium">{money(o.price, o.currency)}</p>
+        <button onClick={book} disabled={busy}
+          className="hud-label inline-flex items-center gap-1.5 bg-live px-3 py-2 font-bold text-black disabled:opacity-60">
+          {busy && <Loader2 size={12} className="animate-spin" aria-hidden />} {o.checkout === "deep_link" ? `Book at ${o.partner.name}` : "Book"}
+        </button>
+        {error && <p className="hud-label max-w-48 text-right text-critical">{error}</p>}
       </div>
-      <Link href="/trips/events" className="hud-label bg-live px-3 py-2 font-bold text-black">Open Events</Link>
-    </Card>
+    </article>
   );
 }

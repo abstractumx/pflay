@@ -13,6 +13,7 @@ import { compute, defaultScope, hm, inScope, liveRecord, TIGHT_MIN, VARIANCE_OK,
 import { closeOut, rewards as liveRewards, type RewardStatus } from "@/lib/pack";
 import { haptic } from "@/lib/haptics";
 import { ledger, liveWait, useTrip } from "@/lib/store";
+import { isOpenIncident } from "@/lib/journey";
 import type { Status } from "@/lib/data";
 
 const bucketMeta = {
@@ -52,6 +53,15 @@ export default function Insights() {
   return (
     <div className="space-y-8">
       <ScopeBar scope={scope} set={set} trips={all} count={trips.length} />
+
+      {nodes.some(isOpenIncident) && (
+        <Link href="/trips/incidents" role="status"
+          className="flex flex-wrap items-center gap-3 border border-critical/40 bg-critical/5 px-4 py-2.5 text-sm hover:bg-critical/10">
+          <span className="hud-label text-critical">Flag</span>
+          {nodes.filter(isOpenIncident).length} unresolved incident{nodes.filter(isOpenIncident).length > 1 ? "s" : ""} on New York Summit · resolve with a disposition before a clean archive
+          <span className="hud-label ml-auto text-live">Incident log →</span>
+        </Link>
+      )}
 
       {trips.length === 0 ? (
         <Card><p className="text-sm text-label-2">No trips match this scope.</p></Card>

@@ -5,7 +5,7 @@ export type Status = "onTime" | "watch" | "delayed" | "critical" | "info";
 
 export type IconName =
   | "plane" | "cloud" | "luggage" | "bed" | "car" | "euro" | "home" | "shield" | "coffee"
-  | "walk" | "takeoff" | "landing" | "utensils" | "alert" | "moon" | "sunrise" | "wifi" | "key" | "clock" | "ticket";
+  | "walk" | "takeoff" | "landing" | "utensils" | "alert" | "moon" | "sunrise" | "wifi" | "key" | "clock" | "ticket" | "train" | "laundry";
 
 export interface LiveCard {
   id: string;
@@ -25,9 +25,12 @@ export const trip = {
   boardingInMinutes, // derived from the schedule: 11:42 → 14:05
 };
 
+// The flight leg the Command Center tracks (sample; a live provider replaces it).
+export const flight = { number: "AZ 610", status: "On schedule", delayRiskPct: 34 };
+
 export const liveCards: LiveCard[] = [
-  { id: "flight", title: "Flight AZ 610", icon: "plane", status: "watch", primary: `Dep ${sched.departure}`,
-    impact: `Delay risk 34% · pickup buffer ${pickupBufferMin} min`, source: "Cirium · 12s ago", live: true,
+  { id: "flight", title: `Flight ${flight.number}`, icon: "plane", status: "watch", primary: `Dep ${sched.departure}`,
+    impact: `Delay risk ${flight.delayRiskPct}% · pickup buffer ${pickupBufferMin} min`, source: "Cirium · 12s ago", live: true,
     detail: [["Departs", sched.departure], ["Arrives", `${arrival} local`], ["Aircraft", "A330-900"], ["Seat", "4A"]] },
   { id: "weather", title: "Weather", icon: "cloud", status: "onTime", primary: "JFK 14°",
     impact: "Impact score 2/10", source: "WeatherKit · 4m ago",
@@ -86,7 +89,7 @@ export const incidents: Incident[] = [
     resolved: false, source: "Stay channel", severity: "watch" },
 ];
 
-export type Category = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities";
+export type Category = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains";
 
 export const categories: { name: Category; color: string; icon: IconName }[] = [
   { name: "Flight", color: "var(--accent)", icon: "plane" },
@@ -95,6 +98,8 @@ export const categories: { name: Category; color: string; icon: IconName }[] = [
   { name: "Transport", color: "#af52de", icon: "car" },
   { name: "Unexpected", color: "var(--delayed)", icon: "alert" },
   { name: "Activities", color: "#d4a373", icon: "ticket" },
+  { name: "Services", color: "#7fb8a4", icon: "laundry" },
+  { name: "Trains", color: "#e0904f", icon: "train" },
 ];
 
 export interface Expense {
@@ -160,43 +165,68 @@ export const pinned: { icon: IconName; text: string }[] = [
   { icon: "clock", text: "Checkout 11:00" },
 ];
 
+export type AtlasRegionId = "eu" | "as" | "na" | "sa" | "af" | "oc";
+
 export interface AtlasRegion {
-  id: string;
+  id: AtlasRegionId;
   name: string;
-  visited: number;
   total: number;
-  daysByMonth: number[];
 }
 
-export const atlas: AtlasRegion[] = [
-  { id: "eu", name: "Europe", visited: 12, total: 44, daysByMonth: [4, 6, 3, 8, 5, 10, 12, 0, 7, 4, 3, 6] },
-  { id: "as", name: "Asia", visited: 5, total: 48, daysByMonth: [0, 0, 9, 0, 0, 0, 0, 0, 0, 14, 0, 0] },
-  { id: "na", name: "North America", visited: 3, total: 23, daysByMonth: [0, 0, 0, 0, 6, 0, 0, 0, 5, 0, 0, 4] },
-  { id: "sa", name: "South America", visited: 2, total: 12, daysByMonth: [0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0] },
-  { id: "af", name: "Africa", visited: 1, total: 54, daysByMonth: [0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0] },
-  { id: "oc", name: "Oceania", visited: 0, total: 14, daysByMonth: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+export const atlasRegions: AtlasRegion[] = [
+  { id: "eu", name: "Europe", total: 44 },
+  { id: "as", name: "Asia", total: 48 },
+  { id: "na", name: "North America", total: 23 },
+  { id: "sa", name: "South America", total: 12 },
+  { id: "af", name: "Africa", total: 54 },
+  { id: "oc", name: "Oceania", total: 14 },
 ];
 
-export interface Fare {
-  id: string;
-  airline: string;
-  times: string;
-  duration: string;
-  stops: string;
-  fare: number;
-  extras: number;
-  co2: number;
-  reliability: number;
-  tag?: string;
+// One stay in a country. `iso` is the ISO 3166-1 numeric code (the ids in world-atlas); `month` is 0-based.
+export interface AtlasVisit {
+  iso: string;
+  name: string;
+  region: AtlasRegionId;
+  year: number;
+  month: number;
+  days: number;
 }
 
-export const fares: Fare[] = [
-  { id: "f1", airline: "ITA Airways", times: "14:35 – 17:20", duration: "8h 45m", stops: "Nonstop", fare: 742, extras: 0, co2: 612, reliability: 81, tag: "Best" },
-  { id: "f2", airline: "Delta", times: "10:05 – 13:15", duration: "9h 10m", stops: "Nonstop", fare: 689, extras: 85, co2: 640, reliability: 86 },
-  { id: "f3", airline: "Emirates", times: "16:00 – 19:05", duration: "9h 05m", stops: "Nonstop", fare: 812, extras: 0, co2: 598, reliability: 90, tag: "Greenest" },
-  { id: "f4", airline: "Lufthansa", times: "07:10 – 13:40", duration: "12h 30m", stops: "1 stop FRA", fare: 498, extras: 70, co2: 780, reliability: 78, tag: "Cheapest" },
+export const atlasVisits: AtlasVisit[] = [
+  { iso: "250", name: "France", region: "eu", year: 2026, month: 0, days: 4 },
+  { iso: "276", name: "Germany", region: "eu", year: 2026, month: 1, days: 6 },
+  { iso: "756", name: "Switzerland", region: "eu", year: 2026, month: 1, days: 2 },
+  { iso: "392", name: "Japan", region: "as", year: 2026, month: 2, days: 9 },
+  { iso: "724", name: "Spain", region: "eu", year: 2026, month: 3, days: 8 },
+  { iso: "620", name: "Portugal", region: "eu", year: 2026, month: 4, days: 5 },
+  { iso: "840", name: "United States", region: "na", year: 2026, month: 4, days: 6 },
+  { iso: "300", name: "Greece", region: "eu", year: 2026, month: 5, days: 10 },
+  { iso: "191", name: "Croatia", region: "eu", year: 2026, month: 6, days: 12 },
+  { iso: "504", name: "Morocco", region: "af", year: 2026, month: 6, days: 3 },
+  { iso: "076", name: "Brazil", region: "sa", year: 2026, month: 7, days: 11 },
+  { iso: "124", name: "Canada", region: "na", year: 2026, month: 8, days: 5 },
+  { iso: "528", name: "Netherlands", region: "eu", year: 2026, month: 8, days: 4 },
+  { iso: "764", name: "Thailand", region: "as", year: 2026, month: 9, days: 14 },
+  { iso: "826", name: "United Kingdom", region: "eu", year: 2026, month: 9, days: 3 },
+  { iso: "032", name: "Argentina", region: "sa", year: 2025, month: 0, days: 14 },
+  { iso: "604", name: "Peru", region: "sa", year: 2025, month: 0, days: 5 },
+  { iso: "784", name: "United Arab Emirates", region: "as", year: 2025, month: 1, days: 3 },
+  { iso: "392", name: "Japan", region: "as", year: 2025, month: 3, days: 10 },
+  { iso: "826", name: "United Kingdom", region: "eu", year: 2025, month: 3, days: 4 },
+  { iso: "578", name: "Norway", region: "eu", year: 2025, month: 5, days: 4 },
+  { iso: "724", name: "Spain", region: "eu", year: 2025, month: 6, days: 7 },
+  { iso: "352", name: "Iceland", region: "eu", year: 2025, month: 7, days: 6 },
+  { iso: "404", name: "Kenya", region: "af", year: 2025, month: 7, days: 9 },
+  { iso: "840", name: "United States", region: "na", year: 2025, month: 9, days: 8 },
+  { iso: "704", name: "Vietnam", region: "as", year: 2025, month: 10, days: 12 },
+  { iso: "040", name: "Austria", region: "eu", year: 2025, month: 11, days: 5 },
+  { iso: "036", name: "Australia", region: "oc", year: 2024, month: 0, days: 18 },
+  { iso: "840", name: "United States", region: "na", year: 2024, month: 2, days: 7 },
+  { iso: "250", name: "France", region: "eu", year: 2024, month: 4, days: 5 },
+  { iso: "528", name: "Netherlands", region: "eu", year: 2024, month: 5, days: 3 },
+  { iso: "360", name: "Indonesia", region: "as", year: 2024, month: 6, days: 15 },
+  { iso: "372", name: "Ireland", region: "eu", year: 2024, month: 8, days: 4 },
+  { iso: "356", name: "India", region: "as", year: 2024, month: 11, days: 11 },
 ];
 
-// Sample price per day for October (euros).
-export const octoberPrices = [612, 590, 655, 702, 688, 540, 520, 575, 610, 630, 598, 560, 505, 498, 530, 620, 690, 710, 650,
-  600, 742, 760, 820, 780, 640, 590, 560, 610, 650, 700, 720];
+export const atlasFlights: Record<number, number> = { 2024: 14, 2025: 22, 2026: 38 };
