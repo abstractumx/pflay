@@ -6,7 +6,11 @@ Aether books every leg of a trip, then runs it from a live Command Center that t
 | --- | --- | --- |
 | A developer joining the project | [developers/README.md](developers/README.md) | Setup, architecture, data model, design system, build status |
 | An investor, accelerator or backer | [investors/whitepaper.md](investors/whitepaper.md) | Problem, product, market, business model, roadmap, risks |
+| Evaluating the software | [business/README.md](business/README.md) | The software evaluation |
+| New to the project, any background | [kickstarted/README.md](kickstarted/README.md) | What Aether is, how it works and where it stands, in plain language |
 | In a hurry | [investors/one-pager.md](investors/one-pager.md) | The pitch on one page, plus YC-style and Kickstarter-style answers |
+| Following delivery | [../PMO/README.md](../PMO/README.md) | The pipeline board and a dated status update per implementation |
+| Working with the AI agents | [../agents/README.md](../agents/README.md) | The engineering and business agents, their skills and rules ([ADR 0010](adr/0010-ai-agent-team.md)) |
 
 The product spec is the source of truth for *what* Aether does: a Claude Doc at <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4>. Section numbers in these docs (for example "§5.12") refer to it. These docs explain *why*, *how* and *where we are*.
 
@@ -26,6 +30,10 @@ docs/
 ├── investors/
 │   ├── whitepaper.md          the full investor whitepaper
 │   └── one-pager.md           short pitch, YC and Kickstarter formats
+├── kickstarted/
+│   └── README.md              the project explained in plain language
+├── business/
+│   └── README.md              software evaluation (index)
 └── adr/                       architecture decision records (one per decision)
 ```
 

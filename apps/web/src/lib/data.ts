@@ -5,7 +5,7 @@ export type Status = "onTime" | "watch" | "delayed" | "critical" | "info";
 
 export type IconName =
   | "plane" | "cloud" | "luggage" | "bed" | "car" | "euro" | "home" | "shield" | "coffee"
-  | "walk" | "takeoff" | "landing" | "utensils" | "alert" | "moon" | "sunrise" | "wifi" | "key" | "clock" | "ticket" | "train" | "laundry";
+  | "walk" | "takeoff" | "landing" | "utensils" | "alert" | "moon" | "sunrise" | "wifi" | "key" | "clock" | "ticket" | "train" | "laundry" | "palette";
 
 export interface LiveCard {
   id: string;
@@ -89,7 +89,7 @@ export const incidents: Incident[] = [
     resolved: false, source: "Stay channel", severity: "watch" },
 ];
 
-export type Category = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains";
+export type Category = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains" | "Art";
 
 export const categories: { name: Category; color: string; icon: IconName }[] = [
   { name: "Flight", color: "var(--accent)", icon: "plane" },
@@ -100,6 +100,7 @@ export const categories: { name: Category; color: string; icon: IconName }[] = [
   { name: "Activities", color: "#d4a373", icon: "ticket" },
   { name: "Services", color: "#7fb8a4", icon: "laundry" },
   { name: "Trains", color: "#e0904f", icon: "train" },
+  { name: "Art", color: "#c084fc", icon: "palette" },
 ];
 
 export interface Expense {

@@ -17,6 +17,7 @@ from app.db.models import CheckoutSession
 from app.db.session import get_db
 from app.integrations.base import Offer
 from app.integrations.mock.affiliate import AffiliateSandbox, provider_link
+from app.integrations.mock.art import ArtSandbox
 from app.integrations.mock.partner import MockPartner
 from app.integrations.registry import partner_by_id
 
@@ -75,13 +76,14 @@ async def checkout_page(partner_id: str, session_id: str, return_url: str, reque
 <form method=post>{names}<input type=hidden name=return_url value="{escape(return_url)}">
 <button name=action value=confirm>Confirm booking</button>
 {'<button name=action value=confirm style="background:#fff">Pay with Apple Pay</button>' if o.rail and o.rail.apple_pay else ''}
+{_delivery(o)}
 <button class=alt name=action value=drop title="Confirm without sending the webhook, to test the reconcile path">Confirm, drop webhook</button>
 <button class=alt name=action value=cancel formnovalidate>Cancel</button></form>"""
 
 
 @router.post("/{partner_id}/checkout/{session_id}")
 async def checkout_submit(partner_id: str, session_id: str, tasks: BackgroundTasks, action: str = Form(...),
-                          return_url: str = Form(...), traveller: list[str] = Form(default=[]),
+                          return_url: str = Form(...), traveller: list[str] = Form(default=[]), delivery: str | None = Form(None),
                           db: AsyncSession = Depends(get_db)):
     partner = _mock(partner_id)
     back = _safe_return(return_url)
@@ -90,7 +92,10 @@ async def checkout_submit(partner_id: str, session_id: str, tasks: BackgroundTas
     session = await db.get(CheckoutSession, session_id)
     if not session:
         raise HTTPException(404, "Unknown session")
-    booking = partner.confirm(session_id, Offer(**session.offer), [{"name": t} for t in traveller if t.strip()])
+    offer = Offer(**session.offer)
+    travellers = [{"name": t} for t in traveller if t.strip()]
+    booking = (partner.confirm_art(session_id, offer, travellers, delivery or "ship") if isinstance(partner, ArtSandbox)
+               else partner.confirm(session_id, offer, travellers))
     if action != "drop":
         tasks.add_task(partner.send_webhook, booking, "Booking confirmed")
     return RedirectResponse(back, 303)
@@ -205,3 +210,34 @@ async def ticket_page(partner_id: str, ref: str, format: str = "pdf"):
 <div class=box>Reference <b>{escape(t.reference or "")}</b> · coach <b>{escape(t.coach or "")}</b> · seat <b>{escape(t.seat or "")}</b><br>
 <table>{rows}</table><span class=muted>{escape(b.rail.travel_class if b.rail else "")} · {escape(b.cancellation_rules or "")}</span></div>
 <p class=muted>A real seller sends a PDF and a signed Apple Wallet pass here.</p>"""
+
+
+def _delivery(o: Offer) -> str:
+    """Art: the gallery asks how the work goes home (carry only when it packs it for hand carry)."""
+    if not o.art:
+        return ""
+    carry = ""
+    if o.art.carry_ok:
+        carry = "<label><input type=radio name=delivery value=carry> Carry it home (packed for hand carry)</label><br>"
+    quote = ""
+    if o.art.ship_price:
+        quote = f" (+{o.art.ship_price:,.0f} {escape(o.currency or '')}, about {o.art.ship_days} days)"
+    ship = f"<label><input type=radio name=delivery value=ship checked> Ship insured to my home{quote}</label>"
+    return f"<div class=box>{carry}{ship}</div>"
+
+
+@router.get("/{partner_id}/documents/{ref}", response_class=HTMLResponse)
+async def art_documents(partner_id: str, ref: str, doc: str = "invoice"):
+    """Stands in for the gallery's invoice and certificate of authenticity (real ones are PDFs from the gallery)."""
+    partner = _mock(partner_id)
+    b = partner.get(ref)
+    if not b or not b.art:
+        raise HTTPException(404, "Document not found (sandbox data resets on restart)")
+    a = b.art
+    body = (f"Invoice <b>{escape(ref)}</b><br>{escape(a.artist)}, <i>{escape(a.title)}</i>, {a.year or ''}<br>{escape(a.medium)}"
+            f"<br>Total {b.price:,.2f} {escape(b.currency or '')}" if doc == "invoice" else
+            f"Certificate of authenticity<br>{escape(a.artist)}, <i>{escape(a.title)}</i>, {a.year or ''}<br>{escape(a.medium)}"
+            f"{', edition ' + escape(a.edition) if a.edition else ', unique work'}<br>{a.width_cm:g} × {a.height_cm:g} cm (packed)<br>Issued by {escape(a.gallery)}")
+    return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>{escape(doc.title())}</title>{STYLE}
+<h1>{escape(doc.title())} <span class=tag>SANDBOX</span></h1><div class=box>{body}</div>
+<p class=muted>A real gallery issues a signed PDF here; keep it with the work for customs.</p>"""

@@ -195,6 +195,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/bookings/{booking_id}/sandbox-art": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sandbox Art
+         * @description Make the sandbox gallery's courier report a shipping update for an art purchase.
+         */
+        post: operations["sandbox_art_v1_admin_bookings__booking_id__sandbox_art_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/bookings/{booking_id}/sandbox-status": {
         parameters: {
             query?: never;
@@ -349,6 +369,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/art/venues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Art Venues
+         * @description Galleries, fairs and museum shops at the destination (sandbox list until a discovery partner is connected).
+         */
+        get: operations["art_venues_v1_art_venues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -377,6 +417,94 @@ export interface components {
              * @enum {string}
              */
             outcome: "cancelled" | "failed";
+        };
+        /**
+         * ArtDetails
+         * @description An artwork bought on a trip: what it is, and what getting it home involves.
+         */
+        ArtDetails: {
+            /** Artist */
+            artist: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year?: number | null;
+            /** Medium */
+            medium: string;
+            /** Width Cm */
+            width_cm: number;
+            /** Height Cm */
+            height_cm: number;
+            /** Depth Cm */
+            depth_cm: number;
+            /** Weight Kg */
+            weight_kg: number;
+            /** Edition */
+            edition?: string | null;
+            /**
+             * Certificate
+             * @default true
+             */
+            certificate: boolean;
+            /** Gallery */
+            gallery: string;
+            /** Gallery Id */
+            gallery_id: string;
+            /** Ships From */
+            ships_from: string;
+            /** Carry Ok */
+            carry_ok: boolean;
+            /** Ship Price */
+            ship_price?: number | null;
+            /** Ship Days */
+            ship_days?: number | null;
+            /** Invoice Url */
+            invoice_url?: string | null;
+            /** Certificate Url */
+            certificate_url?: string | null;
+            shipping?: components["schemas"]["ArtShipping"] | null;
+        };
+        /** ArtShipping */
+        ArtShipping: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "carry" | "ship";
+            /** Carrier */
+            carrier?: string | null;
+            /** Tracking */
+            tracking?: string | null;
+            /** Status */
+            status?: ("preparing" | "shipped" | "delivered" | "damaged" | "lost") | null;
+            /** Price */
+            price?: number | null;
+            /** Insured Value */
+            insured_value?: number | null;
+            /** Eta */
+            eta?: string | null;
+        };
+        /** ArtVenue */
+        ArtVenue: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Hours */
+            hours: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Sandbox
+             * @default true
+             */
+            sandbox: boolean;
         };
         /** BestPrice */
         BestPrice: {
@@ -468,6 +596,7 @@ export interface components {
             stay?: components["schemas"]["StayDetails"] | null;
             rail?: components["schemas"]["RailDetails"] | null;
             ticket?: components["schemas"]["TicketDetails"] | null;
+            art?: components["schemas"]["ArtDetails"] | null;
             /** Source */
             source: string;
             /**
@@ -696,7 +825,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "flights" | "hotels" | "trains" | "cars" | "events";
+            mode: "flights" | "hotels" | "trains" | "cars" | "events" | "art";
             partner: components["schemas"]["PartnerInfo"];
             /** Title */
             title: string;
@@ -754,6 +883,7 @@ export interface components {
             stay?: components["schemas"]["StayDetails"] | null;
             rail?: components["schemas"]["RailDetails"] | null;
             fee?: components["schemas"]["FeeQuote"] | null;
+            art?: components["schemas"]["ArtDetails"] | null;
         };
         /** PartnerInfo */
         PartnerInfo: {
@@ -957,6 +1087,14 @@ export interface components {
             /** Available */
             available: number | null;
         };
+        /** SandboxArtIn */
+        SandboxArtIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "shipped" | "delivered" | "damaged" | "lost";
+        };
         /** SandboxRailIn */
         SandboxRailIn: {
             /** Delay Min */
@@ -978,7 +1116,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "flights" | "hotels" | "trains" | "cars" | "events";
+            mode: "flights" | "hotels" | "trains" | "cars" | "events" | "art";
             /** Origin */
             origin?: string | null;
             /** Destination */
@@ -1594,6 +1732,43 @@ export interface operations {
             };
         };
     };
+    sandbox_art_v1_admin_bookings__booking_id__sandbox_art_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-token"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxArtIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sandbox_status_v1_admin_bookings__booking_id__sandbox_status_post: {
         parameters: {
             query?: never;
@@ -1853,6 +2028,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StationRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    art_venues_v1_art_venues_get: {
+        parameters: {
+            query: {
+                city: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtVenue"][];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,13 @@
+# biz-sales — memory index
+
+Marketing and sales agent (business). Loaded at the start of every run. One line per memory: `- [Title](file.md) — hook`.
+Each memory is its own file in this folder with frontmatter (`name`, `description`, `type`: user | feedback |
+project | reference) and, for feedback and project, **Why:** and **How to apply:** lines.
+
+Keep: how the owner wants this function's work done: formats, thresholds, preferred templates, corrections.
+Never: personal data, secrets, company records, runs or figures (those belong on the Business Journey, the Journey
+Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committed to the repository.
+
+## Memories
+
+_None yet._

@@ -25,6 +25,16 @@ export default function AdminBookings() {
     }
   };
 
+  const courier = async (id: string, status: "shipped" | "delivered" | "damaged") => {
+    setActionError(null);
+    try {
+      await api.admin.sandboxArt(id, status);
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setActionError(e instanceof ApiError ? e.message : String(e));
+    }
+  };
+
   const rail = async (id: string, update: { delay_min?: number; platform?: string }) => {
     setActionError(null);
     try {
@@ -83,6 +93,10 @@ export default function AdminBookings() {
                       {(["changed", "cancelled", "refunded"] as const).map((s) => (
                         <button key={s} onClick={() => simulate(b.id, s)} title={`Sandbox partner sets ${s} and sends its webhook`}
                           className="hud-label border border-line px-1.5 py-0.5 text-label-2 hover:border-live hover:text-live">{s}</button>
+                      ))}
+                      {b.partner_id === "sandbox_art" && b.art?.shipping?.method === "ship" && (["shipped", "delivered", "damaged"] as const).map((st) => (
+                        <button key={st} onClick={() => courier(b.id, st)} title="Sandbox courier reports this and the gallery sends its webhook"
+                          className="hud-label border border-watch/50 px-1.5 py-0.5 text-watch hover:bg-watch/10">{st}</button>
                       ))}
                       {b.partner_id === "sandbox_rail" && ([["+15 min", { delay_min: (b.ticket?.delay_min ?? 0) + 15 }], ["Platform", { platform: String(((Number(b.ticket?.platform) || 1) % 18) + 1) }]] as const).map(([label, update]) => (
                         <button key={label} onClick={() => rail(b.id, update)} title="Sandbox operator feed reports this and the seller sends its webhook"

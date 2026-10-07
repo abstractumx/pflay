@@ -12,6 +12,7 @@ import { buffer, status as gapStatus, tripGaps } from "@/lib/gaps";
 import { branches, incidentOf, isSafetyIncident, phaseColor, type AppleLink, type Attachment, type JourneyNode, type NodeType, type PhaseId } from "@/lib/journey";
 import { euro, initials } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
+import { inLens, lensName, otherLens, spendSide, useLens } from "@/lib/lens";
 import { isConsumption, isCash, ledger, liveWait, rateFor, timeCost, useTrip, type TripType } from "@/lib/store";
 
 type View = "Live" | "Completed" | "Empty";
@@ -58,7 +59,10 @@ const NODE_Y = 22;
 
 // Journey Timeline: the single record every trip page writes to. Spec: product doc §5.12.
 export default function JourneyTimeline() {
-  const { nodes, addNode, updateNode, archived, pricing: { rates, tripType } } = useTrip();
+  const { nodes, addNode, updateNode, archived, business, pricing: { rates, tripType } } = useTrip();
+  // One record for both views: spend from the other side stays on the graph, dimmed.
+  const { lens, setLens } = useLens();
+  const otherSide = nodes.filter((n) => spendSide(n, business) === otherLens(lens)).length;
   const tcOf = (n: JourneyNode) => ((n.waitMin ?? 0) > 0 ? timeCost(n.waitMin!, rateFor(n, rates, tripType)) : undefined);
   const [viewChoice, setView] = useState<View>("Live");
   const [filter, setFilter] = useState<Filter>("All");
@@ -151,6 +155,12 @@ export default function JourneyTimeline() {
                 {f} <span className="num text-label-3">{counts[f]}</span>
               </button>
             ))}
+            {otherSide > 0 && (
+              <button onClick={() => setLens(otherLens(lens))} title={`Switch to the ${lensName[otherLens(lens)]} view`}
+                className="hud-label border border-line px-2.5 py-1.5 text-label-3 hover:text-label">
+                {lensName[lens]} view · {otherSide} {lensName[otherLens(lens)].toLowerCase()} spend dimmed
+              </button>
+            )}
             {phase && (
               <button onClick={() => { setPhase(null); history.replaceState(null, "", " "); }}
                 className="hud-label inline-flex items-center gap-1.5 border border-live bg-live/15 px-2.5 py-1.5 text-live">
@@ -210,7 +220,7 @@ export default function JourneyTimeline() {
                   first={i === 0}
                   last={i === shown.length - 1}
                   reversed={newestFirst && view === "Live"}
-                  dimmed={!matches(node, filter) || (phase !== null && node.phase !== phase)}
+                  dimmed={!matches(node, filter) || (phase !== null && node.phase !== phase) || !inLens(node, lens, business)}
                   expanded={expanded === node.id}
                   onToggle={() => { haptic("selection"); setExpanded(expanded === node.id ? null : node.id); }}
                   nowLine={showNow ? <NowLine onAdd={add} /> : null}
@@ -580,7 +590,9 @@ function NowLine({ onAdd }: { onAdd: (d: NewNodeForm) => void }) {
   const st = gapStatus(gap, left);
   return (
     <>
-      <li className="relative grid grid-cols-[4rem_3.5rem_1fr] items-center py-1 pr-3">
+      {/* Always on screen: pinned under the HUD bar once scrolled past, to the viewport bottom before it is reached. */}
+      <li className="sticky top-9 bottom-0 z-20 grid grid-cols-[4rem_3.5rem_1fr] items-center border-y border-live/30 bg-black/95 py-1 pr-3 backdrop-blur">
+
         <span className="hud-label text-right text-live">Now</span>
         <span className="relative h-6" aria-hidden>
           <span className="absolute inset-y-0 w-0 border-l-2 border-live" style={{ left: TRUNK - 1 }} />

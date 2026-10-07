@@ -2,7 +2,7 @@
 
 This guide is the full specification for building Aether's iPhone app in Xcode, from an empty project to the MVP. It turns the product spec (the Claude Doc linked in [../README.md](../README.md), cited as §n) into Xcode targets, capabilities, Swift types, screens and a build order. The web app (`apps/web`) is the reference implementation: where this guide says "same as web", port the behavior from the named file.
 
-**Where things stand (2026-10-04).** `apps/ios` builds and runs with five tabs on sample data. It has the early screen set and a linear timeline. It does not yet have the shared trip store, the git-tree Journey Timeline, pack and archive, declared sections, phase rail, connections and free time, the emergency line or the alert lifecycle. [§16](#16-build-order) lists the order to close that gap.
+**Where things stand (2026-10-07).** `apps/ios` builds and runs with five tabs on sample data. It has the early screen set and a linear timeline. It does not yet have the shared trip store, the git-tree Journey Timeline, pack and archive, declared sections, phase rail, connections and free time, the emergency line or the alert lifecycle, nor the web app's newer sectors: Explore over the backend with Bookings, Services (Laundry, Food, Art, Gaming 21+, Connect 18+) and Business. [§16](#16-build-order) lists the order to close that gap.
 
 **Labels used here.** **Decided** means an ADR, the spec or the existing code fixes it. **Proposed** means this guide recommends it and it needs the founder's agreement (and an ADR where the docs rules require one) before it ships.
 
@@ -113,7 +113,7 @@ Add each in Xcode → target → Signing & Capabilities. The identifiers below a
 | Wallet | Aether | Pass type IDs issued by Aether's backend | MVP | §9 |
 | Keychain Sharing | Aether, AetherWidgets | `app.aether.shared` | MVP | Session token shared with the widget |
 | Associated Domains | Aether | `applinks:aether.app` | V1 | Universal links for shared, expiring timeline links (§5.12) |
-| Apple Pay | Aether | Merchant ID `merchant.app.aether` | V1 | §5.4 |
+| Apple Pay | Aether | Not needed: payment stays in the partner's checkout (ADR 0006). Add a Merchant ID only if a future ADR changes that | — | §5.4 |
 | HealthKit | Aether | Read only | V2 | §9 |
 | Siri / App Intents | Aether | No entitlement needed for App Shortcuts | V1 | §9 |
 
@@ -799,7 +799,7 @@ Smart field that parses into chips (origin, destination, dates, travelers, modes
 
 ### 10.10 Booking — §5.4 — `Features/Booking/` — V1
 
-Three steps: Review (itinerary, itemized true price, fare rules in plain language), Travelers and extras (prefilled from Wallet profiles, inline seat map and bags, total rolls with numericText), Pay (`PKPaymentAuthorizationController`, Face ID; confirmation with `Motion.bouncy`, `.success` haptic, Wallet passes added, trip created in Trips). Price change mid-booking → blocking sheet old vs new with cause (`.warning`). Payment failure keeps details. Partial multi-supplier booking shows confirmed segments, hold and refund path.
+**Decided (ADR 0006, CLAUDE.md): payment never touches Aether.** Booking is a hand-off, as on web (`explore/useBook.ts`, `/explore/return`): Review (itinerary, itemized true price, fare rules in plain language, Aether's fee as its own line when the partner quotes one), then **Book at <partner>** opens the partner's checkout (`POST /v1/checkout` returns its URL; open it in `ASWebAuthenticationSession` or Safari, never a card form in the app). On return the app polls `GET /v1/checkout/{id}` until the partner confirms; deep-link partners take a confirmation code. Confirmation: `Motion.bouncy`, `.success` haptic, a "Booked · …" milestone node, Wallet passes when the partner supplies them. Apple Pay appears only inside a partner's checkout that offers it. Sandbox offers carry a Sandbox badge. Price change mid-booking → blocking sheet old vs new with cause (`.warning`). Payment failure keeps details. Partial multi-supplier booking shows confirmed segments, hold and refund path.
 
 ### 10.11 Debrief — §5.8 — Journey completed state — V1
 
@@ -897,7 +897,7 @@ Per §9: Sign in with Apple is the only sign-in, iCloud is the default store, ev
 | Contacts | ContactsUI picker | V1 | First saved encounter | Encounter stays in Aether |
 | Photos | PhotosUI `PhotosPicker` | V1 | Attaching a photo (no permission) | Camera only |
 | Reminders | EventKit | V1 | First packing list or follow-up | Lists stay in Aether |
-| Apple Pay | PassKit payments | V1 | Booking | Card entry |
+| Apple Pay | — | Not used | — | Payment happens in the partner's checkout (ADR 0006), which may offer Apple Pay itself |
 | Siri and Shortcuts | App Intents | V1 | No prompt | — |
 | Apple Watch | watchOS, WidgetKit | V1 | Paired | — |
 | Health | HealthKit (read only, off by default) | V2 | Opt-in from Insights | Sleep and stress hidden |
@@ -989,7 +989,7 @@ Next node via iCloud, critical-alert haptics only (Profile 04), complications fr
 
 ### 14.1 Backend — in progress
 
-FastAPI with Postgres and Redis (ADR 0003); OpenAPI in `shared/api-contracts` (planned). First modules exist (settings, dev auth via `X-Dev-User`, cache, booking tables, the `Partner` adapter contract with sandbox, Duffel and Ticketmaster packages) but no routes. Booking hands the user to the partner's own checkout, so the app never collects card data for partner bookings; see [status-and-roadmap.md](status-and-roadmap.md#backend-backend--in-progress). Until it exists, `Core/Networking` exposes protocols with a sample implementation, so swapping in the real client changes no views:
+FastAPI with Postgres and Redis (ADR 0003); the contract is exported to `shared/api-contracts/openapi.json` (`make openapi`). The search and booking slice runs: `POST /v1/search`, `POST /v1/hotels/search` and `GET /v1/hotels/{id}`, the station directory, checkout sessions, bookings, webhooks and affiliate postbacks, with labelled sandbox partners for every mode (dev auth via `X-Dev-User` until Sign in with Apple). Booking hands the user to the partner's own checkout, so the app never collects card data; see [status-and-roadmap.md](status-and-roadmap.md#backend-backend--search-and-booking). Until it exists, `Core/Networking` exposes protocols with a sample implementation, so swapping in the real client changes no views:
 
 ```swift
 protocol LiveStatusService { func status(for segment: SegmentID) async throws -> SegmentStatus }
@@ -1004,10 +1004,10 @@ protocol SearchService { func search(_ query: SearchQuery) -> AsyncThrowingStrea
 | `incidents` | Detection from feeds, EU261 entitlement | MVP |
 | `costs` | Receipt parsing fallback, currency conversion | MVP |
 | `notifications` | APNs and Live Activity tokens | MVP |
-| `search`, `booking` | Normalized offers across partners; hand-off to partner checkout, booking status back by webhook or status API | V1 (started) |
+| `search`, `hotels`, `stations`, `booking` | Normalized offers across partners (flights, hotels, trains, cars, events, art); hand-off to partner checkout, booking status back by webhook, postback or status API | V1 (running) |
 | `stay_channel`, `wallet` | Stay relay, pass issuing | V1 |
 
-Generate Swift types from the OpenAPI spec with Apple's `swift-openapi-generator` once the contract exists (Proposed).
+Generate Swift types from `shared/api-contracts/openapi.json` with Apple's `swift-openapi-generator` (Proposed).
 
 ### 14.2 Offline-first (§2 MVP, §5.1)
 
@@ -1083,6 +1083,11 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 - [ ] Explore flight preview minimap (great-circle route of the picked fare)
 - [ ] Emergency line with nearest jail, SOS everywhere, never dials in demo
 - [ ] Profile value of time writes `rates`; archived trips use `pricing`
+- [ ] Boarding timer in the top status strip next to SOS
+- [ ] Explore over the backend: one search per mode with partner status, shared filter bar, hotels merged per property with a hotel page, trains by station id with connections, Rent a car vs Ride now, Sandbox badges; checkout hand-off and return (§10.10)
+- [ ] Bookings dashboard and detail; changed or cancelled bookings in the action queue; train bookings as trunk / status / incident nodes
+- [ ] Services: Laundry, Food, Art, Gaming 21+ (per-visit age gate, help line), Connect 18+ (off by default, no exact location); each order an `expense` node with its `origin`
+- [ ] Business sector (§5.17): business store, Business Journey, quarter planner, branches, budget with trip spend and Company / Personal per expense, operating matrix and wheel (navigation is an open question, below)
 
 ## 17. Testing, signing and release
 
@@ -1098,7 +1103,7 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 
 Every view keeps a `#Preview` with the sample store in dark mode.
 
-**Signing.** Automatic signing with the team; register the App IDs, App Group, iCloud container, Pass Type IDs and Merchant ID in the developer portal.
+**Signing.** Automatic signing with the team; register the App IDs, App Group, iCloud container and Pass Type IDs in the developer portal (no Merchant ID while payment stays with the partner).
 
 **Release.**
 
@@ -1112,7 +1117,10 @@ Quality guardrails (§8): crash-free sessions ≥ 99.8%, push opt-out below 10%,
 
 ## 18. Rules that are not negotiable
 
-- **Personal data never goes to Aether's servers.** Timeline, documents, notes, encounters, expenses, pack and declarations live in the user's CloudKit private database (ADR 0002, §9). The client writes timeline nodes; the server never does.
+- **Personal data never goes to Aether's servers, except bookings.** Timeline, documents, notes, encounters, expenses, pack and declarations live in the user's CloudKit private database (ADR 0002, §9). The client writes timeline nodes; the server never does. Bookings made through Explore are stored server-side with their travellers (ADR 0006).
+- **Payment never touches Aether.** Checkout is always the partner's; no card fields, no `PKPaymentAuthorizationController` for partner bookings. Aether's fee is shown only as the partner reports it.
+- **Sandbox offers are always labelled Sandbox.**
+- **Gaming is adults-only behind a per-visit age gate,** takes no bets, links to no operator and always shows the help line. **Connect is 18+, off by default,** never shows hotel or exact location, makes no accuracy claim and only links to other dating apps.
 - **The emergency line never dials or opens FaceTime in the demo.** Real calls go through the system Phone app only. Police and ambulance stay on the official number (§5.14).
 - **Declared sections store what the user enters, nothing more.** No diagnosis, no dose suggestions, no permits or security clearance, no weapon instructions, modification or sourcing. A refused weapon must not stay on the packed list (§5.13).
 - **Status is never color alone.** Always a label and an SF Symbol (§4).
@@ -1134,5 +1142,6 @@ Quality guardrails (§8): crash-free sessions ≥ 99.8%, push opt-out below 10%,
 | CarPlay app category | V2 CarPlay (§9) | Founder with Apple |
 | Swift 6 language mode and strict concurrency | Code quality; independent change | iOS |
 | How the iOS session token and CloudKit identity map to one user on the backend | Sign in with Apple wiring | Backend + iOS |
+| Where Services and Business live in a five-tab app (web has seven sectors) | Porting Services and Business | Founder |
 
-Last reviewed: 2026-10-06
+Last reviewed: 2026-10-07

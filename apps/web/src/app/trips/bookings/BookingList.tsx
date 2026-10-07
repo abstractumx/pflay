@@ -8,7 +8,7 @@ import { SectionLabel } from "@/components/ui";
 import { modeLabel, money, when, type Booking, type Mode } from "@/lib/api";
 import { useBookings } from "@/lib/useBookings";
 
-export const modeIcon: Record<Mode, keyof typeof icons> = { flights: "plane", hotels: "bed", trains: "train", cars: "car", events: "ticket" };
+export const modeIcon: Record<Mode, keyof typeof icons> = { flights: "plane", hotels: "bed", trains: "train", cars: "car", events: "ticket", art: "palette" };
 
 const active = (b: Booking) => b.status !== "cancelled" && b.status !== "refunded";
 

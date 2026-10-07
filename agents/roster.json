@@ -1,0 +1,27 @@
+{
+  "about": "Aether's AI agents. Each agent's role is .claude/agents/<id>.md, its skills are .claude/skills/<skill>/SKILL.md, its memory is .claude/agent-memory/<id>/MEMORY.md. `node agents/check.mjs` keeps this file, those folders and the Business machine in step. See agents/README.md.",
+  "teams": {
+    "engineering": "Build Aether itself: the web app, backend, iOS app and docs. They change code.",
+    "business": "Run the Business machine (Business sector, spec §5.17): one agent per function plus a coordinator. They read the machine and the knowledge, plan and prepare runs, draft documents and compute; they never change app code, and the owner records outcomes in the app."
+  },
+  "agents": [
+    { "id": "aether-web", "team": "engineering", "title": "Web engineer", "scope": "apps/web (Next.js 16, React 19, Tailwind v4)", "skills": ["aether-guardrails", "aether-verify-web", "aether-ops-design", "aether-docs-sync"] },
+    { "id": "aether-backend", "team": "engineering", "title": "Backend engineer", "scope": "backend (FastAPI), shared/api-contracts, infra", "skills": ["aether-guardrails", "aether-verify-backend", "aether-docs-sync"] },
+    { "id": "aether-ios", "team": "engineering", "title": "iOS engineer", "scope": "apps/ios (SwiftUI)", "skills": ["aether-guardrails", "aether-verify-ios", "aether-docs-sync"] },
+    { "id": "aether-docs", "team": "engineering", "title": "Documentation keeper", "scope": "docs, CLAUDE.md, READMEs, agents/README.md", "skills": ["aether-docs-sync", "aether-guardrails"] },
+    { "id": "aether-reviewer", "team": "engineering", "title": "Reviewer and rules guard", "scope": "every diff, read-only", "skills": ["aether-guardrails", "aether-verify-web", "aether-verify-backend", "aether-verify-ios"] },
+    { "id": "aether-pmo", "team": "engineering", "title": "Project manager (PMO)", "scope": "PMO/ (pipeline board, status log) and the local commit of each implementation", "skills": ["aether-pmo-update", "aether-guardrails"] },
+
+    { "id": "biz-coordinator", "team": "business", "fn": null, "title": "Chief of staff", "actsFor": ["Owner · CEO"], "scope": "the operating wheel across all functions: what is due, what is blocked, who acts next", "skills": ["ops-run-process", "ops-handoff", "ops-monthly-review", "ops-knowledge", "ops-triage"] },
+    { "id": "biz-governance", "team": "business", "fn": "gov", "title": "Governance agent", "actsFor": ["Owner · CEO", "COO", "Finance lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff", "ops-monthly-review"] },
+    { "id": "biz-strategy", "team": "business", "fn": "str", "title": "Strategy agent", "actsFor": ["Owner · CEO", "Sales lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff"] },
+    { "id": "biz-finance", "team": "business", "fn": "fin", "title": "Finance agent", "actsFor": ["Finance lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff"] },
+    { "id": "biz-risk", "team": "business", "fn": "rsk", "title": "Risk and compliance agent", "actsFor": ["Risk and compliance lead", "IT lead", "Finance lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-handoff"] },
+    { "id": "biz-technology", "team": "business", "fn": "tec", "title": "Technology agent", "actsFor": ["IT lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff"] },
+    { "id": "biz-rnd", "team": "business", "fn": "rnd", "title": "R&D agent", "actsFor": ["Head of HQ · COO", "Finance lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-handoff"] },
+    { "id": "biz-sales", "team": "business", "fn": "mks", "title": "Marketing and sales agent", "actsFor": ["Sales lead", "Account manager"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff"] },
+    { "id": "biz-operations", "team": "business", "fn": "ops", "title": "Operations agent", "actsFor": ["Head of HQ · COO", "Operations"], "skills": ["ops-run-process", "ops-knowledge", "ops-handoff"] },
+    { "id": "biz-people", "team": "business", "fn": "hro", "title": "HR and outsourcing agent", "actsFor": ["Operations", "Owner · CEO"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff"] },
+    { "id": "biz-legal", "team": "business", "fn": "tax", "title": "Tax and legal agent", "actsFor": ["Legal counsel", "Finance lead"], "skills": ["ops-run-process", "ops-knowledge", "ops-fill-template", "ops-calculator", "ops-handoff"] }
+  ]
+}

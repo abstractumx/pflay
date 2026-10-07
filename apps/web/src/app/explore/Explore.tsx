@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2, Radar } from "lucide-react";
+import { ArrowRight, Briefcase, Loader2, Radar, User } from "lucide-react";
 import { SectionLabel } from "@/components/ui";
 import { SandboxBadge } from "@/components/BookingStatus";
 import { api, ApiError, minutes, modeLabel, money, when, type Mode, type Offer, type SearchQuery, type SearchResponse } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
+import { useBusiness } from "@/lib/businessStore";
+import { lensName, useLens } from "@/lib/lens";
+import { useTrip } from "@/lib/store";
 import { kerbReady, places } from "@/lib/schedule";
 import AirportPicker from "./AirportPicker";
 import FlightPreview from "./FlightPreview";
@@ -21,8 +24,8 @@ const modes: Mode[] = ["flights", "hotels", "trains", "cars", "events"];
 type Form = Omit<SearchQuery, "mode">;
 // A slot is one search with its own form and results: each mode, with cars split into rent and ride.
 // Hotels have their own search (merged per property, by city or area): hotels/HotelSearch.tsx.
-type Slot = Exclude<Mode, "cars" | "hotels" | "trains"> | CarMode;
-const slotOf = (mode: Mode, car: CarMode | null): Slot | null => (mode === "cars" ? car : mode === "hotels" || mode === "trains" ? null : mode);
+type Slot = Exclude<Mode, "cars" | "hotels" | "trains" | "art"> | CarMode; // art lives in Services → Art
+const slotOf = (mode: Mode, car: CarMode | null): Slot | null => (mode === "cars" ? car : mode === "hotels" || mode === "trains" || mode === "art" ? null : mode);
 const defaults: Record<Slot, Form> = {
   flights: { origin: "MXP", destination: "JFK", start_date: "2026-10-21", end_date: null, travellers: 1 },
   rent: { city: "JFK Airport", dropoff: "", start_date: "2026-10-21", start_time: "10:00", end_date: "2026-10-23", end_time: "10:00", travellers: 1 },
@@ -52,6 +55,7 @@ export default function Explore() {
   const [results, setResults] = useState<Partial<Record<Slot, SearchResponse>>>({});
   const [loading, setLoading] = useState<Slot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [ref, setRef] = useState<string | null>(null); // Business plan item this search books travel for
   const slot = slotOf(mode, car);
   const hotels = useHotelSearch();
   const trains = useTrains(); // trains run their own legs (multi-city) between directory stations
@@ -81,7 +85,15 @@ export default function Explore() {
       setMode(m);
       setCar(c);
       const first = slotOf(m, c);
-      if (first) run(first, defaults[first]);
+      // Prefill from the link (Business → Quarter planner "Book travel": route, dates and the plan item it serves).
+      const prefill = first ? { ...defaults[first] } : null;
+      if (prefill) for (const k of ["origin", "destination", "city", "start_date", "end_date"] as const) {
+        const v = q.get(k);
+        if (v) (prefill as Record<string, unknown>)[k] = v;
+      }
+      if (first && prefill) setForms((f) => ({ ...f, [first]: prefill }));
+      setRef(q.get("ref"));
+      if (first) run(first, prefill ?? defaults[first]);
       if (m === "trains") trains.search();
     }, 0);
     return () => clearTimeout(t);
@@ -141,6 +153,7 @@ export default function Explore() {
         {mode === "hotels" && hotels.res && <HotelPartnerStrip res={hotels.res} />}
       </div>
 
+      {ref ? <PlanRef id={ref} onClear={() => setRef(null)} /> : <LensLine />}
       {error && <p role="alert" className="hud-label border border-critical/50 bg-critical/5 px-3 py-2 text-critical">{error}</p>}
       {mode === "events" && (
         <p className="text-sm text-label-2">
@@ -154,6 +167,42 @@ export default function Explore() {
         : slot === "rent" ? <RentResults key="rent" res={res} />
         : <Results key={slot} mode={mode} res={res} />}
     </div>
+  );
+}
+
+// Who pays for what is booked here: the Personal / Business view decides which side the booking's spend lands on.
+function LensLine() {
+  const { lens } = useLens();
+  const { business } = useTrip();
+  const Icon = lens === "business" ? Briefcase : User;
+  return (
+    <p className="flex flex-wrap items-center gap-2 border border-line px-3 py-2 text-sm">
+      <Icon size={14} className="text-live" aria-hidden />
+      <span className="hud-label text-live">{lensName[lens]} view</span>
+      <span className="text-label-2">
+        {lens === "personal" ? "What you book lands on the timeline as personal spend."
+          : business ? `What you book lands as company spend on ${business.costCenter} · ${business.purpose}.`
+          : "The trip is not tagged business: bookings stay personal until it is."}
+      </span>
+      {lens === "business" && <Link href="/business/plan" className="hud-label ml-auto text-live">Quarter planner →</Link>}
+    </p>
+  );
+}
+
+// Booking travel for a Business plan item (a branch visit): shows which one, and links back to it.
+function PlanRef({ id, onClear }: { id: string; onClear: () => void }) {
+  const { plan } = useBusiness();
+  const item = plan.find((i) => i.id === id);
+  if (!item) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-2 border border-live/40 bg-live/5 px-3 py-2 text-sm">
+      <Briefcase size={14} className="text-live" aria-hidden />
+      <span className="hud-label text-live">Business · {item.q}</span>
+      <span>{item.title}</span>
+      <span className="font-mono text-[11px] uppercase text-label-3">{item.travel?.origin} → {item.travel?.destination} · {item.date} → {item.end ?? item.date}</span>
+      <Link href={`/business/plan#item=${item.id}`} className="hud-label ml-auto text-live">Plan item →</Link>
+      <button onClick={onClear} className="hud-label text-label-3 hover:text-label">Clear</button>
+    </p>
   );
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { icons } from "@/components/icons";
+import LensSwitch from "@/components/LensSwitch";
 import { statusMeta } from "@/components/ui";
 import { trip } from "@/lib/data";
 import { useLiveCards } from "@/lib/live";
@@ -99,6 +100,7 @@ export function HudBar() {
           );
         })}
       </ul>
+      <div className="shrink-0 md:hidden"><LensSwitch compact /></div>
       <span className="hidden 2xl:inline">6 Src</span>
       <span className="num hidden 2xl:inline">RTT {latency}ms</span>
       <span className="hidden 2xl:inline">Enc AES-256</span>

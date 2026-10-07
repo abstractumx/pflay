@@ -8,6 +8,7 @@ import { haptic } from "@/lib/haptics";
 import { EXPRESS, itemPrice, KG_MIN, KG_PRICE, launderable, laundryOptions, laundryQuote, type LaundryOptionId } from "@/lib/laundry";
 import { appleMaps, places } from "@/lib/schedule";
 import { useTrip } from "@/lib/store";
+import CompanyPaid from "@/components/CompanyPaid";
 
 // Laundry: pick clothes from the pack inventory, choose a service, send the order.
 // The order is an expense node (category Services) on the Journey Timeline.
@@ -120,6 +121,7 @@ export default function Laundry() {
               <li key={n.id} className={`glass space-y-1 px-3 py-2.5 ${n.deleted ? "opacity-50 line-through" : ""}`}>
                 <div className="flex items-center gap-2">
                   <p className="min-w-0 flex-1 truncate font-semibold">{n.title}</p>
+                  <CompanyPaid node={n} />
                   <StatusPill status="info" text={n.deleted ? "Deleted" : "Requested"} />
                 </div>
                 <p className="text-[13px] leading-snug text-label-2">{n.detail}</p>

@@ -13,6 +13,7 @@ import { compute, defaultScope, hm, inScope, liveRecord, TIGHT_MIN, VARIANCE_OK,
 import { closeOut, rewards as liveRewards, type RewardStatus } from "@/lib/pack";
 import { haptic } from "@/lib/haptics";
 import { ledger, liveWait, useTrip } from "@/lib/store";
+import { useLens } from "@/lib/lens";
 import { isOpenIncident } from "@/lib/journey";
 import type { Status } from "@/lib/data";
 
@@ -35,10 +36,16 @@ const claimStatus: Record<ClaimStatus, Status> = { Open: "watch", Approved: "inf
 const rewardStatus: Record<RewardStatus, Status> = { Posted: "onTime", Pending: "watch", Missing: "critical" };
 
 // Insights: money, time, recovery, efficiency, patterns and carbon, each with its inputs. Spec: product doc §5.8.
+// The Personal / Business view sets the trip type (Leisure / Work); the scope resets when the view changes.
 export default function Insights() {
+  const { lens } = useLens();
+  return <InsightsIn key={lens} type={lens === "business" ? "Work" : "Leisure"} />;
+}
+
+function InsightsIn({ type }: { type: Scope["type"] }) {
   const { nodes, pricing, archived, mountedAt } = useTrip();
   const now = useNow(1000);
-  const [scope, setScope] = useState<Scope>(defaultScope);
+  const [scope, setScope] = useState<Scope>({ ...defaultScope, type });
 
   const lines = ledger(nodes, pricing.rates, pricing.tripType, liveWait(mountedAt, now)).lines;
   const live = liveRecord({

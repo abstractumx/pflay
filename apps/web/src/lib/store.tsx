@@ -4,7 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Review, SectionId, WeaponStatus } from "@/lib/declarations";
 import { gateChangeQualifies, incidentOf, isOpenIncident, journey, type JourneyNode, type PhaseId } from "@/lib/journey";
 import { haptic } from "@/lib/haptics";
+import { branchOf, nycVisitTag } from "@/lib/business";
 import { airsideWaitMinutes, boardingInMinutes, gates, sched } from "@/lib/schedule";
+import type { Lens } from "@/lib/lens";
 
 const phaseOrder: PhaseId[] = ["plan", "pack", "preflight", "flight", "arrival", "ontrip", "prereturn", "return", "close"];
 
@@ -25,6 +27,8 @@ export type TripType = "Work" | "Leisure";
 export interface Rates { Work: number; Leisure: number; Night: number }
 export interface Ledger { time: number; cash: number; waitMin: number }
 export interface Frozen extends Ledger { rates: Rates; tripType: TripType }
+// A business trip: whose budget it spends (Business → Budget) and which plan item it serves. Spec: §5.17.
+export interface TripBusiness { branchId: string; costCenter: string; purpose: string; visitId?: string }
 
 // A live alert shown in the dashboard ticker. It lives only while it is still useful:
 // it clears when the traveller acknowledges it (dismiss, or opens it on the timeline)
@@ -55,6 +59,14 @@ interface TripStore {
   frozen: Frozen | null; // totals and rates frozen at archive
   freeze: (l: Frozen) => void;
   pricing: { rates: Rates; tripType: TripType }; // the rates that price this trip: frozen once archived
+  business: TripBusiness | null;
+  setBusiness: (b: TripBusiness | null) => void;
+  // Wallet: the portfolio ("personal" or a branch id) a credential was moved to; unset = its home (lib/wallet.ts).
+  walletHome: Record<string, string>;
+  moveWalletItem: (id: string, to: string) => void;
+  // Personal / Business lens chosen by the traveller; read it with useLens() (lib/lens.tsx), which applies one-sided pages.
+  lens: Lens;
+  setLens: (l: Lens) => void;
 }
 
 const Ctx = createContext<TripStore | null>(null);
@@ -75,8 +87,14 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
   const [tripType, setTripType] = useState<TripType>("Work");
   const [mountedAt, setMountedAt] = useState<number | null>(null);
   const [frozen, setFrozen] = useState<Frozen | null>(null);
+  const [business, setBusiness] = useState<TripBusiness | null>(nycVisitTag);
+  const [lens, setLens] = useState<Lens>(nycVisitTag ? "business" : "personal"); // a business trip opens on Business
+  const [walletHome, setWalletHome] = useState<Record<string, string>>({});
+  const moveWalletItem = useCallback((id: string, to: string) => setWalletHome((h) => ({ ...h, [id]: to })), []);
   const mounted = useRef<number | null>(null);
   const counter = useRef(0);
+  const lensRef = useRef(lens);
+  useEffect(() => { lensRef.current = lens; }, [lens]);
 
   const clock = useCallback(() => {
     if (mounted.current === null) mounted.current = Date.now();
@@ -88,6 +106,8 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
     counter.current += 1;
     const id = `x${counter.current}`;
     const { at, ...rest } = n;
+    // Spend added in the Personal view is personal; in the Business view it is company spend unless marked otherwise.
+    if (lensRef.current === "personal" && (rest.amount ?? 0) > 0 && rest.companyPaid === undefined) rest.companyPaid = false;
     const now = clock();
     const time = at ?? now.time;
     const utc = at ? `${hhmm((Number(at.slice(0, 2)) * 60 + Number(at.slice(3, 5)) - 120 + 1440) % 1440)}Z` : now.utc;
@@ -179,6 +199,7 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
     currentPhase: "preflight", decl, setDecl, archived, setArchived,
     rates, setRates, tripType, setTripType, mountedAt, frozen, freeze: setFrozen,
     pricing: archived && frozen ? { rates: frozen.rates, tripType: frozen.tripType } : { rates, tripType },
+    business, setBusiness, walletHome, moveWalletItem, lens, setLens,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -195,6 +216,33 @@ export function tripTotals(all: JourneyNode[], estimate: number) {
   const spent = nodes.reduce((s, n) => s + (n.amount ?? 0), 0);
   const delta = nodes.reduce((s, n) => s + (n.cost ?? 0), 0);
   return { spent, delta, variance: (spent - estimate) / estimate, incidents: nodes.filter((n) => n.type === "incident") };
+}
+
+// Company spend on a business trip: every amount (fares and hotel included) unless marked personal.
+// Gaming and Connect are always personal; an event counts only when you paid.
+const personalOrigins = ["/services/gaming", "/services/connect"];
+export const canBeCompany = (n: JourneyNode) =>
+  !n.deleted && (n.amount ?? 0) > 0 && !personalOrigins.includes(n.origin ?? "") && (!n.event || n.event.payer === "You");
+export const isCompanySpend = (n: JourneyNode, business: TripBusiness | null) => !!business && canBeCompany(n) && n.companyPaid !== false;
+
+// The branch a company expense is charged to: the trip's branch unless it was moved to another in Wallet.
+export const chargedTo = (n: JourneyNode, business: TripBusiness) => n.chargeTo ?? business.branchId;
+
+// Company spend charged to one cost center (its live-quarter budget); every budget figure reads this.
+export function companySpendFor(nodes: JourneyNode[], business: TripBusiness | null, costCenter: string) {
+  if (!business) return 0;
+  return nodes.filter((n) => isCompanySpend(n, business) && branchOf(chargedTo(n, business)).costCenter === costCenter)
+    .reduce((s, n) => s + (n.amount ?? 0), 0);
+}
+
+export function businessSpend(nodes: JourneyNode[], business: TripBusiness | null) {
+  const list = nodes.filter((n) => isCompanySpend(n, business));
+  const personal = nodes.filter((n) => canBeCompany(n) && n.companyPaid === false);
+  return {
+    list,
+    total: list.reduce((s, n) => s + (n.amount ?? 0), 0),
+    personal: personal.reduce((s, n) => s + (n.amount ?? 0), 0),
+  };
 }
 
 // Time cost: minutes of wait or delay × the active hourly rate. Non-cash, never billed.

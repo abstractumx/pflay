@@ -73,6 +73,7 @@ class Booking(Base):
     stay: Mapped[dict | None] = mapped_column(JSON)
     rail: Mapped[dict | None] = mapped_column(JSON)  # trains: legs and connections, with station ids
     ticket: Mapped[dict | None] = mapped_column(JSON)  # trains: reference, coach, seat, links, cancel deadline, live delay
+    art: Mapped[dict | None] = mapped_column(JSON)  # art: the work, invoice, certificate, shipping status
     source: Mapped[str] = mapped_column(String(16))  # webhook | postback | status_api | manual
     raw: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

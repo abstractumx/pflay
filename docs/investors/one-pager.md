@@ -12,7 +12,7 @@
 | **Who** | Frequent independent travelers (consultants, founders) first; organized leisure travelers second. iPhone only. |
 | **Revenue** | Booking (from month 6), partner lines (insurers, assistance), business expense features (from month 12). Never data sales, never commission-ranked results. |
 | **Moat** | The loop: live data and debriefs make the next search smarter. Private record in the user's own iCloud. Deep Apple-native integration. |
-| **Status** | Product fully specified; working web and iPhone prototypes on sample data; backend next. Pre-users, pre-revenue. |
+| **Status** | Product fully specified; working web and iPhone prototypes on sample data; search and booking backend running against sandbox partners, no partner agreements yet. Pre-users, pre-revenue. |
 | **Next 6 months** | iPhone MVP with live tracking. Goal: 40% of users open Aether on travel day. |
 | **Ask** | **[To complete]** |
 
@@ -41,7 +41,7 @@ Google Flights, Skyscanner, Kayak, Booking.com, TripIt. They earn from ads or co
 Booking revenue on flights and hotels booked in Aether (V1), partner lines from insurers and assistance desks, and business features such as expense export and team trips (V2). Whether a subscription tier exists is an open question we will test.
 
 **How far along are you?**
-Complete product spec, working web and iPhone prototypes of every core screen on sample data, backend stack chosen. No users yet.
+Complete product spec, working web and iPhone prototypes of every core screen on sample data, and a search and booking backend running end to end against sandbox partners (live partner adapters built, awaiting keys and agreements). No users, revenue or partner agreements yet.
 
 ---
 
@@ -72,4 +72,4 @@ The product is designed end to end and running as a prototype on web and iPhone.
 
 **[To complete: rewards tiers, funding goal, timeline, team photo and story.]**
 
-Last reviewed: 2026-10-06
+Last reviewed: 2026-10-07

@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-Mode = Literal["flights", "hotels", "trains", "cars", "events"]
+Mode = Literal["flights", "hotels", "trains", "cars", "events", "art"]
 BookingStatus = Literal["pending", "confirmed", "changed", "cancelled", "refunded"]
 CarMode = Literal["rent", "ride"]  # rental cars and ride-hailing never share a result list
 CommissionStatus = Literal["pending", "approved", "reversed"]
@@ -103,6 +103,40 @@ class FeeQuote(BaseModel):
     note: str | None = None
 
 
+class ArtShipping(BaseModel):
+    method: Literal["carry", "ship"]
+    carrier: str | None = None
+    tracking: str | None = None
+    status: Literal["preparing", "shipped", "delivered", "damaged", "lost"] | None = None
+    price: float | None = None
+    insured_value: float | None = None
+    eta: str | None = None  # YYYY-MM-DD
+
+
+class ArtDetails(BaseModel):
+    """An artwork bought on a trip: what it is, and what getting it home involves."""
+
+    artist: str
+    title: str
+    year: int | None = None
+    medium: str
+    width_cm: float
+    height_cm: float
+    depth_cm: float  # packed depth (frame or crate included)
+    weight_kg: float  # packed weight
+    edition: str | None = None  # "3/25" for prints and photographs; None for a unique work
+    certificate: bool = True  # certificate of authenticity issued by the gallery
+    gallery: str
+    gallery_id: str
+    ships_from: str  # ISO country of the gallery
+    carry_ok: bool  # the gallery packs it for hand carry (rolled or small)
+    ship_price: float | None = None  # gallery's insured shipping quote to the traveller's home
+    ship_days: int | None = None
+    invoice_url: str | None = None  # after purchase
+    certificate_url: str | None = None
+    shipping: ArtShipping | None = None
+
+
 class TicketDetails(BaseModel):
     reference: str | None = None  # ticket / booking reference on the ticket itself
     coach: str | None = None
@@ -178,6 +212,7 @@ class Offer(BaseModel):
     stay: StayDetails | None = None  # hotels: the room offer's hotel, room, dates and guests
     rail: RailDetails | None = None  # trains: legs, connections, class, refund rule, seller
     fee: FeeQuote | None = None  # Aether's fee as quoted, shown before redirect
+    art: ArtDetails | None = None  # art: the work, its size and weight, shipping quote
 
 
 class CheckoutStart(BaseModel):
@@ -216,6 +251,7 @@ class PartnerBooking(BaseModel):
     stay: StayDetails | None = None  # hotels: hotel, room, dates and guest count as booked (no guest names)
     rail: RailDetails | None = None  # trains: what was booked, with station ids
     ticket: TicketDetails | None = None  # trains: reference, coach, seat, Wallet / PDF, cancel deadline, live delay
+    art: ArtDetails | None = None  # art: invoice, certificate, shipping and its status
     raw: dict = {}
 
 

@@ -717,6 +717,75 @@
         }
       }
     },
+    "/v1/admin/bookings/{booking_id}/sandbox-art": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Sandbox Art",
+        "description": "Make the sandbox gallery's courier report a shipping update for an art purchase.",
+        "operationId": "sandbox_art_v1_admin_bookings__booking_id__sandbox_art_post",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Booking Id"
+            }
+          },
+          {
+            "name": "x-admin-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxArtIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/bookings/{booking_id}/sandbox-status": {
       "post": {
         "tags": [
@@ -1242,6 +1311,55 @@
         }
       }
     },
+    "/v1/art/venues": {
+      "get": {
+        "tags": [
+          "art"
+        ],
+        "summary": "Art Venues",
+        "description": "Galleries, fairs and museum shops at the destination (sandbox list until a discovery partner is connected).",
+        "operationId": "art_venues_v1_art_venues_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80,
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArtVenue"
+                  },
+                  "title": "Response Art Venues V1 Art Venues Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1284,6 +1402,295 @@
           "outcome"
         ],
         "title": "AbandonIn"
+      },
+      "ArtDetails": {
+        "properties": {
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "medium": {
+            "type": "string",
+            "title": "Medium"
+          },
+          "width_cm": {
+            "type": "number",
+            "title": "Width Cm"
+          },
+          "height_cm": {
+            "type": "number",
+            "title": "Height Cm"
+          },
+          "depth_cm": {
+            "type": "number",
+            "title": "Depth Cm"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "certificate": {
+            "type": "boolean",
+            "title": "Certificate",
+            "default": true
+          },
+          "gallery": {
+            "type": "string",
+            "title": "Gallery"
+          },
+          "gallery_id": {
+            "type": "string",
+            "title": "Gallery Id"
+          },
+          "ships_from": {
+            "type": "string",
+            "title": "Ships From"
+          },
+          "carry_ok": {
+            "type": "boolean",
+            "title": "Carry Ok"
+          },
+          "ship_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship Price"
+          },
+          "ship_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship Days"
+          },
+          "invoice_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Url"
+          },
+          "certificate_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate Url"
+          },
+          "shipping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtShipping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "artist",
+          "title",
+          "medium",
+          "width_cm",
+          "height_cm",
+          "depth_cm",
+          "weight_kg",
+          "gallery",
+          "gallery_id",
+          "ships_from",
+          "carry_ok"
+        ],
+        "title": "ArtDetails",
+        "description": "An artwork bought on a trip: what it is, and what getting it home involves."
+      },
+      "ArtShipping": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "carry",
+              "ship"
+            ],
+            "title": "Method"
+          },
+          "carrier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carrier"
+          },
+          "tracking": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "preparing",
+                  "shipped",
+                  "delivered",
+                  "damaged",
+                  "lost"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "insured_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insured Value"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method"
+        ],
+        "title": "ArtShipping"
+      },
+      "ArtVenue": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "hours": {
+            "type": "string",
+            "title": "Hours"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "sandbox": {
+            "type": "boolean",
+            "title": "Sandbox",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "address",
+          "city",
+          "hours"
+        ],
+        "title": "ArtVenue"
       },
       "BestPrice": {
         "properties": {
@@ -1630,6 +2037,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TicketDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtDetails"
               },
               {
                 "type": "null"
@@ -2377,7 +2794,8 @@
               "hotels",
               "trains",
               "cars",
-              "events"
+              "events",
+              "art"
             ],
             "title": "Mode"
           },
@@ -2648,6 +3066,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/FeeQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtDetails"
               },
               {
                 "type": "null"
@@ -3226,6 +3654,25 @@
         ],
         "title": "RoomOfferOut"
       },
+      "SandboxArtIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "shipped",
+              "delivered",
+              "damaged",
+              "lost"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "SandboxArtIn"
+      },
       "SandboxRailIn": {
         "properties": {
           "delay_min": {
@@ -3285,7 +3732,8 @@
               "hotels",
               "trains",
               "cars",
-              "events"
+              "events",
+              "art"
             ],
             "title": "Mode"
           },

@@ -20,7 +20,7 @@ from app.integrations.registry import partner_by_id
 
 FIELDS = ("confirmation_code", "mode", "title", "start", "end", "origin", "destination", "place", "travellers",
           "price", "currency", "status", "cancellation_rules", "manage_url", "cancel_url", "car_mode", "provider",
-          "service_level", "fee_rate", "commission", "commission_currency", "commission_status", "stay", "raw", "rail", "ticket")
+          "service_level", "fee_rate", "commission", "commission_currency", "commission_status", "stay", "raw", "rail", "ticket", "art")
 
 
 def _partner(partner_id: str) -> Partner:
@@ -60,7 +60,7 @@ async def record(db: AsyncSession, pb: PartnerBooking, partner: Partner, source:
         pb = pb.model_copy(update={"travellers": []})  # hotel guest data stays at the partner
     for f in FIELDS:
         value = getattr(pb, f)
-        if f in ("stay", "rail", "ticket") and value is not None:
+        if f in ("stay", "rail", "ticket", "art") and value is not None:
             value = value.model_dump()  # JSON columns
         if value is not None and value != [] and value != {}:
             setattr(booking, f, value)

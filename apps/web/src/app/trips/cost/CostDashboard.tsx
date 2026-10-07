@@ -3,20 +3,29 @@
 import Link from "next/link";
 import { ScanLine } from "lucide-react";
 import { icons } from "@/components/icons";
+import CompanyPaid from "@/components/CompanyPaid";
 import { Card, CostMeter, SectionLabel } from "@/components/ui";
 import { categories, estimate } from "@/lib/data";
 import { euro } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { useNow } from "@/components/hud";
-import { incidentTotals, ledger, liveWait, useTrip } from "@/lib/store";
+import { businessSpend, incidentTotals, ledger, liveWait, useTrip } from "@/lib/store";
+import { useBusiness } from "@/lib/businessStore";
+import { nycVisitTag } from "@/lib/business";
+import { lensName, spendSide, useLens } from "@/lib/lens";
 
 // Cost dashboard: every amount on the Journey Timeline. Spec: product doc §5.6.
+// The meter is the whole trip against its estimate; categories and spend nodes follow the Personal / Business view.
 export default function CostDashboard() {
-  const { nodes, addNode, rates, tripType, mountedAt } = useTrip();
+  const { nodes, addNode, rates, tripType, mountedAt, business } = useTrip();
+  const { lens } = useLens();
   const now = useNow(1000);
   const time = ledger(nodes, rates, tripType, liveWait(mountedAt, now)).time;
-  const spend = nodes.filter((n) => (n.amount ?? 0) > 0 && !n.deleted);
-  const total = (name: string) => spend.filter((e) => e.category === name).reduce((s, e) => s + (e.amount ?? 0), 0);
+  const all = nodes.filter((n) => (n.amount ?? 0) > 0 && !n.deleted);
+  const spend = all.filter((n) => spendSide(n, business) === lens);
+  const sum = (list: typeof all, name: string) => list.filter((e) => e.category === name).reduce((s, e) => s + (e.amount ?? 0), 0);
+  const total = (name: string) => sum(spend, name);
+  const side = lens === "business" ? `Company spend${business ? ` · ${business.costCenter}` : ""}` : "Personal spend";
 
   const scan = () => {
     haptic("light");
@@ -29,8 +38,9 @@ export default function CostDashboard() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-6">
-        <Card>
-          <CostMeter estimate={estimate} segments={categories.map((c) => ({ name: c.name, value: total(c.name), color: c.color }))} />
+        <Card className="space-y-3">
+          <p className="hud-label text-label-3">Whole trip · personal and company</p>
+          <CostMeter estimate={estimate} segments={categories.map((c) => ({ name: c.name, value: sum(all, c.name), color: c.color }))} />
         </Card>
         <p className="flex flex-wrap items-center gap-2 border border-watch/30 px-3 py-2 text-sm">
           <span className="hud-label text-watch">Time cost · non-cash</span>
@@ -39,8 +49,9 @@ export default function CostDashboard() {
           <Link href="/trips/journey" className="hud-label ml-auto text-live">Ledger on timeline →</Link>
         </p>
         <IncidentLine />
+        <BusinessLine />
         <section className="space-y-3">
-          <SectionLabel>By category</SectionLabel>
+          <SectionLabel>By category · {lensName[lens]} view</SectionLabel>
           <div className="glass divide-y divide-separator">
             {categories.map((c) => {
               const Icon = icons[c.icon];
@@ -57,12 +68,17 @@ export default function CostDashboard() {
       </div>
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <SectionLabel>Spend nodes · newest first</SectionLabel>
+          <SectionLabel>{side} · newest first</SectionLabel>
           <button onClick={scan} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:opacity-80">
             <ScanLine size={16} aria-hidden /> Scan receipt
           </button>
         </div>
-        <ul className="glass divide-y divide-separator">
+        {spend.length === 0 && (
+          <p className="glass px-4 py-3 text-sm text-label-2">
+            {lens === "business" && !business ? "Personal trip: no company spend. Tag it as business on the left." : `No ${lensName[lens].toLowerCase()} spend on this trip yet.`}
+          </p>
+        )}
+        {spend.length > 0 && <ul className="glass divide-y divide-separator">
           {[...spend].reverse().map((e) => {
             const c = categories.find((cat) => cat.name === e.category) ?? categories[4];
             const Icon = icons[c.icon];
@@ -76,13 +92,40 @@ export default function CostDashboard() {
                     {" · "}<Link href={`/trips/journey#node=${e.id}`} className="text-live">timeline</Link>
                   </p>
                 </div>
+                <CompanyPaid node={e} />
                 <span className="num">{euro(e.amount ?? 0, true)}</span>
               </li>
             );
           })}
-        </ul>
+        </ul>}
       </section>
     </div>
+  );
+}
+
+// Business trip: company spend goes to the cost center's quarter budget (Business → Budget).
+function BusinessLine() {
+  const { nodes, business } = useTrip();
+  const { tagTrip } = useBusiness();
+  const s = businessSpend(nodes, business);
+  return (
+    <p className="flex flex-wrap items-center gap-2 border border-live/30 px-3 py-2 text-sm">
+      <span className="hud-label text-live">Business</span>
+      {business ? (
+        <>
+          <span className="num">company {euro(s.total)}</span>
+          <span className="num text-label-2">· personal {euro(s.personal)}</span>
+          <span className="text-label-3">· {business.costCenter}</span>
+          <button onClick={() => tagTrip(null)} className="hud-label text-label-3 hover:text-label">Untag</button>
+        </>
+      ) : (
+        <>
+          <span className="text-label-2">Personal trip.</span>
+          <button onClick={() => tagTrip(nycVisitTag)} className="hud-label text-live">Tag as business · CC-NYC</button>
+        </>
+      )}
+      <Link href="/business/budget" className="hud-label ml-auto text-live">Budget →</Link>
+    </p>
   );
 }
 

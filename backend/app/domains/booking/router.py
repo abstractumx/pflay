@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -155,6 +157,27 @@ async def sandbox_rail(booking_id: str, body: SandboxRailIn, db: AsyncSession = 
     note = " · ".join(x for x in (f"Delay {body.delay_min} min" if body.delay_min is not None else "",
                                   f"Platform {body.platform}" if body.platform else "") if x)
     await partner.send_webhook(partner.live_update(b.partner_ref, body.delay_min, body.platform), note=f"Operator feed: {note}")
+    await db.refresh(b)
+    return b
+
+
+class SandboxArtIn(BaseModel):
+    status: Literal["shipped", "delivered", "damaged", "lost"]
+
+
+@router.post("/admin/bookings/{booking_id}/sandbox-art", response_model=BookingOut, tags=["admin"],
+             dependencies=[Depends(require_admin)])
+async def sandbox_art(booking_id: str, body: SandboxArtIn, db: AsyncSession = Depends(get_db)):
+    """Make the sandbox gallery's courier report a shipping update for an art purchase."""
+    from app.integrations.mock.art import ArtSandbox
+
+    b = await db.get(Booking, booking_id)
+    partner = partner_by_id(b.partner_id) if b else None
+    ref = b.partner_ref if b else ""
+    if not b or not isinstance(partner, ArtSandbox) or not partner.get(ref) or not (partner.get(ref).art and partner.get(ref).art.shipping
+                                                                                     and partner.get(ref).art.shipping.method == "ship"):
+        raise HTTPException(404, "Not a shipped sandbox art purchase")
+    await partner.send_webhook(partner.ship_update(ref, body.status), note=f"Courier: {body.status}")
     await db.refresh(b)
     return b
 

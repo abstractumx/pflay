@@ -8,6 +8,7 @@ from app.integrations.mock.affiliate import RENTALS, RIDES
 from app.integrations.mock.hotels import HOTEL_SANDBOXES
 from app.integrations.mock.partner import SANDBOX
 from app.integrations.mock.rail import RAIL
+from app.integrations.mock.art import ART
 from app.integrations.rail.amtrak import AmtrakTimetable
 from app.integrations.rides.lyft import LyftRides
 from app.integrations.rides.uber import UberRides
@@ -26,6 +27,8 @@ def _rides() -> list[Partner]:
 
 def partners_for(mode: Mode, car_mode: CarMode | None = None) -> list[Partner]:
     s = get_settings()
+    if mode == "art":
+        return [ART]  # galleries at the destination (sandbox until art partners are signed)
     if mode == "trains":
         # Each answers only for its own stations: Amtrak timetable for us-amtrak:*, the rail sandbox for eu:*.
         return [RAIL, AMTRAK]
@@ -52,5 +55,5 @@ AMTRAK = AmtrakTimetable()
 
 def partner_by_id(partner_id: str) -> Partner | None:
     """Any partner a booking can come from, sandboxes included (older bookings keep working)."""
-    known = [p for mode in SANDBOX for p in partners_for(mode)] + _rides() + list(SANDBOX.values()) + [RIDES, RENTALS, RAIL, AMTRAK] + hotel_partners()  # type: ignore[arg-type]
+    known = [p for mode in SANDBOX for p in partners_for(mode)] + _rides() + list(SANDBOX.values()) + [RIDES, RENTALS, RAIL, AMTRAK, ART] + hotel_partners()  # type: ignore[arg-type]
     return next((p for p in known if p.id == partner_id), None)

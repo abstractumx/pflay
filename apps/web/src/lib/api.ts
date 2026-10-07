@@ -12,6 +12,7 @@ export type SearchResponse = S["SearchResponse"];
 export type Booking = S["BookingOut"];
 export type CheckoutSession = S["SessionOut"];
 export type Station = S["Station"];
+export type ArtVenue = S["ArtVenue"];
 export type RailDetails = S["RailDetails"];
 export type RailConnection = S["RailConnection"];
 export type BookingStatus = "pending" | "confirmed" | "changed" | "cancelled" | "refunded";
@@ -75,6 +76,7 @@ export const api = {
   bookings: () => call<Booking[]>("/v1/bookings"),
   stations: (q: string) => call<Station[]>(`/v1/stations?q=${encodeURIComponent(q)}`),
   station: (id: string) => call<Station>(`/v1/stations/${encodeURIComponent(id)}`),
+  artVenues: (city: string) => call<ArtVenue[]>(`/v1/art/venues?city=${encodeURIComponent(city)}`),
   requestStation: (query: string) => call<{ received: boolean }>("/v1/stations/requests", post({ query })),
   booking: (id: string) => call<Booking>(`/v1/bookings/${id}`),
   admin: {
@@ -82,12 +84,14 @@ export const api = {
       call<Booking[]>(`/v1/admin/bookings?${new URLSearchParams(Object.entries(filter).filter(([, v]) => v) as [string, string][])}`, {}, true),
     sandboxStatus: (id: string, status: Exclude<BookingStatus, "pending">) =>
       call<Booking>(`/v1/admin/bookings/${id}/sandbox-status`, post({ status }), true),
+    sandboxArt: (id: string, status: "shipped" | "delivered" | "damaged" | "lost") =>
+      call<Booking>(`/v1/admin/bookings/${id}/sandbox-art`, post({ status }), true),
     sandboxRail: (id: string, update: { delay_min?: number; platform?: string }) =>
       call<Booking>(`/v1/admin/bookings/${id}/sandbox-rail`, post(update), true),
   },
 };
 
-export const modeLabel: Record<Mode, string> = { flights: "Flights", hotels: "Hotels", trains: "Trains", cars: "Cars", events: "Events" };
+export const modeLabel: Record<Mode, string> = { flights: "Flights", hotels: "Hotels", trains: "Trains", cars: "Cars", events: "Events", art: "Art" };
 
 // Money in the offer's own currency (partners quote EUR, USD, …).
 export const money = (amount: number | null | undefined, currency: string | null | undefined) =>

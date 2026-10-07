@@ -16,6 +16,7 @@ import { incidentTotals, isCash, ledger, liveWait, tripTotals, useTrip } from "@
 import { incidentOf, isOpenIncident } from "@/lib/journey";
 import { haptic } from "@/lib/haptics";
 import TrainCheck from "./TrainCheck";
+import ArtCheck from "./ArtCheck";
 
 const returnOptions: ReturnStatus[] = ["Present", "Missing", "Damaged", "Left behind"];
 const returnLevel = { Present: "onTime", Missing: "critical", Damaged: "delayed", "Left behind": "watch" } as const;
@@ -293,6 +294,7 @@ export default function Archive() {
                 </table>
               </div>
               <TrainCheck />
+              <ArtCheck />
             </div>
           )}
 

@@ -6,21 +6,26 @@ import { Navigation, Plane, QrCode } from "lucide-react";
 import { ScrambleText, Scope } from "@/components/hud";
 import { icons } from "@/components/icons";
 import ActionQueue from "@/components/ActionQueue";
+import BusinessPurpose from "@/components/BusinessPurpose";
 import AlertTicker from "@/components/AlertTicker";
 import FreeTime from "@/components/FreeTime";
+import Oculus from "@/components/Oculus";
 import PhaseRail from "@/components/PhaseRail";
 import { Card, SectionLabel, StatusPill } from "@/components/ui";
 import { flight, type LiveCard, type Status } from "@/lib/data";
 import { useLiveCards } from "@/lib/live";
 import { useTrip } from "@/lib/store";
+import { useLens } from "@/lib/lens";
 import { appleMaps, arrival, connections, duration, ete, gates, places, route, routeKm, sched } from "@/lib/schedule";
 import { haptic } from "@/lib/haptics";
 
-// Live trip dashboard. Spec: product doc §5.1.
-// Order: what is happening (flight status, next target, live status; the boarding countdown is in the HUD bar), where the
-// trip stands (phase rail), what to do (actions), then connections and free time.
+// Live trip dashboard and the app's hub. Spec: product doc §5.1.
+// Order: what is happening (flight status, next target, live status; the boarding countdown is in the HUD bar), every
+// sector at once through the Personal / Business lens (Oculus), where the trip stands (phase rail), what to do
+// (actions, split by the lens), the business purpose (Business view), then connections and free time.
 export default function CommandCenter() {
   const { gate } = useTrip();
+  const { lens } = useLens();
   const [expanded, setExpanded] = useState<string | null>(null);
   const moved = gate === "B42";
   const cards = useLiveCards();
@@ -93,9 +98,13 @@ export default function CommandCenter() {
         </div>
       </section>
 
+      <Oculus />
+
       <PhaseRail />
 
       <ActionQueue />
+
+      {lens === "business" && <BusinessPurpose />}
 
       <FreeTime />
     </div>

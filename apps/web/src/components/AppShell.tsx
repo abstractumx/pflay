@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartLine, CircleUserRound, ConciergeBell, Crosshair, Plane, Search, WalletCards } from "lucide-react";
+import { useEffect } from "react";
+import { Briefcase, ChartLine, CircleUserRound, ConciergeBell, Crosshair, Plane, Search, WalletCards } from "lucide-react";
 import { HudBar } from "@/components/hud";
 import { SubNav, SubNavStrip } from "@/components/SubNav";
 import { TripProvider } from "@/lib/store";
+import { BusinessProvider } from "@/lib/businessStore";
 import RailWatch from "@/components/RailWatch";
+import ArtWatch from "@/components/ArtWatch";
+import LensSwitch from "@/components/LensSwitch";
+import { forcedLens, lensName, useLens, type Lens } from "@/lib/lens";
+import { useTrip } from "@/lib/store";
 
 const tabs = [
   { href: "/explore", label: "Explore", Icon: Search },
@@ -14,29 +20,58 @@ const tabs = [
   { href: "/insights", label: "Insights", Icon: ChartLine },
   { href: "/wallet", label: "Wallet", Icon: WalletCards },
   { href: "/services", label: "Services", Icon: ConciergeBell },
+  { href: "/business", label: "Business", Icon: Briefcase, lens: "business" as Lens },
   // Last: pinned to the bottom of the sidebar, last tab on phones.
   { href: "/profile", label: "Profile", Icon: CircleUserRound, pinned: true },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-
   return (
     <TripProvider>
+    <BusinessProvider>
     <RailWatch />
+    <ArtWatch />
+    <LensSync />
+    <Shell>{children}</Shell>
+    </BusinessProvider>
+    </TripProvider>
+  );
+}
+
+// Opening a one-sided page (Business, Gaming, Connect) moves the chosen lens to its side, so it sticks after.
+function LensSync() {
+  const pathname = usePathname();
+  const { lens, setLens } = useTrip();
+  const forced = forcedLens(pathname);
+  useEffect(() => {
+    if (!forced || forced === lens) return;
+    const t = setTimeout(() => setLens(forced), 0);
+    return () => clearTimeout(t);
+  }, [forced, lens, setLens]);
+  return null;
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { lens } = useLens();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // Sectors on this side of the lens; numbers stay fixed so a sector keeps its code in both views.
+  const shown = tabs.filter((t) => !t.lens || t.lens === lens);
+
+  return (
     <div className="flex min-h-dvh">
       <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-separator bg-black md:flex">
         <Link href="/trips" className="flex h-9 items-center gap-2 border-b border-separator px-4">
           <Crosshair size={15} className="text-live" aria-hidden />
           <span className="font-display text-[15px] font-bold uppercase tracking-[0.3em]">Aether</span>
         </Link>
-        <p className="hud-label px-4 pb-2 pt-6 text-label-3">Sectors</p>
+        <div className="px-4 pt-4"><LensSwitch /></div>
+        <p className="hud-label px-4 pb-2 pt-5 text-label-3">Sectors · {lensName[lens]}</p>
         <div className="flex flex-col">
-          {tabs.filter((t) => !t.pinned).map((t, i) => <SectorLink key={t.href} tab={t} n={i + 1} active={isActive(t.href)} />)}
+          {shown.filter((t) => !t.pinned).map((t) => <SectorLink key={t.href} tab={t} n={tabs.indexOf(t) + 1} active={isActive(t.href)} />)}
         </div>
         <div className="mt-auto border-t border-separator py-2">
-          {tabs.filter((t) => t.pinned).map((t) => <SectorLink key={t.href} tab={t} n={tabs.indexOf(t) + 1} active={isActive(t.href)} />)}
+          {shown.filter((t) => t.pinned).map((t) => <SectorLink key={t.href} tab={t} n={tabs.indexOf(t) + 1} active={isActive(t.href)} />)}
         </div>
         <div className="hud-label space-y-1 border-t border-separator px-4 py-4 text-label-3">
           <p>Build 0.1 · Sample data</p>
@@ -52,12 +87,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-separator bg-black/95 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur md:hidden">
-        {tabs.map(({ href, label, Icon }) => (
+        {shown.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
-            className={`hud-label flex min-w-14 flex-col items-center gap-1 text-[9px]! ${isActive(href) ? "text-live" : "text-label-2"}`}
+            className={`hud-label flex min-w-11 flex-col items-center gap-1 text-[9px]! ${isActive(href) ? "text-live" : "text-label-2"}`}
           >
             <Icon size={20} aria-hidden />
             {label}
@@ -65,7 +100,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
     </div>
-    </TripProvider>
   );
 }
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MapPin, UtensilsCrossed } from "lucide-react";
 import { Card, SectionLabel, StatusPill } from "@/components/ui";
+import CompanyPaid from "@/components/CompanyPaid";
 import { foodPlaces } from "@/lib/food";
 import { euro } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
@@ -98,7 +99,10 @@ export default function Food() {
           <ul className="space-y-2">
             {[...meals].reverse().map((n) => (
               <li key={n.id} className={`glass space-y-1 px-3 py-2.5 ${n.deleted ? "opacity-50 line-through" : ""}`}>
-                <p className="truncate font-semibold">{n.title}</p>
+                <div className="flex items-center gap-2">
+                  <p className="min-w-0 flex-1 truncate font-semibold">{n.title}</p>
+                  <CompanyPaid node={n} />
+                </div>
                 <p className="hud-label text-label-3">{n.time} · {n.amount ? euro(n.amount) : "Included"} · {n.detail}</p>
               </li>
             ))}

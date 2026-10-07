@@ -36,7 +36,7 @@ export default function FreeTime() {
     <section aria-label="Connections and free time" className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="hud-label flex items-center gap-3 text-label-2">
-          <span className="text-live">{"//"}</span><span className="text-label-3">04</span> Connections and free time
+          <span className="text-live">{"//"}</span><span className="text-label-3">05</span> Connections and free time
         </h2>
         <span className="h-px flex-1 bg-separator" aria-hidden />
         <div role="radiogroup" aria-label="Preview" className="flex border border-line p-0.5">

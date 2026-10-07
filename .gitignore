@@ -30,3 +30,9 @@ __pycache__/
 backend/media/
 .pytest_cache/
 *.egg-info/
+
+# owner source templates (imported into agents/knowledge/business, then deleted)
+samples/
+
+# agent drafts and packs (may hold real company data)
+agents/out/

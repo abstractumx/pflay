@@ -90,7 +90,7 @@ export interface EventInfo {
 }
 export type AppleLink = "Wallet" | "Calendar" | "Contacts" | "Photos" | "Maps" | "Weather" | "Reminders" | "Apple Pay";
 export type PhaseId = "plan" | "pack" | "preflight" | "flight" | "arrival" | "ontrip" | "prereturn" | "return" | "close";
-export type CostCategory = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains";
+export type CostCategory = "Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains" | "Art";
 
 // One color per phase for the timeline's trunk, markers and phase headers. Deviation branches stay yellow.
 export const phaseColor: Record<PhaseId, string> = {
@@ -125,6 +125,8 @@ export interface JourneyNode {
   train?: TrainInfo; // a booked train (trunk node), from the Explore hand-off
   parentEvent?: string; // encounter nodes written by an event
   rateOverride?: number; // EUR/h for this node only
+  companyPaid?: boolean; // business trip: false = personal (left out of company spend); unset = company
+  chargeTo?: string; // business trip: the branch whose budget this company expense is charged to (moved in Wallet); unset = the trip's branch
   source: string;
   lane: 0 | 1; // 0 = trunk (plan), 1 = branch (deviation)
   branch?: string;

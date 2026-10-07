@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.integrations.base import Offer, RailDetails, StayDetails, TicketDetails
+from app.integrations.base import ArtDetails, Offer, RailDetails, StayDetails, TicketDetails
 
 
 class BookingEventOut(BaseModel):
@@ -46,6 +46,7 @@ class BookingOut(BaseModel):
     stay: StayDetails | None = None
     rail: RailDetails | None = None
     ticket: TicketDetails | None = None
+    art: ArtDetails | None = None
     source: str
     created_at: datetime
     updated_at: datetime

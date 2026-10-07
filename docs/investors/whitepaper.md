@@ -44,7 +44,8 @@ Signature features, all designed and shown in the working prototypes:
 - **Connections and free time.** Every gap between two fixed points, with a live layover timer and the buffer left after the walk to the gate.
 - **Stay Channel.** Direct messaging with the hotel or host, tied to the reservation, with structured requests (late check-out, airport pickup) and automatic "my flight is delayed" messages.
 - **Events.** Dinners, meetings, shows and tours between phases, logged on the same timeline: what the traveler paid lands on the cost dashboard, the people met become contacts to follow up, and time spent at an event is not counted as wasted waiting.
-- **Services.** Laundry (hotel service, express press or a nearby wash & fold) ordered from the clothes in the pack inventory; where to eat at each phase with a meal log; and an adults-only gaming section that checks the legal age, keeps a budget the traveler sets and always shows a help line. Every order lands on the same timeline.
+- **Services.** Laundry (hotel service, express press or a nearby wash & fold) ordered from the clothes in the pack inventory; where to eat at each phase with a meal log; art bought on the trip (galleries near the hotel, carry or insured shipping, customs and import VAT estimated before buying; payment at the gallery, Aether hosts no listings and holds no money); an adults-only gaming section that checks the legal age, keeps a budget the traveler sets and always shows a help line; and Connect, an opt-in, adults-only way to meet travelers whose trips overlap, off by default, never showing where anyone stays. Every order lands on the same timeline. Art and Connect run on sample data; Connect needs an age-verification and data-protection design before real profiles.
+- **Business.** For owners who travel to run a company with branches in several countries: a quarter planner (objectives, key results, operations, visits), branches, assets, vendor contracts with renewal and notice dates, budget against actual per branch, and a Business Journey recording every operation. A business trip spends its branch's budget live, expense by expense, and a planned branch visit opens the booking search with the route and dates filled in. Demo on sample data; market size and willingness to pay **[To validate]**.
 - **Pack inventory and archive.** What left home is checked against what came back; a missing bag becomes an insurance-ready export.
 - **Emergency line.** One tap to the local emergency number and the traveler's own insurer, airline and consular lines.
 - **Travel Atlas.** A lifetime map of every trip, with a shareable "Year in Travel" card.
@@ -114,12 +115,13 @@ Competitor columns come from general product knowledge, not a fresh audit **[To 
 
 ## 10. Status and traction
 
-As of 2026-10-04, honestly:
+As of 2026-10-07, honestly:
 
-- Full product definition written (16 screen and flow sections, phases, metrics, design system).
-- **Working web prototype** of every core screen, including the Journey Timeline, cost, incidents, Stay Channel, events, pack and archive, phase rail, emergency line and insights computed from trip history, on sample data.
+- Full product definition written (17 screen and flow sections, phases, metrics, design system).
+- **Working web prototype** of every core screen, including the Journey Timeline, cost, incidents, Stay Channel, events, pack and archive, phase rail, emergency line, insights computed from trip history, Services and the Business sector, on sample data.
 - **Working iPhone prototype** of the main screens on sample data.
-- Backend architecture chosen; implementation not started.
+- **Backend search and booking running** for flights, hotels, trains, cars, events and art, against labelled sandbox partners; adapters for Duffel, Ticketmaster, Uber and Lyft are built but not yet run against the live APIs (no keys or agreements yet); real Amtrak timetables. Payment always happens at the partner.
+- An AI agent team (engineering agents and one business agent per company function) works in the repository; it drafts and prepares, and people decide.
 - No users, revenue or partner agreements yet.
 
 ## 11. Roadmap and milestones
@@ -179,4 +181,4 @@ Guardrails: crash-free sessions ≥ 99.8%, price-shown vs price-charged mismatch
 
 Product spec: <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4> · Developer docs: [../developers/README.md](../developers/README.md)
 
-Last reviewed: 2026-10-06
+Last reviewed: 2026-10-07

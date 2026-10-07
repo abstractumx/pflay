@@ -16,12 +16,13 @@ Aether is a travel app with two clients (a Next.js web app and a SwiftUI iPhone 
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/web/` | Next.js 16 web app, current focus | All screens on sample data |
+| `apps/web/` | Next.js 16 web app, current focus | Every screen, Services and Business included; trip and company data are sample data, Explore, Bookings and Admin call the backend |
 | `apps/ios/` | SwiftUI iPhone app, earlier screen set | Five tabs on sample data; every folder has a README with today and next |
 | `apps/host-web/` | Property-side inbox for the Stay Channel (§5.11) | README only; stack not chosen |
-| `backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API, sandbox + Duffel + Ticketmaster partners, 19 tests |
+| `backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API (flights, hotels, trains, cars, events, art), sandbox partners for every mode, Duffel, Ticketmaster, Uber and Lyft adapters, 51 tests |
 | `shared/api-contracts/` | OpenAPI spec shared by all clients | `openapi.json`, exported by `make openapi` |
 | `infra/` | Docker for local services, CI pipelines | `docker/compose.yml` (Postgres, Redis); no CI yet |
+| `agents/`, `.claude/` | AI agent team: roster, charter, machine CLI, business knowledge; subagent roles, skills and memory | `node agents/check.mjs` ([agents/README.md](../../agents/README.md)) |
 | `docs/` | This whitepaper and ADRs | |
 
 ## Web app
@@ -35,6 +36,9 @@ npm run dev        # http://localhost:3000, / redirects to /trips
 npm run lint       # eslint flat config, includes React Compiler rules
 npx tsc --noEmit   # type check
 npm run build      # every route prerenders as static
+npm run check:ops  # Business machine: every cell covered, full process cards, KPIs measured
+npm run api:types  # regenerate src/lib/api-types.ts after `make openapi`
+npm run data:airports && npm run data:places   # rebuild the airport and place pickers' data
 ```
 
 Stack: Next.js 16 (App Router, Turbopack), React 19 with the React Compiler, TypeScript, Tailwind v4, `lucide-react`; `d3-geo`, `topojson-client` and `world-atlas` for the maps, used on the server only. No test runner yet.
@@ -53,6 +57,7 @@ Conventions:
 - Maps are projected on the server (`src/lib/worldmap.ts`: `worldPaths()` for the Atlas, `routeGlobe()` for the Explore flight preview) and passed to the client as paths. Client components import only its types, so the TopoJSON never ships to the browser.
 - A gate or platform change is a `status` node, not an incident, unless it hurt (`gateChangeQualifies`). Build incidents with `incidentOf(kind, …)`.
 - Use the theme tokens and component classes in `globals.css`, never raw colors.
+- Company state goes through the business store (`src/lib/businessStore.tsx`, `useBusiness()`); every mutation writes a Business Journey entry. Run `npm run check:ops` after changing processes or KPIs.
 
 Headless screenshot (kill Chrome once the PNG appears; it won't exit by itself):
 
@@ -101,6 +106,10 @@ Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, ha
 - **Payment never touches Aether.** Checkout is always the partner's (redirect or deep link); never add card fields or accept card data.
 - **The emergency line never dials or opens FaceTime in the demo.** Real calls go through the system Phone app only (§5.14).
 - **Declared sections (Medical, Kids, Pets, Weapons) store what the user enters, nothing more.** No diagnosis, no dose suggestions, no weapon instructions (§5.13).
+- **Aether's fee is stored only as the partner reports it** (`fee_rate`, `commission`, `commission_status`); never compute or assume it.
+- **Sandbox offers are always labelled Sandbox** (`partner.mock = true`); never present them as live.
+- **Gaming stays adults-only behind a per-visit age gate**, takes no bets, links to no operator and always shows the help line.
+- **Connect · 18+ is off by default:** no hotel or exact location shown, no accuracy claim, other dating apps only linked, never read or merged.
 - **Status is never color alone.** Always a label and an icon.
 
-Last reviewed: 2026-10-06
+Last reviewed: 2026-10-07
