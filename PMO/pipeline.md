@@ -6,7 +6,7 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-10-28: 14 Done · 0 Review · 1 In progress · 5 Next · 6 Backlog · 0 Blocked.
+As of 2026-10-28: 15 Done · 0 Review · 1 In progress · 5 Next · 5 Backlog · 0 Blocked.
 
 ## In progress
 
@@ -34,7 +34,6 @@ As of 2026-10-28: 14 Done · 0 Review · 1 In progress · 5 Next · 6 Backlog ·
 
 | Id | Item | Area | Notes |
 | --- | --- | --- | --- |
-| AE-015 | CI (lint, type check, build, backend tests, `check:ops`, `agents/check.mjs`) | infra | not built |
 | AE-016 | Sign in with Apple, one sign-in for CloudKit JS and the backend | web, backend | open question in the roadmap |
 | AE-017 | Host-web inbox for the Stay Channel | host-web | stack not chosen |
 | AE-018 | Signed partners for hotels, trains, cars (live results and fees) | backend | needs agreements and keys |
@@ -63,5 +62,6 @@ _None._
 | AE-008 | PMO: this folder, the `pflay-pmo` agent and the per-implementation rule | pmo | `[AE-025]` commit | 2026-10-28 |
 | AE-025 | Rename the product from Aether to PFLAY everywhere (apps, iOS project and bundle ids, backend package, agents, skills, docs) | web, ios, backend, agents, docs | `[AE-025]` commit | 2026-10-28 |
 | AE-026 | Emergency line: Italy's local number set to 118 (ambulance · medical emergency) instead of 112 | web | `[AE-026]` commit | 2026-10-28 |
+| AE-015 | CI on GitHub Actions: web lint, typecheck, `check:ops`, `check:wheel`, `agents/check.mjs`, build; backend tests and OpenAPI / web-types drift check | infra | `[AE-015]` commit | 2026-10-28 |
 
 Last reviewed: 2026-10-28

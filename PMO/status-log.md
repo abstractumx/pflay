@@ -12,6 +12,20 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-10-28 · AE-015 · CI — Done
+- **Changed:** `.github/workflows/ci.yml` with two jobs on every push to `main` and every PR: web (lint, `npm run
+  typecheck`, `check:ops`, `check:wheel`, `agents/check.mjs`, build) and backend (`make test`, then `make openapi` +
+  `npm run api:types` must leave no diff). New script `typecheck` in `apps/web/package.json` (`next typegen && tsc
+  --noEmit`): on a fresh clone `tsc` failed on `LayoutProps`, a route type Next generates into `.next/`.
+- **Verified:** on a fresh clone of `HEAD` in a scratch folder: `npm ci`, lint, `next typegen` + `tsc`, `check:ops`,
+  `check:wheel`, `agents/check.mjs`, `npm run build`, `make install`, `make test` (51 passed), contract regenerated with
+  no diff. Workflow YAML parses. Not yet run on GitHub: the push waits for the owner (remote not reachable, `gh` login expired).
+- **Commit:** `[AE-015] Add CI for the web app, backend and agent checks`
+- **Docs:** `CLAUDE.md`, `.github/CONTRIBUTING.md`, `docs/developers/README.md`, `docs/developers/status-and-roadmap.md`,
+  `docs/CHANGELOG.md`.
+- **Next / risks:** first real run happens on the next push; iOS is not in CI (needs a macOS runner with Xcode 26.5);
+  no web test runner yet. Next on the board: AE-009 (trip domains in the backend).
+
 ## 2026-10-28 · AE-026 · Local emergency number 118 — Done
 - **Changed:** `apps/web/src/lib/emergency.ts`: Italy's local emergency number is 118, covering "Ambulance · medical
   emergency" (118 does not reach police or fire, so the label changed with it). The demo still never dials.

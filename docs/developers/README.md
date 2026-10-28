@@ -21,7 +21,7 @@ PFLAY is a travel app with two clients (a Next.js web app and a SwiftUI iPhone a
 | `apps/host-web/` | Property-side inbox for the Stay Channel (§5.11) | README only; stack not chosen |
 | `backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API (flights, hotels, trains, cars, events, art), sandbox partners for every mode, Duffel, Ticketmaster, Uber and Lyft adapters, 51 tests |
 | `shared/api-contracts/` | OpenAPI spec shared by all clients | `openapi.json`, exported by `make openapi` |
-| `infra/` | Docker for local services, CI pipelines | `docker/compose.yml` (Postgres, Redis); no CI yet |
+| `infra/`, `.github/workflows/` | Docker for local services; CI | `docker/compose.yml` (Postgres, Redis); `ci.yml` runs the web, backend, contract and agent checks on every push and PR |
 | `agents/`, `.claude/` | AI agent team: roster, charter, machine CLI, business knowledge; subagent roles, skills and memory | `node agents/check.mjs` ([agents/README.md](../../agents/README.md)) |
 | `docs/` | This whitepaper and ADRs | |
 
@@ -34,7 +34,7 @@ cd apps/web
 npm install
 npm run dev        # http://localhost:3000, / redirects to /trips
 npm run lint       # eslint flat config, includes React Compiler rules
-npx tsc --noEmit   # type check
+npm run typecheck  # next typegen + tsc (route types such as LayoutProps exist only after typegen)
 npm run build      # every route prerenders as static
 npm run check:ops  # Business machine: every cell covered, full process cards, KPIs measured
 npm run api:types  # regenerate src/lib/api-types.ts after `make openapi`
@@ -112,4 +112,4 @@ Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, ha
 - **Connect · 18+ is off by default:** no hotel or exact location shown, no accuracy claim, other dating apps only linked, never read or merged.
 - **Status is never color alone.** Always a label and an icon.
 
-Last reviewed: 2026-10-07
+Last reviewed: 2026-10-28

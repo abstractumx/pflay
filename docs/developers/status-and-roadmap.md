@@ -107,9 +107,11 @@ consistency check (`node agents/check.mjs`). Business agents cannot write to the
 run with the entries for the owner to record. Every implementation is closed out in `PMO/` (pipeline board and status
 log, [PMO/README.md](../../PMO/README.md)) and committed locally with an `[AE-###]` subject.
 
+CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)): on every push to `main` and every PR, a web job (lint, `npm run typecheck`, `check:ops`, `check:wheel`, `agents/check.mjs`, build) and a backend job (`make test`, then the exported OpenAPI contract and `api-types.ts` must match the code). The iOS app is not built in CI.
+
 ### Not built
 
-Trips, live status, incidents and costs API domains; Sign in with Apple; host-web inbox; CI; persistence on the clients; real flight status and weather providers; signed train, car and hotel partners. Business: agents writing to the Business Journey (needs the company-data ADR and an API), agents calling each other, and KPI measurement; the machine's structure, wheel and Archive stage are built, with sample data that is removed at go-live.
+Trips, live status, incidents and costs API domains; Sign in with Apple; host-web inbox; persistence on the clients; real flight status and weather providers; signed train, car and hotel partners. Business: agents writing to the Business Journey (needs the company-data ADR and an API), agents calling each other, and KPI measurement; the machine's structure, wheel and Archive stage are built, with sample data that is removed at go-live.
 
 ## Roadmap
 
@@ -155,6 +157,6 @@ flowchart LR
 | Attachment storage | Photos and videos on manual and event nodes are in-memory object URLs; nothing is uploaded | CloudKit wiring (`CKAsset`) |
 | Where company data lives | Business (SEC-06) is sample data in memory. Company records are shared by a team, not personal, so they fit neither the CloudKit private database (§9) nor the booking exception (ADR 0006) as they stand; options are a CloudKit shared zone or a backend domain. Needs an ADR before real data, plus roles if more than one owner | Real Business data |
 | Agents acting on the Business machine | Business agents read the machine and draft; the owner records their journal entries by hand because the machine has no API | Where company data lives (ADR), then a Business API the agents can write through |
-| Test runner for web and test targets for iOS | None set up | CI |
+| Test runner for web and test targets for iOS | None set up; CI runs lint, types, build, the Business checks and backend tests, but no web or iOS tests | Test coverage in CI |
 
-Last reviewed: 2026-10-08
+Last reviewed: 2026-10-28

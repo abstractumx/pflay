@@ -45,11 +45,11 @@ Keep Pull Requests small: one feature or one fix each.
 
 ## 4. Before you open a Pull Request
 
-In `apps/web`, all three of these must pass:
+In `apps/web`, all three of these must pass (CI runs them, plus the backend tests and the Business checks, on every PR):
 
 ```sh
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm run build
 ```
 
