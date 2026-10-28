@@ -1,5 +1,5 @@
-// Connect · 18+ (Services): Aether's own opt-in matching between travellers whose trips overlap.
-// Aether does not read or merge other dating apps (none offers a public API for it); it links out to them.
+// Connect · 18+ (Services): PFLAY's own opt-in matching between travellers whose trips overlap.
+// PFLAY does not read or merge other dating apps (none offers a public API for it); it links out to them.
 // Sample data. Real profiles need a server-side matching service, age verification and an ADR
 // (dating data includes sensitive personal data under GDPR).
 
@@ -93,7 +93,7 @@ export function compatibility(me: MyProfile, t: Traveller): { total: number; fac
   return { total: Math.round(factors.reduce((s, f) => s + f.weight * Math.min(1, f.score), 0)), factors };
 }
 
-// Other dating apps: Aether links out and never reads them. Travel features as the apps name them.
+// Other dating apps: PFLAY links out and never reads them. Travel features as the apps name them.
 export const otherApps = [
   { name: "Tinder", url: "https://tinder.com/", travel: "Passport (paid) sets your location to the destination before you arrive" },
   { name: "Bumble", url: "https://bumble.com/", travel: "Travel mode (Premium) shows you in the destination city" },
@@ -104,9 +104,9 @@ export const otherApps = [
 ];
 
 export const safety = [
-  "Meet in a public place the first time; Aether suggests venues, never a home address",
+  "Meet in a public place the first time; PFLAY suggests venues, never a home address",
   "Share the plan (who, where, when) with your emergency contact in one tap",
-  "Set a check-in time; if you don't confirm, Aether reminds you to update your contact",
+  "Set a check-in time; if you don't confirm, PFLAY reminds you to update your contact",
   "Block and report from any profile or chat; reports are reviewed by people",
   "The local emergency number is always one tap away in the Emergency line",
 ];

@@ -12,7 +12,7 @@ import { HQ } from "@/lib/matrix";
 import { BranchSelect, cityOf, Kpi, Responsible, useHashParam, ViewToggle, type RegisterView } from "../parts";
 
 // Vendor and service contracts: run-rate, renewals and the last day to give notice. Renew or cancel writes to the
-// Business Journey. Travel is booked at partners through Aether (Trips → Bookings), never paid here.
+// Business Journey. Travel is booked at partners through PFLAY (Trips → Bookings), never paid here.
 // By branch: one card per branch with its run-rate, its next notice deadline, its premises, its own contracts, the
 // group contracts HQ holds for it, and who manages them there (TAX-01, OPS-13 and their agents). Deep link #contract=<id>.
 const KEEPERS = ["tax-contracts", "ops-supplier-review"];

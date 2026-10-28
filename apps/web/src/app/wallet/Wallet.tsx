@@ -91,7 +91,7 @@ export default function Wallet() {
 
       <Portfolio id={selected} items={items.filter((i) => i.home === selected)} onMove={move} />
       <p className="hud-label text-label-3">
-        Sample data · FX are sample rates · Aether holds no money and stores no card numbers · passes come from the Journey Timeline
+        Sample data · FX are sample rates · PFLAY holds no money and stores no card numbers · passes come from the Journey Timeline
       </p>
     </div>
   );

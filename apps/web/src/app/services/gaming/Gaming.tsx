@@ -25,7 +25,7 @@ export default function Gaming() {
           {gate === "minor" ? (
             <p>This section is not available. Gaming is restricted to adults of legal age where you are.</p>
           ) : (<>
-            <p>In {legalAge.where} casino gaming and sports betting are {minAge}+. Confirm you are {minAge} or older to continue. The venue checks your ID; Aether does not.</p>
+            <p>In {legalAge.where} casino gaming and sports betting are {minAge}+. Confirm you are {minAge} or older to continue. The venue checks your ID; PFLAY does not.</p>
             <div className="flex gap-2">
               <button onClick={() => { haptic("selection"); setGate("adult"); }}
                 className="hud-label flex-1 bg-live py-2.5 font-bold text-black hover:brightness-110">I am {minAge} or older</button>

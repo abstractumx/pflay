@@ -11,6 +11,7 @@ import { BusinessProvider } from "@/lib/businessStore";
 import RailWatch from "@/components/RailWatch";
 import ArtWatch from "@/components/ArtWatch";
 import LensSwitch from "@/components/LensSwitch";
+import Shelby from "@/components/Shelby";
 import { forcedLens, lensName, useLens, type Lens } from "@/lib/lens";
 import { useTrip } from "@/lib/store";
 
@@ -33,6 +34,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <ArtWatch />
     <LensSync />
     <Shell>{children}</Shell>
+    <Shelby />
     </BusinessProvider>
     </TripProvider>
   );
@@ -63,7 +65,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-separator bg-black md:flex">
         <Link href="/trips" className="flex h-9 items-center gap-2 border-b border-separator px-4">
           <Crosshair size={15} className="text-live" aria-hidden />
-          <span className="font-display text-[15px] font-bold uppercase tracking-[0.3em]">Aether</span>
+          <span className="font-display text-[15px] font-bold uppercase tracking-[0.3em]">PFLAY</span>
         </Link>
         <div className="px-4 pt-4"><LensSwitch /></div>
         <p className="hud-label px-4 pb-2 pt-5 text-label-3">Sectors · {lensName[lens]}</p>

@@ -20,7 +20,7 @@ it. The owner asked for a wallet split into portfolios, one per branch, holding 
   `companySpendFor(nodes, business, costCenter)` in `lib/store.tsx` is now the one source of trip spend per cost
   center for every budget figure (Budget, Overview, Branches, the Command Center business card, the nav, the wheel).
   Every move is a Business Journey entry. Nothing moves once the trip is archived.
-- Aether holds and moves no money: the money view is derived from the timeline and the budgets. Company cards are
+- PFLAY holds and moves no money: the money view is derived from the timeline and the budgets. Company cards are
   references (issuer, holder, limit, "in Apple Wallet") with no number, not even the last four digits. Local currency
   amounts use labelled sample rates.
 - Personal identity documents (passport, ESTA) and personal loyalty stay in Personal.

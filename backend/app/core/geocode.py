@@ -58,7 +58,7 @@ async def geocode(address: str) -> Place | None:
         return Place(**hit) if hit.get("lat") is not None else None
     row = None
     try:
-        async with httpx.AsyncClient(timeout=5, headers={"User-Agent": "Aether/0.1 (travel app; dev)"}) as c:
+        async with httpx.AsyncClient(timeout=5, headers={"User-Agent": "PFLAY/0.1 (travel app; dev)"}) as c:
             for q in variants(address):
                 if row := await _lookup(c, q):
                     break

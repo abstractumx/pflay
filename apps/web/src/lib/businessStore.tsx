@@ -7,6 +7,10 @@ import {
 } from "@/lib/business";
 import { archiveDue, HQ, monthLabel, opsView, ownerAt, processOf, procStatus, runInfo, seedArchives, seedRuns, stateAt, type OpsView, type ProcState } from "@/lib/matrix";
 import type { CheckedDecision } from "@/lib/ops/triage";
+import { approversFor, modeOf } from "@/lib/ops/modes";
+import type { ProcessStep } from "@/lib/ops/types";
+
+export type AgentStep = Pick<ProcessStep, "title" | "role" | "detail" | "mode">;
 import { casesOf, seedCases, sideRuns, stageSignals, type CaseKind } from "@/lib/ops/cases";
 import { inModel, labelOf, subscribers } from "@/lib/ops/design/chain";
 import type { BusinessModel, ProcessMeta } from "@/lib/ops/types";
@@ -31,11 +35,18 @@ interface BusinessStore {
   tagTrip: (b: TripBusiness | null) => void;
   setProcState: (branchId: string, procId: string, state: ProcState, note?: string) => void;
   startRun: (branchId: string, procId: string) => string;
-  checkStep: (runId: string, step: number, title: string) => void;
+  checkStep: (runId: string, step: number, title: string, by?: string) => void;
   // Closing a run done fires its `emits` plus the `raised` exceptions picked; closing with a deviation fires
   // deviation.logged. Listening processes start a run (see fire).
   finishRun: (runId: string, outcome: "done" | "deviation", note?: string, raised?: string[]) => void;
   logDeviation: (branchId: string, procId: string, note: string) => void;
+  // Agent runs (ADR 0014): the function's agent does its steps, asks the named people to approve the rest and leaves
+  // human steps to people; the run closes by itself when every step is done.
+  agentRun: (branchId: string, procId: string, steps: AgentStep[], agent: string) => string;
+  decideApproval: (id: string, by: string, ok: boolean, note?: string) => void;
+  // Who is using the Business sector ("acting as"): the desk and the process sheet show that person's work first.
+  me: string;
+  setMe: (name: string) => void;
   rescheduleRun: (branchId: string, procId: string, due: string, reason: string) => void;
   reassignRun: (branchId: string, procId: string, owner: string, reason: string) => void;
   escalateRun: (branchId: string, procId: string, reason: string) => void;
@@ -53,6 +64,7 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
   const [plan, setPlan] = useState<PlanItem[]>(samplePlan);
   const [contracts, setContracts] = useState<Contract[]>(sampleContracts);
   const [assets, setAssets] = useState<Asset[]>(sampleAssets);
+  const [me, setMe] = useState("You");
   const [log, setLog] = useState<OpEntry[]>(() => [...seedLog(), ...seedRuns(), ...seedArchives(), ...seedCases()].sort((a, b) => a.date.localeCompare(b.date)));
   const ops = opsView(log);
   const counter = useRef(0);
@@ -129,10 +141,70 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
 
   const runOf = (runId: string) => log.find((o) => o.runId === runId && o.event === "run-start");
 
-  const checkStep = (runId: string, step: number, title: string) => {
+  const checkStep = (runId: string, step: number, title: string, by?: string) => {
     const r = runOf(runId);
     if (!r?.procId || log.some((o) => o.runId === runId && o.event === "step" && o.step === step)) return;
-    procEntry(r.branchId, r.procId, { event: "step", runId, step, title: `Step ${step + 1} · ${title}`, detail: processOf(r.procId).code, status: "onTime" });
+    procEntry(r.branchId, r.procId, { event: "step", runId, step, title: `Step ${step + 1} · ${title}`, detail: `${processOf(r.procId).code}${by ? ` · ${by}` : ""}`, status: "onTime" });
+    closeIfComplete(runId, 1);
+  };
+
+  // An agent run closes itself (done, handing on its events) once all its steps are done and nothing awaits approval.
+  // `extra` counts steps written in this same handler, which the log does not hold yet.
+  const closeIfComplete = (runId: string, extra: number) => {
+    const r = runOf(runId);
+    if (!r?.agent || !r.stepCount) return;
+    const done = new Set(log.filter((o) => o.runId === runId && o.event === "step").map((o) => o.step)).size + extra;
+    const waiting = [...ops.pending.values()].some((x) => x.request.runId === runId);
+    if (done >= r.stepCount && !waiting) finishRun(runId, "done", `All ${r.stepCount} steps done · agent run by ${r.agent}`);
+  };
+
+  const agentRun = (branchId: string, procId: string, steps: AgentStep[], agent: string) => {
+    const runId = next("run");
+    const p = processOf(procId), city = branchOf(branchId).city;
+    procEntry(branchId, procId, { event: "run-start", runId, agent, stepCount: steps.length, title: `${p.code} agent run started · ${p.title}`,
+      detail: `${city} · ${agent}`, status: "info" });
+    steps.forEach((s, i) => {
+      const mode = modeOf(s);
+      if (mode === "agent") {
+        procEntry(branchId, procId, { event: "step", runId, step: i, title: `Step ${i + 1} · ${s.title}`, detail: `${p.code} · done by ${agent}`, status: "onTime" });
+      } else if (mode === "approve" || mode === "two-person") {
+        const approvers = approversFor(s, p, branchId, ops);
+        procEntry(branchId, procId, { event: "approval-request", runId, step: i, approval: { id: next("apr"), mode, approvers, agent },
+          title: `${mode === "two-person" ? "Two-person approval" : "Approval"} · ${p.code} step ${i + 1} · ${s.title}`,
+          detail: `${city} · prepared by ${agent} · for ${approvers.join(" + ")}`, status: "watch" });
+      }
+    });
+    // All agent work: nothing to wait for, so close now (finishRun cannot see a run started in this same handler).
+    if (steps.length && steps.every((s) => modeOf(s) === "agent")) {
+      procEntry(branchId, procId, { event: "run-done", runId, title: `${p.code} run done · ${p.title}`,
+        detail: `${city} · ${steps.length} steps · agent run by ${agent}${p.emits?.length ? ` · hands on ${p.emits.map(labelOf).join(", ")}` : ""}`, status: "onTime" });
+      fire(p.emits ?? [], branchId, p);
+    }
+    return runId;
+  };
+
+  // A person's decision on a prepared step. Approval by every approver ticks the step (and may close the run);
+  // a rejection leaves the step open for a person, or for the agent to prepare again.
+  const decideApproval = (id: string, by: string, ok: boolean, note?: string) => {
+    const x = ops.pending.get(id);
+    const req = x?.request;
+    if (!x || !req?.approval || !req.procId || !req.approval.approvers.includes(by) || x.approvedBy.includes(by)) return;
+    const p = processOf(req.procId), n = (req.step ?? 0) + 1;
+    procEntry(req.branchId, req.procId, { event: "approval", runId: req.runId, step: req.step, approval: { ...req.approval, by, ok },
+      title: `${ok ? "Approved" : "Rejected"} by ${by} · ${p.code} step ${n}`, detail: `${branchOf(req.branchId).city}${note ? ` · ${note}` : ""}`,
+      status: ok ? "onTime" : "delayed" });
+    const complete = ok && req.approval.approvers.every((a) => a === by || x.approvedBy.includes(a));
+    if (complete && req.runId && req.step !== undefined) {
+      procEntry(req.branchId, req.procId, { event: "step", runId: req.runId, step: req.step, title: `Step ${n} · approved`,
+        detail: `${p.code} · prepared by ${req.approval.agent} · approved by ${[...x.approvedBy, by].join(" + ")}`, status: "onTime" });
+      // The request is still pending in this render's view; count it as cleared.
+      const r = runOf(req.runId);
+      if (r?.agent && r.stepCount) {
+        const done = new Set(log.filter((o) => o.runId === req.runId && o.event === "step").map((o) => o.step)).size + 1;
+        const waiting = [...ops.pending.values()].some((y) => y.request.runId === req.runId && y.request.approval!.id !== id);
+        if (done >= r.stepCount && !waiting) finishRun(req.runId, "done", `All ${r.stepCount} steps done · agent run by ${r.agent}`);
+      }
+    }
   };
 
   // Event flow: the events a run hands on start a run of every process listening to them (`on`) — at HQ if it runs
@@ -243,7 +315,7 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ plan, contracts, assets, log, ops, record, addItem, setItemStatus, setContractStatus, addAsset, tagTrip, setProcState, startRun, checkStep, finishRun, logDeviation, rescheduleRun, reassignRun, escalateRun, applyTriage, archivePeriod, setModel, openCase, advanceCase }}>
+    <Ctx.Provider value={{ plan, contracts, assets, log, ops, record, addItem, setItemStatus, setContractStatus, addAsset, tagTrip, setProcState, startRun, checkStep, finishRun, logDeviation, agentRun, decideApproval, me, setMe, rescheduleRun, reassignRun, escalateRun, applyTriage, archivePeriod, setModel, openCase, advanceCase }}>
       {children}
     </Ctx.Provider>
   );

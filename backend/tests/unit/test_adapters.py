@@ -17,7 +17,7 @@ OFFER = {"id": "off_1", "total_amount": "612.40", "total_currency": "EUR", "owne
          "slices": [SLICE], "expires_at": "2026-10-06T12:00:00Z", "conditions": {"refund_before_departure": {"allowed": True}}}
 ORDER = {"id": "ord_1", "booking_reference": "RZPVXS", "owner": {"name": "ITA Airways"}, "slices": [SLICE],
          "passengers": [{"given_name": "Ada", "family_name": "Rossi", "type": "adult"}], "total_amount": "612.40",
-         "total_currency": "EUR", "metadata": {"aether_session": "s1"}}
+         "total_currency": "EUR", "metadata": {"pflay_session": "s1"}}
 
 
 def test_duffel_offer_and_order():

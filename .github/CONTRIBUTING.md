@@ -1,6 +1,6 @@
-# Collaborating on Aether
+# Collaborating on PFLAY
 
-Thanks for helping. This page explains how to get access, set up the project and send changes. For what Aether is, see the main [README](../README.md); for the technical details, see the [developer guide](../docs/developers/README.md).
+Thanks for helping. This page explains how to get access, set up the project and send changes. For what PFLAY is, see the main [README](../README.md); for the technical details, see the [developer guide](../docs/developers/README.md).
 
 ## 1. Get access
 
@@ -16,7 +16,7 @@ You need [Git](https://git-scm.com), a GitHub account, and Node.js 20 or newer f
 
 ```sh
 git clone https://github.com/abstractumx/aether.git
-cd aether/apps/web
+cd pflay/apps/web
 npm install
 npm run dev        # open http://localhost:3000
 ```

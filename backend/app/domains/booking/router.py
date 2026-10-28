@@ -33,7 +33,7 @@ def _session_out(session, booking) -> SessionOut:
                       offer=Offer(**session.offer), booking=BookingOut.model_validate(booking) if booking else None)
 
 
-# Checkout: hand the user to the partner. No card data is ever sent to or through Aether.
+# Checkout: hand the user to the partner. No card data is ever sent to or through PFLAY.
 
 @router.post("/checkout", response_model=CheckoutOut, tags=["checkout"])
 async def checkout(body: CheckoutIn, user: str = Depends(current_user), db: AsyncSession = Depends(get_db)):

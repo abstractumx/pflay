@@ -1,7 +1,7 @@
 """The contract every travel partner adapter implements.
 
 Search returns normalized offers. Checkout always hands the user to the partner
-(hosted checkout or deep link), so card data never reaches Aether. Bookings come back
+(hosted checkout or deep link), so card data never reaches PFLAY. Bookings come back
 through the partner's webhook, its booking-status API, or a manual confirmation.
 """
 
@@ -93,9 +93,9 @@ class RailDetails(BaseModel):
 
 
 class FeeQuote(BaseModel):
-    """Aether's fee as the partner quotes it before redirect; shown as its own line."""
+    """PFLAY's fee as the partner quotes it before redirect; shown as its own line."""
 
-    kind: Literal["referral", "service"]  # referral: paid to Aether by the seller; service: added to your total
+    kind: Literal["referral", "service"]  # referral: paid to PFLAY by the seller; service: added to your total
     rate: float | None = None
     amount: float | None = None
     currency: str | None = None
@@ -152,7 +152,7 @@ class TicketDetails(BaseModel):
 class StayDetails(BaseModel):
     """Carried on a hotel room's `Offer` so checkout and the booking keep hotel, room and guests."""
 
-    hotel_id: str  # Aether hotel id (merged across partners)
+    hotel_id: str  # PFLAY hotel id (merged across partners)
     hotel_name: str
     address: str
     lat: float
@@ -180,7 +180,7 @@ class PartnerInfo(BaseModel):
 
 
 class Offer(BaseModel):
-    id: str  # Aether offer id: "<partner>:<partner offer id>"
+    id: str  # PFLAY offer id: "<partner>:<partner offer id>"
     partner_ref: str  # the partner's own offer id
     mode: Mode
     partner: PartnerInfo
@@ -211,7 +211,7 @@ class Offer(BaseModel):
     details: dict[str, str] = {}
     stay: StayDetails | None = None  # hotels: the room offer's hotel, room, dates and guests
     rail: RailDetails | None = None  # trains: legs, connections, class, refund rule, seller
-    fee: FeeQuote | None = None  # Aether's fee as quoted, shown before redirect
+    fee: FeeQuote | None = None  # PFLAY's fee as quoted, shown before redirect
     art: ArtDetails | None = None  # art: the work, its size and weight, shipping quote
 
 
@@ -243,7 +243,7 @@ class PartnerBooking(BaseModel):
     car_mode: CarMode | None = None
     provider: str | None = None
     service_level: str | None = None
-    # Our affiliate fee, only as the partner reports it. Never computed or assumed by Aether.
+    # Our affiliate fee, only as the partner reports it. Never computed or assumed by PFLAY.
     fee_rate: float | None = None  # e.g. 0.05 for 5 %
     commission: float | None = None
     commission_currency: str | None = None

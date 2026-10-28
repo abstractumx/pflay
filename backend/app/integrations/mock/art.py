@@ -93,7 +93,7 @@ class ArtSandbox(MockPartner):
                     availability="Available" if r.random() < 0.8 else "Reserved until tomorrow", refundable=r.random() < 0.3,
                     checkout="hosted", art=art,
                     fee=FeeQuote(kind="referral", rate=SANDBOX_FEE_RATE, amount=round(price * SANDBOX_FEE_RATE, 2), currency="USD",
-                                 added_to_price=False, note="Paid to Aether by the gallery; not added to your price (sandbox rate)"),
+                                 added_to_price=False, note="Paid to PFLAY by the gallery; not added to your price (sandbox rate)"),
                     details={"Size (packed)": f"{packed[0]}×{packed[1]}×{packed[2]} cm", "Weight (packed)": f"{weight} kg"},
                 ))
         return out

@@ -1,6 +1,6 @@
 # Status log
 
-One entry per implementation, newest first, written by the `aether-pmo-update` skill in the same commit as the
+One entry per implementation, newest first, written by the `pflay-pmo-update` skill in the same commit as the
 change. Template:
 
 ```md
@@ -11,6 +11,51 @@ change. Template:
 - **Docs:** docs touched, or "none needed"
 - **Next / risks:** what follows, what could slip
 ```
+
+## 2026-10-28 · AE-025 · Rename to PFLAY, and commit the Review items — Done
+- **Changed:** product renamed from Aether to PFLAY in 151 files: app titles, iOS project `PFLAY.xcodeproj` and targets,
+  bundle ids `app.pflay.*`, backend package `pflay-backend` and `pflay.db`, agents and skills `pflay-*`, docs and investor
+  papers. Same commit lands the Review items AE-005, 006, 007, 008, 021, 022, 023, 024 on the owner's go-ahead.
+- **Verified:** `make test` (51 passed), `make openapi` + `npm run api:types`, `npm run lint`, `npx tsc --noEmit`,
+  `npm run build`, `npm run check:ops`, `npm run check:wheel`, `node agents/check.mjs`, iOS simulator build and launch
+  (`app.pflay.ios`); web title reads "Command Center · PFLAY".
+- **Commit:** `[AE-025] Rename the product to PFLAY and land the Review work`
+- **Docs:** every doc renamed; `docs/CHANGELOG.md` line added.
+- **Next / risks:** the GitHub remote (`abstractumx/masterpolo`) was not found and the `gh` login has expired, so the push
+  waits for the owner to log in; docs still name the repo `abstractumx/aether`.
+
+## 2026-10-08 · AE-024 · KPIs measured and a KPI dashboard — Review
+- **Changed:** `apps/web/src/lib/kpis.ts` (catalogue of all 337 KPIs: unit, direction, target, band; 18 live readers on
+  the stores, deterministic labelled sample series for the rest), `apps/web/src/components/kpi.tsx` (sparkline, trend
+  chart with hover, value by branch, `KpiList`), `apps/web/src/app/business/kpis/` (dashboard: filters, scorecards,
+  full list, detail `#kpi=`). Operations get six headline KPIs (`lib/matrix.ts`); the function KPIs tab, the process
+  page, the matrix and the wheel's Measure stage show values; nav row in `lib/sectors.ts`; `check:ops` checks every KPI
+  has a definition and reads a value.
+- **Verified:** `npm run lint`, `npx tsc --noEmit`, `npm run build` (218 pages), `npm run check:ops`, `npm run check:wheel`
+  pass; headless screenshots of `/business/kpis`, `#kpi=operating-margin`, `#kpi=okr-progress` and
+  `/business/functions/fin#tab=kpis`.
+- **Commit:** not committed: the KPI work builds on the uncommitted Business machine and approvals work (AE-006, ADR
+  0014), and `lib/matrix.ts`, `lib/sectors.ts`, `wheel.ts`, `check-ops.mjs`, the process page and the docs hold other
+  uncommitted items. The owner chooses how to commit them.
+- **Docs:** ADR 0015, `docs/adr/README.md`, `docs/developers/architecture.md`, `status-and-roadmap.md`, `data-model.md`,
+  `docs/CHANGELOG.md`, `CLAUDE.md`.
+- **Next / risks:** targets are sample values (make them editable, recorded on the Business Journey); connect real
+  sources (accounting, CRM, HR, ITSM) through the backend to turn sample KPIs live; live KPIs have history only where
+  the records give it (OKR progress, budget variance by quarter).
+
+## 2026-10-08 · AE-023 · SHELBY, voice morning assistant — Review
+- **Changed:** `apps/web/src/lib/shelby.ts` (the brief, derived from the trip and business stores: greeting, Next 3,
+  Today, a check per branch) and `apps/web/src/components/Shelby.tsx` (orb and panel, opens once each morning or on
+  `#shelby`, speech synthesis preferring on-device voices, one natural female voice, best-quality voice first, push-to-talk commands), mounted in
+  `apps/web/src/components/AppShell.tsx`. Writes no record.
+- **Verified:** `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run check:ops`, `npm run check:wheel` pass;
+  headless screenshot of `/trips#shelby` with the panel open. Voice output not heard (no audio in the headless check).
+- **Commit:** not committed: Shelby reads `ops.pending` from the uncommitted approvals work (ADR 0014), so it cannot
+  build on its own at `HEAD`; `CLAUDE.md`, `docs/CHANGELOG.md`, `status-and-roadmap.md` and this board also hold other
+  uncommitted items. The owner chooses how to commit them.
+- **Docs:** `CLAUDE.md`, `docs/developers/status-and-roadmap.md`, `docs/CHANGELOG.md`.
+- **Next / risks:** iOS parity (`AVSpeechSynthesizer`, a morning notification); a cloud voice would send company data
+  out and needs the owner's decision first; browsers block speech until a tap, so the morning panel cannot talk by itself.
 
 ## 2026-10-08 · AE-022 · Personal / Business view, Command Center as the hub — Review
 - **Changed:** one Personal / Business switch (`lens` in `lib/store.tsx`, `useLens()` in `lib/lens.tsx`,
@@ -27,7 +72,7 @@ change. Template:
   Cost view starts empty until something is added in it.
 
 ## 2026-10-08 · AE-008 · PMO and the per-implementation rule — Review
-- **Changed:** `PMO/` (README, pipeline board, this log), agent `aether-pmo` with skill `aether-pmo-update`, standing
+- **Changed:** `PMO/` (README, pipeline board, this log), agent `pflay-pmo` with skill `pflay-pmo-update`, standing
   rule in `CLAUDE.md` § Project management and `agents/CHARTER.md` (local commit + PMO update for every
   implementation). Board seeded from the git history, the roadmap and the working tree: AE-001…AE-021.
 - **Verified:** `node agents/check.mjs`.

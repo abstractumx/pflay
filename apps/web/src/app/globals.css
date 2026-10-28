@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Aether tactical theme: total black, hairline panels, mono readouts. */
+/* PFLAY tactical theme: total black, hairline panels, mono readouts. */
 :root {
   --bg: #000000;
   --elevated: #0b0b0c;

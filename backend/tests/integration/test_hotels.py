@@ -36,7 +36,7 @@ async def _book(c, action="confirm", partner=None):
     url = urlparse(out["redirect_url"])
     link = {k: v[0] for k, v in parse_qs(url.query).items()}
     form = await c.get(f"{url.path}?{url.query}")
-    assert form.status_code == 200 and "Filled in from Aether" in form.text
+    assert form.status_code == 200 and "Filled in from PFLAY" in form.text
     ret = link["return_url"]
     r = await c.post(url.path, data={"action": action, "return_url": ret, "traveller": ["Ada Rossi"]})
     assert r.status_code == 303
@@ -104,7 +104,7 @@ async def test_hosted_photo_copy_is_served_by_us(client, monkeypatch):
 async def test_room_offer_opens_partner_with_stay_filled_and_returns_with_fee(client):
     session_id, hotel, offer, link = await _book(client)
     assert (link["check_in"], link["check_out"], link["guests"], link["rooms"]) == ("2026-10-21", "2026-10-24", "2", "1")
-    assert link["room"] == offer["room_name"] and link["aid"] == "aether"
+    assert link["room"] == offer["room_name"] and link["aid"] == "pflay"
     b = (await client.get("/v1/bookings", headers=USER)).json()[0]
     assert b["mode"] == "hotels" and b["status"] == "confirmed" and b["confirmation_code"]
     assert b["price"] == offer["total"] and b["currency"] == offer["currency"]

@@ -178,7 +178,7 @@ class HotelSandbox(MockPartner, HotelPartner):
 
     def deep_link(self, offer: Offer, session_id: str, return_url: str) -> str:
         s = offer.stay
-        params = {"return_url": return_url, "aid": "aether", "hotel": s.hotel_name, "room": s.room_name,
+        params = {"return_url": return_url, "aid": "pflay", "hotel": s.hotel_name, "room": s.room_name,
                   "check_in": s.check_in, "check_out": s.check_out, "guests": s.guests, "rooms": s.rooms,
                   "rate": offer.partner_ref}
         return f"{get_settings().api_base_url}/sandbox/{self.id}/checkout/{session_id}?{urlencode(params)}"

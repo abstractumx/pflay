@@ -289,7 +289,7 @@ async def _snapshot(c: Cluster, q: HotelQuery) -> None:
             subtitle=o.room_name, price=o.total, currency=o.currency, start=f"{q.check_in}T{cin}", end=f"{q.check_out}T{cout}",
             place=lead.address, availability=f"{o.available} left" if o.available else "Available", refundable=o.refundable,
             checkout="hosted", stay=stay,
-            # One lead guest per room is asked at the partner; Aether never stores guest names for hotels.
+            # One lead guest per room is asked at the partner; PFLAY never stores guest names for hotels.
             details={"Travellers": str(q.rooms), "Cancellation": o.cancellation, "Meal plan": o.meal_plan},
         )
         await cache.set(f"offer:{offer.id}", offer.model_dump(), ttl)

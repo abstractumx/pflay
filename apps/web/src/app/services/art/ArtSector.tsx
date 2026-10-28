@@ -13,8 +13,8 @@ import { useBookings } from "@/lib/useBookings";
 import { ChipGroup, FilterBar, RangeFilter, SortGroup, Toggle } from "@/app/explore/Filters";
 import { useBook } from "@/app/explore/useBook";
 
-// Art bought on the trip (Services). Aether finds galleries at the destination and hands off to the gallery,
-// which takes the payment; Aether keeps the record and works out how the piece gets home.
+// Art bought on the trip (Services). PFLAY finds galleries at the destination and hands off to the gallery,
+// which takes the payment; PFLAY keeps the record and works out how the piece gets home.
 const CITY = "New York";
 const tabs = ["Discover", "Bought", "Sell"] as const;
 const routeStatus: Record<Route, "onTime" | "watch" | "info"> = { cabin: "onTime", checked: "watch", ship: "info" };
@@ -151,7 +151,7 @@ function WorkCard({ o, open, onToggle }: { o: Offer; open: boolean; onToggle: ()
   );
 }
 
-// Shown on Aether before the hand-off: price at the gallery, Aether's fee as its own line, and what getting it home costs.
+// Shown on PFLAY before the hand-off: price at the gallery, PFLAY's fee as its own line, and what getting it home costs.
 function BeforeYouBuy({ o }: { o: Offer }) {
   const a = o.art!;
   const best = carryOrShip(a);
@@ -175,9 +175,9 @@ function BeforeYouBuy({ o }: { o: Offer }) {
         <span className="hud-label text-label-3">{route === "ship" ? `${a.gallery} ships it insured to your home` : best.why}</span>
       </div>
       <Card className="space-y-1.5">
-        <SectionLabel>Before you leave Aether</SectionLabel>
+        <SectionLabel>Before you leave PFLAY</SectionLabel>
         <Line k="Price at the gallery" v={money(o.price, o.currency)} />
-        <Line k="Aether fee" v={o.fee?.amount != null ? `${money(o.fee.amount, o.fee.currency)}${o.fee.rate != null ? ` (${(o.fee.rate * 100).toFixed(0)} %)` : ""}` : `None quoted by ${a.gallery}`}
+        <Line k="PFLAY fee" v={o.fee?.amount != null ? `${money(o.fee.amount, o.fee.currency)}${o.fee.rate != null ? ` (${(o.fee.rate * 100).toFixed(0)} %)` : ""}` : `None quoted by ${a.gallery}`}
           note={o.fee?.note ?? undefined} />
         {est.salesTax > 0 && <Line k={`${rules.salesTax.where} sales tax (you carry it)`} v={money(est.salesTax, o.currency)} />}
         {est.shipping > 0 && <Line k="Insured shipping" v={money(est.shipping, o.currency)} />}
@@ -186,7 +186,7 @@ function BeforeYouBuy({ o }: { o: Offer }) {
           v={est.importVatEur > 0 ? `≈ ${eur(est.importVatEur)}` : "None expected"} />
         <p className="hud-label text-label-3">{rules.vatRefund.note}. {rules.exportLicence}</p>
         {highValue && <p className="hud-label text-watch">{rules.aml}</p>}
-        <p className="hud-label text-label-3">Payment and any deposit at {a.gallery}; Aether never sees card data. {rules.verify}.</p>
+        <p className="hud-label text-label-3">Payment and any deposit at {a.gallery}; PFLAY never sees card data. {rules.verify}.</p>
       </Card>
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={book} disabled={busy} className="hud-label inline-flex items-center gap-2 bg-live px-4 py-2 font-bold text-black disabled:opacity-60">
@@ -250,14 +250,14 @@ function Purchase({ b }: { b: Booking }) {
   );
 }
 
-// Selling: Aether does not host listings or take payment. Travelling artists list with a partner.
+// Selling: PFLAY does not host listings or take payment. Travelling artists list with a partner.
 function Sell() {
   return (
     <div className="space-y-4">
       <Card className="space-y-2">
         <SectionLabel>Selling your own work while travelling</SectionLabel>
         <p className="text-sm text-label-2">
-          Aether doesn&apos;t list art or handle payments. Online galleries let artists sell worldwide and take care of payment and shipping; Aether keeps the trip record around it (shows, fairs, shipments).
+          PFLAY doesn&apos;t list art or handle payments. Online galleries let artists sell worldwide and take care of payment and shipping; PFLAY keeps the trip record around it (shows, fairs, shipments).
         </p>
         <div className="flex flex-wrap gap-2">
           {[["Saatchi Art", "https://www.saatchiart.com/"], ["Singulart", "https://www.singulart.com/"], ["Artfinder", "https://www.artfinder.com/"]].map(([name, url]) => (
@@ -266,7 +266,7 @@ function Sell() {
             </a>
           ))}
         </div>
-        <p className="hud-label text-label-3">Examples, not partners yet. Aether earns nothing from these links today.</p>
+        <p className="hud-label text-label-3">Examples, not partners yet. PFLAY earns nothing from these links today.</p>
       </Card>
       <Card className="space-y-1.5">
         <SectionLabel>Bringing work to a show abroad</SectionLabel>

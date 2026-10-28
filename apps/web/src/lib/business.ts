@@ -101,7 +101,7 @@ export const sampleContracts: Contract[] = [
   { id: "c8", vendor: "Robinson Serviced Offices", what: "Office · Singapore", category: "Facilities", branchId: "sin", annual: 168_000, start: "2024-04-01", renewal: "2027-03-31", noticeDays: 60, status: "Active" },
   { id: "c9", vendor: "Shibuya Desk", what: "Serviced office · Tokyo", category: "Facilities", branchId: "tyo", annual: 54_000, start: "2024-05-01", renewal: "2026-11-30", noticeDays: 30, status: "Active" },
   { id: "c10", vendor: "Paulista Build", what: "Fit-out · São Paulo", category: "Facilities", branchId: "gru", annual: 120_000, start: "2026-04-01", renewal: "2026-12-15", noticeDays: 15, status: "Active" },
-  { id: "c11", vendor: "Travel partners via Aether", what: "Flights, hotels, trains · booked and paid at partners", category: "Travel", branchId: "mil", annual: 0, start: "2026-01-01", renewal: "2026-12-31", noticeDays: 0, status: "Active" },
+  { id: "c11", vendor: "Travel partners via PFLAY", what: "Flights, hotels, trains · booked and paid at partners", category: "Travel", branchId: "mil", annual: 0, start: "2026-01-01", renewal: "2026-12-31", noticeDays: 0, status: "Active" },
   { id: "c12", vendor: "WorkSuite", what: "Email, docs and HR seats", category: "IT / SaaS", branchId: "mil", annual: 61_000, start: "2025-02-01", renewal: "2027-01-31", noticeDays: 30, status: "Active" },
 ];
 export const contractStatus: Record<ContractStatus, Status> = { Active: "onTime", Renewing: "watch", Renewed: "info", Cancelled: "critical" };
@@ -238,7 +238,7 @@ export type OpKind = (typeof opKinds)[number];
 // done, a run finished, a deviation, a review, the business model, a value-chain case, its stages and the events
 // processes emitted. The operating matrix, the operations journal, the value chain and the wheel read these.
 export type OpEvent = "state" | "run-start" | "step" | "run-done" | "deviation" | "review" | "archive" | "model" | "case-open" | "stage" | "event"
-  | "reschedule" | "reassign" | "escalate";
+  | "reschedule" | "reassign" | "escalate" | "approval-request" | "approval";
 export interface OpEntry {
   id: string; date: string; time?: string; kind: OpKind; title: string; detail: string; branchId: string;
   amount?: number; href?: string; lane: 0 | 1; fork?: boolean; merge?: boolean; live?: boolean; status?: Status;
@@ -247,6 +247,10 @@ export interface OpEntry {
   // Triage of an overdue run: a new due date (`reschedule`), a new owner at the branch (`reassign`). Both hold until the
   // next finished run.
   due?: string; owner?: string;
+  // Agent runs and approvals (ADR 0014): the agent that ran a run and how many steps it has; an agent's prepared step
+  // waiting for named people (`approval-request`) and each person's decision on it (`approval`, with `by` and `ok`).
+  agent?: string; stepCount?: number;
+  approval?: { id: string; mode: "approve" | "two-person"; approvers: string[]; agent: string; by?: string; ok?: boolean };
   // Archive: the month ("YYYY-MM") an `archive` entry closes; its runs are frozen.
   period?: string;
   // Value chain: the business model setting, a case (one sale moving through the chain), the stage it reached and

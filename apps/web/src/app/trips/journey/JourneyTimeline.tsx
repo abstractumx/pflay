@@ -252,7 +252,7 @@ function TimeRail() {
         <LedgerFigure label="Time · non-cash" value={euro(totals.time)} sub={`${totals.waitMin} min of wait and delay`} color="var(--watch)" />
         <LedgerFigure label="Cash" value={euro(totals.cash)} sub="In-trip spend · on the cost dashboard" href="/trips/cost" />
         <div className="border-t border-separator pt-3">
-          <LedgerFigure label="Together" value={euro(totals.time + totals.cash)} sub="Awareness, not a charge. Aether never bills time." />
+          <LedgerFigure label="Together" value={euro(totals.time + totals.cash)} sub="Awareness, not a charge. PFLAY never bills time." />
         </div>
       </div>
 

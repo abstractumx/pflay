@@ -1,6 +1,6 @@
 // Art bought on a trip (Services → Art): what getting it home involves.
 // Rules are SAMPLE DATA for the New York → Milan trip, to verify with the airline, the gallery and
-// customs before relying on them. Aether shows the estimate; the gallery and customs decide.
+// customs before relying on them. PFLAY shows the estimate; the gallery and customs decide.
 import type { Booking, Offer } from "@/lib/api";
 
 type Art = NonNullable<Offer["art"]>;

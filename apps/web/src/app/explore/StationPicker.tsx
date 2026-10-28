@@ -9,7 +9,7 @@ import { account } from "@/lib/profile";
 // match ("Milan Central", "MI Centrale", "8301700") but the box commits the canonical station.
 // Home (profile) and recent stations sit at the top; a missing station can be reported as a data gap.
 const known = new Map<string, Station>();
-const RECENT_KEY = "aether.recentStations";
+const RECENT_KEY = "pflay.recentStations";
 
 function recentIds(): string[] {
   try {

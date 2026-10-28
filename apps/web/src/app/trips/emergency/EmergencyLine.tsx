@@ -42,7 +42,7 @@ export default function EmergencyLine() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <p className="text-sm text-label-2">Aether does not replace local emergency numbers and does not run any response. It connects you to the lines you already have.</p>
+        <p className="text-sm text-label-2">PFLAY does not replace local emergency numbers and does not run any response. It connects you to the lines you already have.</p>
         <label className="hud-label ml-auto flex items-center gap-1.5 text-label-3">
           <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} className="accent-[var(--critical)]" />
           Simulate offline
@@ -120,7 +120,7 @@ export default function EmergencyLine() {
                 )}
                 {p.facetime ? (
                   <Action icon={<Video size={12} />} label="FaceTime" disabled={offline}
-                    onClick={() => show(`Would open FaceTime with ${p.facetime}. Aether does not proxy the call.`, `FaceTime ${p.name} (demo)`)} />
+                    onClick={() => show(`Would open FaceTime with ${p.facetime}. PFLAY does not proxy the call.`, `FaceTime ${p.name} (demo)`)} />
                 ) : p.secureLink ? (
                   <Action icon={<Link2 size={12} />} label={p.secureLink} disabled={offline}
                     onClick={() => show(`No FaceTime endpoint published. Would open the partner's own link: ${p.secureLink}.`)} />

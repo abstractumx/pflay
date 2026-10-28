@@ -103,7 +103,7 @@ class BookingEvent(Base):
 
 
 class HotelPhoto(Base):
-    """A partner photo Aether serves from its own store, for partners that forbid hotlinking."""
+    """A partner photo PFLAY serves from its own store, for partners that forbid hotlinking."""
 
     __tablename__ = "hotel_photos"
 

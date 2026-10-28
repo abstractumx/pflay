@@ -22,5 +22,9 @@ export interface ProcessMeta {
   central?: boolean; rd?: boolean;
 }
 
-// A step of a designed process: what is done, who does it, what good looks like, and the Aether screen it works in.
-export interface ProcessStep { title: string; role: string; detail?: string; href?: string }
+// A step of a designed process: what is done, who does it, what good looks like, and the PFLAY screen it works in.
+// `mode` (ADR 0014) says who does it: the function's agent alone, the agent then one named person approves, the agent
+// then two people approve (money and signatures), or a person does it (on site, face to face). When it is not set,
+// modeOf() in lib/ops/modes.ts decides from the step's words.
+export type StepMode = "agent" | "approve" | "two-person" | "human";
+export interface ProcessStep { title: string; role: string; detail?: string; href?: string; mode?: StepMode }

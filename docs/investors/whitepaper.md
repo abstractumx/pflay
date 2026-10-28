@@ -1,8 +1,8 @@
-# Aether: investor whitepaper
+# PFLAY: investor whitepaper
 
 **Command your journey with absolute precision.**
 
-Aether is one iPhone app that books every leg of a trip and then runs it live: status, delays, incidents and cost, to the minute and the euro. It starts by tracking trips booked anywhere, wins the traveler on travel day, and turns that habit into bookings. The product is designed and demonstrable today on web and iPhone with sample data; the MVP (live tracking on iPhone) is the next six months.
+PFLAY is one iPhone app that books every leg of a trip and then runs it live: status, delays, incidents and cost, to the minute and the euro. It starts by tracking trips booked anywhere, wins the traveler on travel day, and turns that habit into bookings. The product is designed and demonstrable today on web and iPhone with sample data; the MVP (live tracking on iPhone) is the next six months.
 
 > Figures marked **[To validate]** are working assumptions without a linked source yet. They are listed in [What we still need to prove](#what-we-still-need-to-prove).
 
@@ -22,9 +22,9 @@ Each existing product owns one stage. Search engines stop at the click. Online t
 
 ## 2. The solution
 
-Aether covers the full lifecycle in one place, on one shared trip record:
+PFLAY covers the full lifecycle in one place, on one shared trip record:
 
-| Stage | What Aether does |
+| Stage | What PFLAY does |
 | --- | --- |
 | **Plan** | Search every mode with the full price upfront: fare, bags, seats, fees and carbon |
 | **Book** | One search across partners for flights, hotels, trains, cars and events; payment in the partner's own checkout; the booking comes back into the trip and is tracked from then on |
@@ -44,7 +44,7 @@ Signature features, all designed and shown in the working prototypes:
 - **Connections and free time.** Every gap between two fixed points, with a live layover timer and the buffer left after the walk to the gate.
 - **Stay Channel.** Direct messaging with the hotel or host, tied to the reservation, with structured requests (late check-out, airport pickup) and automatic "my flight is delayed" messages.
 - **Events.** Dinners, meetings, shows and tours between phases, logged on the same timeline: what the traveler paid lands on the cost dashboard, the people met become contacts to follow up, and time spent at an event is not counted as wasted waiting.
-- **Services.** Laundry (hotel service, express press or a nearby wash & fold) ordered from the clothes in the pack inventory; where to eat at each phase with a meal log; art bought on the trip (galleries near the hotel, carry or insured shipping, customs and import VAT estimated before buying; payment at the gallery, Aether hosts no listings and holds no money); an adults-only gaming section that checks the legal age, keeps a budget the traveler sets and always shows a help line; and Connect, an opt-in, adults-only way to meet travelers whose trips overlap, off by default, never showing where anyone stays. Every order lands on the same timeline. Art and Connect run on sample data; Connect needs an age-verification and data-protection design before real profiles.
+- **Services.** Laundry (hotel service, express press or a nearby wash & fold) ordered from the clothes in the pack inventory; where to eat at each phase with a meal log; art bought on the trip (galleries near the hotel, carry or insured shipping, customs and import VAT estimated before buying; payment at the gallery, PFLAY hosts no listings and holds no money); an adults-only gaming section that checks the legal age, keeps a budget the traveler sets and always shows a help line; and Connect, an opt-in, adults-only way to meet travelers whose trips overlap, off by default, never showing where anyone stays. Every order lands on the same timeline. Art and Connect run on sample data; Connect needs an age-verification and data-protection design before real profiles.
 - **Business.** For owners who travel to run a company with branches in several countries: a quarter planner (objectives, key results, operations, visits), branches, assets, vendor contracts with renewal and notice dates, budget against actual per branch, and a Business Journey recording every operation. A business trip spends its branch's budget live, expense by expense, and a planned branch visit opens the booking search with the route and dates filled in. Demo on sample data; market size and willingness to pay **[To validate]**.
 - **Pack inventory and archive.** What left home is checked against what came back; a missing bag becomes an insurance-ready export.
 - **Emergency line.** One tap to the local emergency number and the traveler's own insurer, airline and consular lines.
@@ -57,22 +57,22 @@ Design principles: precision without anxiety (every number has a source and a ti
 1. **Frequent independent travelers**: consultants, founders, anyone with many trips a year who pays their own way or files expenses. They feel delay cost directly and need a cost report.
 2. **Organized leisure travelers** planning multi-leg trips who want control without the chaos.
 
-Market size for these segments: **[To validate]**. We will size it bottom-up from the number of frequent flyers on iPhone in Aether's launch markets (Europe first, where EU261 applies; launch markets **[To validate]**) and their annual trip spend.
+Market size for these segments: **[To validate]**. We will size it bottom-up from the number of frequent flyers on iPhone in PFLAY's launch markets (Europe first, where EU261 applies; launch markets **[To validate]**) and their annual trip spend.
 
 ## 5. Why now
 
-- **The iPhone became a live travel surface.** Live Activities and the Dynamic Island let an app show a gate change on the lock screen without being opened. Aether is built for this from day one.
+- **The iPhone became a live travel surface.** Live Activities and the Dynamic Island let an app show a gate change on the lock screen without being opened. PFLAY is built for this from day one.
 - **On-device intelligence** makes it possible to personalize without sending personal travel history to a server.
-- **Privacy expectations rose.** Aether stores the traveler's record (timeline, documents, notes, expenses) in their own iCloud, not on Aether's servers: a structural difference from ad- and commission-funded competitors. Only bookings made through Aether are kept server-side, so partner updates reach them; payment never passes through Aether.
+- **Privacy expectations rose.** PFLAY stores the traveler's record (timeline, documents, notes, expenses) in their own iCloud, not on PFLAY's servers: a structural difference from ad- and commission-funded competitors. Only bookings made through PFLAY are kept server-side, so partner updates reach them; payment never passes through PFLAY.
 - **Passenger rights are under-claimed.** EU261 entitles passengers to compensation for long delays and cancellations; an app that logs the incident with evidence can prefill the claim. Size of unclaimed compensation: **[To validate]**.
 
 ## 6. Business model
 
-Aether never sells data and never ranks results by commission. Revenue comes from doing the job:
+PFLAY never sells data and never ranks results by commission. Revenue comes from doing the job:
 
 | Stream | Phase | How |
 | --- | --- | --- |
-| Booking revenue | V1 (month 6+) | Partner commission or fee on bookings made through Aether; Aether fees shown openly in the trip report |
+| Booking revenue | V1 (month 6+) | Partner commission or fee on bookings made through PFLAY; PFLAY fees shown openly in the trip report |
 | Partner lines | V1 | Insurers, assistance desks and card benefit programs plug into the emergency line and archive as named partners |
 | Business | V2 (month 12+) | Expense export (Concur, Expensify) and team trips |
 | Premium tier | **Open question** | Whether advanced tracking, debrief and Atlas sit behind a subscription is not decided |
@@ -81,14 +81,14 @@ Booking ships after tracking on purpose: supplier contracts take months, while e
 
 ## 7. Go-to-market
 
-1. **Wedge: track any trip, booked anywhere.** Forward a confirmation to trips@aether.app or connect a mailbox. Useful before Aether has any inventory.
+1. **Wedge: track any trip, booked anywhere.** Forward a confirmation to trips@pflay.app or connect a mailbox. Useful before PFLAY has any inventory.
 2. **Win travel day.** Alerts that arrive before the airline's, with the impact explained. Target: 5+ minutes earlier at MVP.
-3. **Pull search back in.** Once trusted on travel day, the smart alternatives engine ("arrive within 2 hours, 40% cheaper") brings the next booking into Aether.
+3. **Pull search back in.** Once trusted on travel day, the smart alternatives engine ("arrive within 2 hours, 40% cheaper") brings the next booking into PFLAY.
 4. **Built-in sharing.** "Year in Travel" cards from the Atlas and live arrival times shared with hotels.
 
 ## 8. Competition
 
-| | Google Flights | Skyscanner / Kayak | Booking.com | TripIt Pro | **Aether** |
+| | Google Flights | Skyscanner / Kayak | Booking.com | TripIt Pro | **PFLAY** |
 | --- | --- | --- | --- | --- | --- |
 | Search | Flights | Metasearch | Stays-first | No | All modes, true total price |
 | Booking | Hands off | Mostly redirects | Native | No | Aggregates partners; pays at the partner; booking tracked live in the trip |
@@ -100,10 +100,10 @@ Booking ships after tracking on purpose: supplier contracts take months, while e
 
 Competitor columns come from general product knowledge, not a fresh audit **[To validate]** before external use.
 
-**Where Aether is weaker, and the answer:**
+**Where PFLAY is weaker, and the answer:**
 
 - *Inventory breadth at launch.* The MVP tracks trips booked anywhere, so it is useful before inventory exists.
-- *Brand.* Google Flights is the default start for search. Aether wins on travel day first, then pulls search back.
+- *Brand.* Google Flights is the default start for search. PFLAY wins on travel day first, then pulls search back.
 - *Android.* Apple-only is deliberate for depth and positioning; reconsidered at V2.
 
 ## 9. Defensibility
@@ -111,7 +111,7 @@ Competitor columns come from general product knowledge, not a fresh audit **[To 
 - **The loop.** Each trip's live data and debrief feed the next search and the delay model. Point solutions cannot close it.
 - **Trust in a private record.** The traveler's history lives in their own iCloud; switching away means leaving a lifetime Atlas behind.
 - **Apple-native depth.** Live Activities, Watch, Wallet, CarPlay and visionOS done properly is hard to match from a cross-platform codebase.
-- **Two-sided Stay Channel.** Properties that answer guests in Aether's Host inbox become a network.
+- **Two-sided Stay Channel.** Properties that answer guests in PFLAY's Host inbox become a network.
 
 ## 10. Status and traction
 
@@ -128,8 +128,8 @@ As of 2026-10-07, honestly:
 
 | Phase | Window | Ships | Goal that unlocks the next phase |
 | --- | --- | --- | --- |
-| **MVP** | months 0–6 | iPhone: email import, Command Center, live alerts, Journey Timeline, incident and cost logging, document vault, Live Activities | **40%** of users open Aether on travel day |
-| **V1** | months 6–12 | Flight and hotel booking, true price, smart alternatives, debrief, Stay Channel, events, Atlas, Apple Watch | **15%** of tracked trips include an Aether booking |
+| **MVP** | months 0–6 | iPhone: email import, Command Center, live alerts, Journey Timeline, incident and cost logging, document vault, Live Activities | **40%** of users open PFLAY on travel day |
+| **V1** | months 6–12 | Flight and hotel booking, true price, smart alternatives, debrief, Stay Channel, events, Atlas, Apple Watch | **15%** of tracked trips include an PFLAY booking |
 | **V2** | months 12–24 | Trains, cars, experiences; delay prediction; Mac, Vision Pro, CarPlay; business features | — |
 
 ## 12. How we measure success
@@ -144,7 +144,7 @@ As of 2026-10-07, honestly:
 | Critical alert precision | ≥ 95% | ≥ 98% |
 | Trip spend captured | 60% | 80% |
 | Search-to-book conversion | — | 4% |
-| Tracked trips with an Aether booking | — | 15% |
+| Tracked trips with an PFLAY booking | — | 15% |
 | Users tracking their next trip within 120 days | 45% | 60% |
 
 Guardrails: crash-free sessions ≥ 99.8%, price-shown vs price-charged mismatch < 0.5%, zero privacy incidents, App Store rating ≥ 4.7, NPS ≥ 50 among users with 3+ trips.
@@ -157,7 +157,7 @@ Guardrails: crash-free sessions ≥ 99.8%, price-shown vs price-charged mismatch
 | Supplier and GDS contracts take long | Booking is V1, not MVP; tracking works with zero supplier deals |
 | Apple-only limits reach | Deliberate positioning; revisit at V2 |
 | Users don't switch from airline apps | MVP goal (40% travel-day opens) is the explicit kill-or-continue test |
-| Liability around safety and medical features | Aether stores declarations and routes calls; it never diagnoses, doses or replaces emergency services |
+| Liability around safety and medical features | PFLAY stores declarations and routes calls; it never diagnoses, doses or replaces emergency services |
 | Platform rules (FinanceKit, CarPlay categories) | Receipts and email remain the primary spend source; CarPlay is V2 |
 
 ## 14. Team and ask

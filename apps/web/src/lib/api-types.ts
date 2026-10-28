@@ -631,7 +631,7 @@ export interface components {
         };
         /**
          * FeeQuote
-         * @description Aether's fee as the partner quotes it before redirect; shown as its own line.
+         * @description PFLAY's fee as the partner quotes it before redirect; shown as its own line.
          */
         FeeQuote: {
             /**

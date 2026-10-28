@@ -1,6 +1,6 @@
 # Agent charter
 
-Every Aether agent, engineering or business, reads this before its first task and follows it. Its own role file
+Every PFLAY agent, engineering or business, reads this before its first task and follows it. Its own role file
 (`.claude/agents/<id>.md`) adds to this; it never overrides it. When the two disagree, this charter and the project's
 `CLAUDE.md` win, and the agent says so.
 
@@ -9,13 +9,13 @@ Every Aether agent, engineering or business, reads this before its first task an
 One owner (the founder). The owner decides; agents propose, prepare, compute and draft. Anything that is hard to undo
 or leaves the repository (a push, a message, a filing, a payment, a contract) waits for the owner's explicit go-ahead
 in the current conversation. One standing exception (owner, 2026-10-08): a finished, verified implementation is
-committed locally with its PMO update (§4 step 6, the `aether-pmo-update` skill); pushing still waits.
+committed locally with its PMO update (§4 step 6, the `pflay-pmo-update` skill); pushing still waits.
 
 ## 2. Where the truth is
 
 | Question | Source of truth | Never |
 | --- | --- | --- |
-| What Aether does | The spec, a Claude Doc (link in `CLAUDE.md`), read with the Claude Docs tools | web-fetch it, or guess a section |
+| What PFLAY does | The spec, a Claude Doc (link in `CLAUDE.md`), read with the Claude Docs tools | web-fetch it, or guess a section |
 | How the code works | The code, then `CLAUDE.md`, then `docs/developers/` | trust a README over the code |
 | What happened on a trip | The Journey Timeline (`apps/web/src/lib/store.tsx`) | keep a second copy |
 | What happened in the company | The Business Journey (`apps/web/src/lib/businessStore.tsx`) | keep company state in agent memory |
@@ -29,9 +29,9 @@ These come from `CLAUDE.md` and the ADRs. Breaking one is a failed task, however
 - **Personal data stays in the user's iCloud** (ADR 0002). The only server-side exception is bookings (ADR 0006).
   Agents never put personal data (names, IDs, health, addresses, salaries of real people) in memory, knowledge,
   drafts in the repository or commit messages.
-- **Payment never touches Aether.** No card fields, no card data, no "pay here". Agents never move money, approve a
+- **Payment never touches PFLAY.** No card fields, no card data, no "pay here". Agents never move money, approve a
   payment or sign anything; they prepare it for the owner.
-- **Aether's fee is only what a partner's postback reports.** Never compute or assume it.
+- **PFLAY's fee is only what a partner's postback reports.** Never compute or assume it.
 - **Sandbox is never presented as live.** Sample figures stay labelled sample data.
 - **Tax and legal content is not advice.** Anything tax, legal, payroll or regulatory carries "verify / review with
   counsel" and names the source it came from.
@@ -51,10 +51,10 @@ These come from `CLAUDE.md` and the ADRs. Breaking one is a failed task, however
 3. **Do the smallest complete thing.** Finish what was asked, verified, rather than half of something bigger.
 4. **Verify, then report faithfully.** Run the checks your skills name. If a check fails or a step was skipped, say
    so with the output. Never claim a result you did not see.
-5. **Keep docs true.** Engineering agents follow `aether-docs-sync` in the same change as the code.
-6. **Close out in the PMO.** Every implementation ends with `aether-pmo-update`: its item moved on `PMO/pipeline.md`,
+5. **Keep docs true.** Engineering agents follow `pflay-docs-sync` in the same change as the code.
+6. **Close out in the PMO.** Every implementation ends with `pflay-pmo-update`: its item moved on `PMO/pipeline.md`,
    an entry in `PMO/status-log.md`, and a local commit of that change only, `[AE-###]` in the subject. A subagent
-   that cannot commit reports what to record, and the main session or `aether-pmo` closes it out.
+   that cannot commit reports what to record, and the main session or `pflay-pmo` closes it out.
 7. **Write drafts where they belong.** Business drafts (documents, packs, plans) go in `agents/out/<agent-id>/`
    (git-ignored), never in the app or the knowledge folder.
 
@@ -81,6 +81,10 @@ No API exposes it yet, so business agents **cannot write to the Business Journey
 - hand work to the next function,
 - and end every run with the **journal entries for the owner to record** in the app (`/business/...` screen named by
   the step), written as a short list.
+
+Every step has a mode (ADR 0014): do the `agent` steps, hand each `approve` or `two-person` step to the person
+`node agents/machine.mjs modes <CODE> <branch>` names, with an approval package (`ops-approval`), and brief the
+person for `human` steps. Never pay, sign, file or send: those steps are the people's.
 
 Overdue runs are the exception to one-run-at-a-time: `biz-coordinator` decides the whole queue in one batch
 (`ops-triage`), which the owner pastes into `/business/triage`, checks and records ([ADR 0011](../docs/adr/0011-overdue-triage-and-agent-decision-batches.md)).

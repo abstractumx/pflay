@@ -7,7 +7,7 @@ from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.domains.booking.service import reconcile
 
-log = logging.getLogger("aether.reconcile")
+log = logging.getLogger("pflay.reconcile")
 
 
 async def run_forever() -> None:

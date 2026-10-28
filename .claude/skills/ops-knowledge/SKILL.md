@@ -32,7 +32,7 @@ Grep the JSON for words in the body when titles do not match. Read only what you
 
 - Cite what you used as `<fn>/<file>#<id>` and keep its `source` (the owner's original file name).
 - Playbook steps may carry an `href` to an old app page (`/business/playbooks/...`): those pages no longer exist.
-  Use the text, ignore the link; process steps only link to Aether screens.
+  Use the text, ignore the link; process steps only link to PFLAY screens.
 - Know-how is not company data: figures in it are the owner's worked examples. Never present them as the company's.
 - Many documents are Italian (Italian law). Quote Italian as it is; explain in English if asked.
 - Tax, legal and payroll content: add "verify / review with counsel".

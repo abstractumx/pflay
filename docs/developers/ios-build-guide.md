@@ -1,6 +1,6 @@
 # iOS build guide
 
-This guide is the full specification for building Aether's iPhone app in Xcode, from an empty project to the MVP. It turns the product spec (the Claude Doc linked in [../README.md](../README.md), cited as §n) into Xcode targets, capabilities, Swift types, screens and a build order. The web app (`apps/web`) is the reference implementation: where this guide says "same as web", port the behavior from the named file.
+This guide is the full specification for building PFLAY's iPhone app in Xcode, from an empty project to the MVP. It turns the product spec (the Claude Doc linked in [../README.md](../README.md), cited as §n) into Xcode targets, capabilities, Swift types, screens and a build order. The web app (`apps/web`) is the reference implementation: where this guide says "same as web", port the behavior from the named file.
 
 **Where things stand (2026-10-07).** `apps/ios` builds and runs with five tabs on sample data. It has the early screen set and a linear timeline. It does not yet have the shared trip store, the git-tree Journey Timeline, pack and archive, declared sections, phase rail, connections and free time, the emergency line or the alert lifecycle, nor the web app's newer sectors: Explore over the backend with Bookings, Services (Laundry, Food, Art, Gaming 21+, Connect 18+) and Business. [§16](#16-build-order) lists the order to close that gap.
 
@@ -46,40 +46,40 @@ The flight data provider account and key are the founder's and are not needed fo
 
 ### 2.1 Use the existing project
 
-`apps/ios/Aether.xcodeproj` already exists and is the one to extend. It is hand-written (objectVersion 77) and uses a **file-system-synchronized group**: every `.swift` file under `apps/ios/Aether/` compiles automatically, with no edits to the project file.
+`apps/ios/PFLAY.xcodeproj` already exists and is the one to extend. It is hand-written (objectVersion 77) and uses a **file-system-synchronized group**: every `.swift` file under `apps/ios/PFLAY/` compiles automatically, with no edits to the project file.
 
-The catch, which breaks builds if forgotten: every `README.md` and `.gitkeep` inside `Aether/` must be listed in the `membershipExceptions` set in `project.pbxproj`. Otherwise Xcode copies them into the bundle and the duplicate `README.md` names fail the build. Adding a README there means adding it to that list.
+The catch, which breaks builds if forgotten: every `README.md` and `.gitkeep` inside `PFLAY/` must be listed in the `membershipExceptions` set in `project.pbxproj`. Otherwise Xcode copies them into the bundle and the duplicate `README.md` names fail the build. Adding a README there means adding it to that list.
 
 Command-line build and run:
 
 ```sh
 cd apps/ios
-xcodebuild -project Aether.xcodeproj -scheme Aether -sdk iphonesimulator \
+xcodebuild -project PFLAY.xcodeproj -scheme PFLAY -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' -derivedDataPath build build
 xcrun simctl boot "iPhone 17 Pro"            # if not booted
-xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/Aether.app
-xcrun simctl launch booted app.aether.ios
+xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/PFLAY.app
+xcrun simctl launch booted app.pflay.ios
 xcrun simctl io booted screenshot out.png    # check the UI
 ```
 
 ### 2.2 Recreate it from scratch (only if the project file is lost)
 
-1. Xcode → File → New → Project → iOS → App. Product name `Aether`, organization identifier `app.aether`, interface SwiftUI, language Swift, storage None, no tests (they are added as separate targets later).
-2. Bundle identifier `app.aether.ios`. Change it by hand if Xcode proposes `app.aether.Aether`.
-3. Delete the generated `ContentView.swift` and `AetherApp.swift`, then drag `apps/ios/Aether/` in as a **folder** (not a group) so it becomes a synchronized folder.
+1. Xcode → File → New → Project → iOS → App. Product name `PFLAY`, organization identifier `app.pflay`, interface SwiftUI, language Swift, storage None, no tests (they are added as separate targets later).
+2. Bundle identifier `app.pflay.ios`. Change it by hand if Xcode proposes `app.pflay.PFLAY`.
+3. Delete the generated `ContentView.swift` and `PFLAYApp.swift`, then drag `apps/ios/PFLAY/` in as a **folder** (not a group) so it becomes a synchronized folder.
 4. Select the folder → File inspector → Target Membership → exclude every `README.md` and `.gitkeep`.
 5. Apply the build settings in 2.3.
 
-### 2.3 Build settings (Aether target) — Decided
+### 2.3 Build settings (PFLAY target) — Decided
 
 | Setting | Value |
 | --- | --- |
-| `PRODUCT_BUNDLE_IDENTIFIER` | `app.aether.ios` |
+| `PRODUCT_BUNDLE_IDENTIFIER` | `app.pflay.ios` |
 | `IPHONEOS_DEPLOYMENT_TARGET` | `18.0` |
 | `SWIFT_VERSION` | `5.0` (Swift 5 language mode; move to 6 in its own change) |
 | `TARGETED_DEVICE_FAMILY` | `1` (iPhone). iPad and Mac come in V2 (§2) |
 | `INFOPLIST_KEY_UISupportedInterfaceOrientations` | Portrait |
-| `INFOPLIST_KEY_CFBundleDisplayName` | `Aether` |
+| `INFOPLIST_KEY_CFBundleDisplayName` | `PFLAY` |
 | Info.plist | Generated from build settings (`INFOPLIST_KEY_*`); no Info.plist file |
 | `CODE_SIGN_STYLE` | Automatic |
 
@@ -87,15 +87,15 @@ xcrun simctl io booted screenshot out.png    # check the UI
 
 | Target | Type | Bundle ID | Phase | State |
 | --- | --- | --- | --- | --- |
-| `Aether` | iOS App | `app.aether.ios` | MVP | Exists |
-| `AetherWidgets` | Widget Extension, with "Include Live Activity" | `app.aether.ios.widgets` (Proposed) | MVP (§2: Live Activities, Dynamic Island) | Folder with README only |
-| `AetherTests` | Unit Testing Bundle (Swift Testing) | `app.aether.ios.tests` (Proposed) | Now | Empty folder, not a target |
-| `AetherUITests` | UI Testing Bundle | `app.aether.ios.uitests` (Proposed) | Now | Empty folder, not a target |
-| `AetherWatch` | watchOS App | `app.aether.ios.watchkitapp` (Proposed) | V1 (§2, §9) | Folder with README only |
+| `PFLAY` | iOS App | `app.pflay.ios` | MVP | Exists |
+| `PFLAYWidgets` | Widget Extension, with "Include Live Activity" | `app.pflay.ios.widgets` (Proposed) | MVP (§2: Live Activities, Dynamic Island) | Folder with README only |
+| `PFLAYTests` | Unit Testing Bundle (Swift Testing) | `app.pflay.ios.tests` (Proposed) | Now | Empty folder, not a target |
+| `PFLAYUITests` | UI Testing Bundle | `app.pflay.ios.uitests` (Proposed) | Now | Empty folder, not a target |
+| `PFLAYWatch` | watchOS App | `app.pflay.ios.watchkitapp` (Proposed) | V1 (§2, §9) | Folder with README only |
 
 When a target is added, make its folder a synchronized folder the same way, and add its READMEs to that target's `membershipExceptions`.
 
-Shared code between the app and the widget (the Live Activity attributes, tokens, a few formatters) goes in a small local Swift package, `apps/ios/Packages/AetherKit` (Proposed), linked by both targets. That keeps the widget from compiling the whole app.
+Shared code between the app and the widget (the Live Activity attributes, tokens, a few formatters) goes in a small local Swift package, `apps/ios/Packages/PFLAYKit` (Proposed), linked by both targets. That keeps the widget from compiling the whole app.
 
 ## 3. Capabilities, entitlements and Info.plist
 
@@ -105,19 +105,19 @@ Add each in Xcode → target → Signing & Capabilities. The identifiers below a
 
 | Capability | Target | Identifier or setting | Phase | Spec |
 | --- | --- | --- | --- | --- |
-| Sign in with Apple | Aether | — | MVP | §9 (the only sign-in) |
-| iCloud → CloudKit | Aether, AetherWatch | Container `iCloud.app.aether` | MVP | §9, ADR 0002 |
-| Push Notifications | Aether | — | MVP | §6, §9 |
-| Background Modes | Aether | Remote notifications; Background fetch | MVP | §5.1 offline-first |
-| App Groups | Aether, AetherWidgets, AetherWatch | `group.app.aether` | MVP | Widget and Live Activity read the next node |
-| Wallet | Aether | Pass type IDs issued by Aether's backend | MVP | §9 |
-| Keychain Sharing | Aether, AetherWidgets | `app.aether.shared` | MVP | Session token shared with the widget |
-| Associated Domains | Aether | `applinks:aether.app` | V1 | Universal links for shared, expiring timeline links (§5.12) |
-| Apple Pay | Aether | Not needed: payment stays in the partner's checkout (ADR 0006). Add a Merchant ID only if a future ADR changes that | — | §5.4 |
-| HealthKit | Aether | Read only | V2 | §9 |
-| Siri / App Intents | Aether | No entitlement needed for App Shortcuts | V1 | §9 |
+| Sign in with Apple | PFLAY | — | MVP | §9 (the only sign-in) |
+| iCloud → CloudKit | PFLAY, PFLAYWatch | Container `iCloud.app.pflay` | MVP | §9, ADR 0002 |
+| Push Notifications | PFLAY | — | MVP | §6, §9 |
+| Background Modes | PFLAY | Remote notifications; Background fetch | MVP | §5.1 offline-first |
+| App Groups | PFLAY, PFLAYWidgets, PFLAYWatch | `group.app.pflay` | MVP | Widget and Live Activity read the next node |
+| Wallet | PFLAY | Pass type IDs issued by PFLAY's backend | MVP | §9 |
+| Keychain Sharing | PFLAY, PFLAYWidgets | `app.pflay.shared` | MVP | Session token shared with the widget |
+| Associated Domains | PFLAY | `applinks:pflay.app` | V1 | Universal links for shared, expiring timeline links (§5.12) |
+| Apple Pay | PFLAY | Not needed: payment stays in the partner's checkout (ADR 0006). Add a Merchant ID only if a future ADR changes that | — | §5.4 |
+| HealthKit | PFLAY | Read only | V2 | §9 |
+| Siri / App Intents | PFLAY | No entitlement needed for App Shortcuts | V1 | §9 |
 
-**WeatherKit is not a client capability.** The spec routes weather through Aether's servers (§9 table: "WeatherKit (via Aether's servers)"), so the backend calls the WeatherKit REST API and the app only reads the result.
+**WeatherKit is not a client capability.** The spec routes weather through PFLAY's servers (§9 table: "WeatherKit (via PFLAY's servers)"), so the backend calls the WeatherKit REST API and the app only reads the result.
 
 ### 3.2 Info.plist keys
 
@@ -125,19 +125,19 @@ Add as `INFOPLIST_KEY_*` build settings, or in the target's Info tab. Each usage
 
 | Key | Value (draft copy) | Asked when |
 | --- | --- | --- |
-| `NSCalendarsWriteOnlyAccessUsageDescription` | "Aether adds your trip's flights and stays to your calendar." | Turning on calendar sync for a trip |
-| `NSCalendarsFullAccessUsageDescription` | "Aether reads shared calendars so companions' plans show on your trip." | Only if the user enables companion calendars |
-| `NSRemindersFullAccessUsageDescription` | "Aether creates reminders for packing, documents and follow-ups." | First packing list or follow-up (V1) |
-| `NSLocationWhenInUseUsageDescription` | "Aether uses your location to show walking time to your gate and log where events happen." | Trip start |
-| `NSLocationAlwaysAndWhenInUseUsageDescription` | "With auto-logging on, Aether adds arrivals and departures to your timeline in the background." | Only when auto-logging is turned on |
-| `NSContactsUsageDescription` | "Aether matches people you meet with your contacts." | First saved encounter, and only if the picker is not enough (V1) |
-| `NSCameraUsageDescription` | "Aether scans receipts and documents with the camera." | First receipt scan |
-| `NSPhotoLibraryAddUsageDescription` | "Aether can save a trip album to your Photos." | Turning on the trip album (V1). The PhotosPicker itself needs no key |
-| `NSFaceIDUsageDescription` | "Aether uses Face ID to unlock your document vault." | First vault open |
-| `NSHealthShareUsageDescription` | "Aether reads sleep and steps on travel days to estimate transit strain." | Opt-in from Insights (V2) |
+| `NSCalendarsWriteOnlyAccessUsageDescription` | "PFLAY adds your trip's flights and stays to your calendar." | Turning on calendar sync for a trip |
+| `NSCalendarsFullAccessUsageDescription` | "PFLAY reads shared calendars so companions' plans show on your trip." | Only if the user enables companion calendars |
+| `NSRemindersFullAccessUsageDescription` | "PFLAY creates reminders for packing, documents and follow-ups." | First packing list or follow-up (V1) |
+| `NSLocationWhenInUseUsageDescription` | "PFLAY uses your location to show walking time to your gate and log where events happen." | Trip start |
+| `NSLocationAlwaysAndWhenInUseUsageDescription` | "With auto-logging on, PFLAY adds arrivals and departures to your timeline in the background." | Only when auto-logging is turned on |
+| `NSContactsUsageDescription` | "PFLAY matches people you meet with your contacts." | First saved encounter, and only if the picker is not enough (V1) |
+| `NSCameraUsageDescription` | "PFLAY scans receipts and documents with the camera." | First receipt scan |
+| `NSPhotoLibraryAddUsageDescription` | "PFLAY can save a trip album to your Photos." | Turning on the trip album (V1). The PhotosPicker itself needs no key |
+| `NSFaceIDUsageDescription` | "PFLAY uses Face ID to unlock your document vault." | First vault open |
+| `NSHealthShareUsageDescription` | "PFLAY reads sleep and steps on travel days to estimate transit strain." | Opt-in from Insights (V2) |
 | `NSSupportsLiveActivities` | `YES` | — |
 | `NSSupportsLiveActivitiesFrequentUpdates` | `YES` | — (gate countdowns update often on travel day) |
-| `CFBundleURLTypes` | URL scheme `aether` | — ([§9](#9-navigation-launch-and-deep-links)) |
+| `CFBundleURLTypes` | URL scheme `pflay` | — ([§9](#9-navigation-launch-and-deep-links)) |
 
 ## 4. Source layout
 
@@ -145,8 +145,8 @@ The existing tree stays. New folders are marked **new**.
 
 ```
 apps/ios/
-├── Aether/
-│   ├── App/                    AetherApp.swift (entry, RootView with 5 tabs), Router (new), DeepLink (new)
+├── PFLAY/
+│   ├── App/                    PFLAYApp.swift (entry, RootView with 5 tabs), Router (new), DeepLink (new)
 │   ├── Core/
 │   │   ├── Models/             Models.swift + SampleData.swift today → split per domain (Journey, Phases, Gaps, Pack, Declarations, Emergency, Profile)
 │   │   ├── Store/        new   TripStore (@Observable), derived figures (totals, ledger), AlertCenter
@@ -178,10 +178,10 @@ apps/ios/
 │   │   ├── Atlas/              §5.10
 │   │   └── Profile/            §5.9
 │   └── Resources/              asset catalog, localization (Localizable.xcstrings: new)
-├── AetherWidgets/              Live Activity + widgets
-├── AetherWatch/                V1
-├── AetherTests/  AetherUITests/
-└── Packages/AetherKit/   new   code shared by app and extensions (Proposed)
+├── PFLAYWidgets/              Live Activity + widgets
+├── PFLAYWatch/                V1
+├── PFLAYTests/  PFLAYUITests/
+└── Packages/PFLAYKit/   new   code shared by app and extensions (Proposed)
 ```
 
 Rule for every feature folder: one `<Screen>View.swift` as the entry, sub-views in the same folder, no feature imports another feature's internals. Features talk through `TripStore` and the `Router`.
@@ -253,7 +253,7 @@ Inject it once at the root and read it with `@Environment(TripStore.self)`:
 
 ```swift
 @main
-struct AetherApp: App {
+struct PFLAYApp: App {
     @State private var store = TripStore(sample: true)
     @State private var router = Router()
     var body: some Scene {
@@ -516,7 +516,7 @@ func gateChangeQualifies(bufferMin: Int, missedBag: Bool = false, cash: Double =
 }
 ```
 
-`ledger(nodes, rates, tripType, liveWaitMin)` sums one line per done, non-deleted node with `waitMin > 0` (minutes × its rate), plus a live line for the current airside wait at the trip-type rate, minus the minutes of events that used that gap (`eventMinutes(inGap:)`). Time and cash are never added into one charge: the "Together" figure is awareness only and Aether never bills it (§5.12). Read prices through `store.pricing`, never `store.rates`, so an archived trip never changes when a Profile rate does.
+`ledger(nodes, rates, tripType, liveWaitMin)` sums one line per done, non-deleted node with `waitMin > 0` (minutes × its rate), plus a live line for the current airside wait at the trip-type rate, minus the minutes of events that used that gap (`eventMinutes(inGap:)`). Time and cash are never added into one charge: the "Together" figure is awareness only and PFLAY never bills it (§5.12). Read prices through `store.pricing`, never `store.rates`, so an archived trip never changes when a Profile rate does.
 
 ## 7. Persistence and sync (CloudKit)
 
@@ -526,7 +526,7 @@ func gateChangeQualifies(bufferMin: Int, missedBag: Bool = false, cash: Double =
 | --- | --- |
 | Journey Timeline nodes and branches, pack inventory, declared sections, notes, encounters, expenses | User's CloudKit **private** database |
 | Documents (passport, visas, insurance) | CloudKit private database, encrypted fields |
-| Live flight, rail, weather and bag status; search, booking, Stay Channel relay; push tokens | Aether backend |
+| Live flight, rail, weather and bag status; search, booking, Stay Channel relay; push tokens | PFLAY backend |
 
 The backend never receives the timeline. If iCloud is off, everything stays on the device and the Profile's You section reads "This device only, not syncing" (§5.9, §9).
 
@@ -644,7 +644,7 @@ On iOS 26, `.glassEffect()` (Liquid Glass) can replace the material recipes wher
 
 ### 9.1 Tabs — Decided (§3)
 
-Five tabs over one trip object: Explore, Trips, Wallet, Insights, Profile. `RootView` in `App/AetherApp.swift` already builds them with the iOS 18 `Tab` API and a `.selection` haptic on change.
+Five tabs over one trip object: Explore, Trips, Wallet, Insights, Profile. `RootView` in `App/PFLAYApp.swift` already builds them with the iOS 18 `Tab` API and a `.selection` haptic on change.
 
 **Launch rule (§3):** open on Trips when a trip is within 24 hours or under way, otherwise on Explore. Today the app always opens on Trips; compute the initial tab from the store.
 
@@ -675,13 +675,13 @@ Mirror the web hash links so a link copied on one client opens the same place on
 
 | Web | iOS URL |
 | --- | --- |
-| `/trips/journey#node=<id>` | `aether://trips/journey?node=<id>` |
-| `/trips/journey#phase=<id>` | `aether://trips/journey?phase=<id>` |
-| `/trips/journey#view=completed` | `aether://trips/journey?view=completed` |
-| `/trips/archive#close-out-1..3` | `aether://trips/archive?step=1..3` |
-| `/trips/emergency#attach=<node id>` | `aether://trips/emergency?attach=<node id>` |
+| `/trips/journey#node=<id>` | `pflay://trips/journey?node=<id>` |
+| `/trips/journey#phase=<id>` | `pflay://trips/journey?phase=<id>` |
+| `/trips/journey#view=completed` | `pflay://trips/journey?view=completed` |
+| `/trips/archive#close-out-1..3` | `pflay://trips/archive?step=1..3` |
+| `/trips/emergency#attach=<node id>` | `pflay://trips/emergency?attach=<node id>` |
 
-`Router.open(_ url:)` parses these. Notifications and the Live Activity carry the same URLs, so tapping "Gate changed" lands on the gate node. Universal links on `aether.app` come with shared timeline links (V1).
+`Router.open(_ url:)` parses these. Notifications and the Live Activity carry the same URLs, so tapping "Gate changed" lands on the gate node. Universal links on `pflay.app` come with shared timeline links (V1).
 
 ## 10. Screens
 
@@ -707,7 +707,7 @@ Web order today: flight status and Now card (the boarding countdown moved to the
 
 **Interactions:** tap a card to expand in place (`Motion.smooth`, `.selection` haptic). Long-press for quick actions (Share ETA via `ShareLink`, Add expense, Report incident) with `.contextMenu`. Pull to refresh (`.refreshable`) shows "Synced 12s ago · 6 sources", with a `.light` haptic at the threshold. Mirrored in the Live Activity.
 
-**States:** no active trip → next trip's countdown and pre-trip checklist, or "No trips yet. Forward a confirmation to trips@aether.app". Loading → skeletons in final shapes (`.redacted(reason: .placeholder)`), cached data shown at once and stamped "as of 08:14". Offline → slim banner "Offline · showing data from 08:14 · alerts resume when connected"; stale cards show their age in status.watch. Failing source named on its card ("Gate data unavailable from airline, showing FlightAware").
+**States:** no active trip → next trip's countdown and pre-trip checklist, or "No trips yet. Forward a confirmation to trips@pflay.app". Loading → skeletons in final shapes (`.redacted(reason: .placeholder)`), cached data shown at once and stamped "as of 08:14". Offline → slim banner "Offline · showing data from 08:14 · alerts resume when connected"; stale cards show their age in status.watch. Failing source named on its card ("Gate data unavailable from airline, showing FlightAware").
 
 ### 10.2 Journey Timeline — §5.12 — `Features/Journey/` (new) — Missing
 
@@ -750,7 +750,7 @@ Older notes from the spec that still apply: reverse-chronological IncidentRows f
 
 Header (property, photo, reservation ref, dates, room, status; tap opens the booking in Wallet), people strip (photo, name, role, local time, typical reply time), pinned essentials (check-in, door code, Wi-Fi, house rules, parking; unpinnable), thread with Translate toggle (Apple `Translation` framework, `.translationPresentation`), request cards (early check-in, late checkout, extra bed, airport pickup, room change, repair; Requested → Accepted/Declined → Done; accepted charge writes an expense node), composer (quick replies, templates, attachments, Share my arrival time).
 
-Live context: when the flight is delayed, draft the front-desk message with the new arrival time; send with one tap. "Mark as issue" writes an incident node with an expected response time; late responses escalate (manager, then Aether support). Every write uses `origin: .stay`. States: not yet replied, outside staffed hours, offline outbox, late reply (watch chip + Escalate), translation failed (original + Retry). Read-only 14 days after checkout. Haptics: reply `.light`, request accepted `.success`.
+Live context: when the flight is delayed, draft the front-desk message with the new arrival time; send with one tap. "Mark as issue" writes an incident node with an expected response time; late responses escalate (manager, then PFLAY support). Every write uses `origin: .stay`. States: not yet replied, outside staffed hours, offline outbox, late reply (watch chip + Escalate), translation failed (original + Retry). Read-only 14 days after checkout. Haptics: reply `.light`, request accepted `.success`.
 
 The relay itself is backend (V1); keep the staff reply simulated until then, as today.
 
@@ -771,9 +771,9 @@ Web: `app/trips/pack/` and `Declarations.tsx`, data in `lib/pack.ts`, `lib/decla
 
 Web: `app/trips/archive/`. Available only after the last segment. Three steps:
 
-1. **Bag check:** packed list beside a Present / Missing / Damaged / Left behind picker per bag and item. Missing or stolen writes an incident node (time, place, bag, item) and offers the insurance hand-off export (PDF + JSON with inventory, photos, serials, segment). Aether does not file the claim.
+1. **Bag check:** packed list beside a Present / Missing / Damaged / Left behind picker per bag and item. Missing or stolen writes an incident node (time, place, bag, item) and offers the insurance hand-off export (PDF + JSON with inventory, photos, serials, segment). PFLAY does not file the claim.
 2. **Rewards check:** per paid segment: card used (typed by the user, no card data stored), program, expected miles or points, status Posted / Pending / Missing; Missing links to the partner's claim page.
-3. **Close-out report:** route, costs vs estimate, Aether fees, incidents, time cost and cash (frozen), bag result, rewards result, people met. Export PDF and JSON. Archiving calls `store.freeze(ledger)` and sets `archived = true`; the trip becomes read-only except notes and late reward updates.
+3. **Close-out report:** route, costs vs estimate, PFLAY fees, incidents, time cost and cash (frozen), bag result, rewards result, people met. Export PDF and JSON. Archiving calls `store.freeze(ledger)` and sets `archived = true`; the trip becomes read-only except notes and late reward updates.
 
 The archive cannot close clean while a declared weapon, pet or essential medication is unmarked, or while any incident is unresolved (`isOpenIncident`; the report links to the first one in the incident log). A missing bag or medication writes a structured incident (`incidentOf(.bag / .medical, payer: .insurer, state: .claimDrafted, packDiff: true)`). The report shows incident cash, time and open count. **Archived trips list:** completed trips newest first; route, total, incidents, pending rewards, bag exceptions, a flag until rewards and insurance exports clear.
 
@@ -783,7 +783,7 @@ Web: `app/trips/emergency/`, data `lib/emergency.ts`. Presented as a sheet from 
 
 - First row: local emergency number for the current country (112, 911 …), handed to the Phone app.
 - Partner lines the user has on this trip (insurer medical, legal, card benefit, airline special assistance, consular), each with hours, what it covers and labels.
-- Channels: Call (Phone app, works offline), Chat (in-app thread with trip ref, phase and location if allowed; waits for connection), Video (FaceTime only when the partner publishes an endpoint; Aether opens FaceTime and never proxies).
+- Channels: Call (Phone app, works offline), Chat (in-app thread with trip ref, phase and location if allowed; waits for connection), Video (FaceTime only when the partner publishes an endpoint; PFLAY opens FaceTime and never proxies).
 - From an incident node, `attach=<node id>` attaches the node and the pack diff before connecting.
 - **Nearest jail**, now and on arrival (web `nearestJails` in `lib/emergency.ts`: name, address, authority, distance and drive time from the airport, masked phone), with Apple Maps and call actions, so the consulate and legal line can be pointed there. Sample data; a real source must be verified with local police.
 - Pinned and safety incidents (`isSafetyIncident`) can be attached from the incident log.
@@ -799,7 +799,7 @@ Smart field that parses into chips (origin, destination, dates, travelers, modes
 
 ### 10.10 Booking — §5.4 — `Features/Booking/` — V1
 
-**Decided (ADR 0006, CLAUDE.md): payment never touches Aether.** Booking is a hand-off, as on web (`explore/useBook.ts`, `/explore/return`): Review (itinerary, itemized true price, fare rules in plain language, Aether's fee as its own line when the partner quotes one), then **Book at <partner>** opens the partner's checkout (`POST /v1/checkout` returns its URL; open it in `ASWebAuthenticationSession` or Safari, never a card form in the app). On return the app polls `GET /v1/checkout/{id}` until the partner confirms; deep-link partners take a confirmation code. Confirmation: `Motion.bouncy`, `.success` haptic, a "Booked · …" milestone node, Wallet passes when the partner supplies them. Apple Pay appears only inside a partner's checkout that offers it. Sandbox offers carry a Sandbox badge. Price change mid-booking → blocking sheet old vs new with cause (`.warning`). Payment failure keeps details. Partial multi-supplier booking shows confirmed segments, hold and refund path.
+**Decided (ADR 0006, CLAUDE.md): payment never touches PFLAY.** Booking is a hand-off, as on web (`explore/useBook.ts`, `/explore/return`): Review (itinerary, itemized true price, fare rules in plain language, PFLAY's fee as its own line when the partner quotes one), then **Book at <partner>** opens the partner's checkout (`POST /v1/checkout` returns its URL; open it in `ASWebAuthenticationSession` or Safari, never a card form in the app). On return the app polls `GET /v1/checkout/{id}` until the partner confirms; deep-link partners take a confirmation code. Confirmation: `Motion.bouncy`, `.success` haptic, a "Booked · …" milestone node, Wallet passes when the partner supplies them. Apple Pay appears only inside a partner's checkout that offers it. Sandbox offers carry a Sandbox badge. Price change mid-booking → blocking sheet old vs new with cause (`.warning`). Payment failure keeps details. Partial multi-supplier booking shows confirmed segments, hold and refund path.
 
 ### 10.11 Debrief — §5.8 — Journey completed state — V1
 
@@ -815,7 +815,7 @@ Web: `components/FreeTime.tsx` + `lib/gaps.ts`. One gap card per gap between com
 
 ### 10.14 Wallet — §2, §9 — `Features/Wallet/` — Partial
 
-Document vault (passport, visas, insurance) end-to-end encrypted, unlocked with Face ID (`LAContext`); documents appear as status only in lists ("Passport: valid, expires 2031"), never the number. Passes: boarding passes and hotel keys via PassKit (`PKAddPassesViewController`); if Wallet is declined, passes show inside Aether only. Each pass links to its timeline node.
+Document vault (passport, visas, insurance) end-to-end encrypted, unlocked with Face ID (`LAContext`); documents appear as status only in lists ("Passport: valid, expires 2031"), never the number. Passes: boarding passes and hotel keys via PassKit (`PKAddPassesViewController`); if Wallet is declined, passes show inside PFLAY only. Each pass links to its timeline node.
 
 ### 10.15 Insights and Travel Atlas — §5.10 — `Features/Insights/`, `Features/Atlas/` — Partial
 
@@ -829,7 +829,7 @@ Sections 01–07 with jump links: You (Sign in with Apple, iCloud sync status an
 
 ### 10.17 Events — §5.16 — `Features/Events/` (new) — Missing
 
-What the traveller did between phases, each a Journey Timeline node, so there is no second ledger. Same as web: `app/trips/events/EventsSector.tsx`. Reachable from the Dossier links and from an Events mode in Explore (Aether records events; it does not sell tickets).
+What the traveller did between phases, each a Journey Timeline node, so there is no second ledger. Same as web: `app/trips/events/EventsSector.tsx`. Reachable from the Dossier links and from an Events mode in Explore (PFLAY records events; it does not sell tickets).
 
 **Layout:** "Log an event" button, then events newest first: kind and times, place, payer and amount, "Used free time" when linked to a gap, people chips linking to their encounter nodes, "On timeline" link, Delete.
 
@@ -883,20 +883,20 @@ Extend `DesignSystem/Haptics/Haptics.swift` so every row below has one function,
 
 ## 12. Apple services
 
-Per §9: Sign in with Apple is the only sign-in, iCloud is the default store, every other service is optional and asked in context with one sentence on what it unlocks. Settings → Privacy (Profile 06–07) lists each with status, what Aether stores and a revoke link.
+Per §9: Sign in with Apple is the only sign-in, iCloud is the default store, every other service is optional and asked in context with one sentence on what it unlocks. Settings → Privacy (Profile 06–07) lists each with status, what PFLAY stores and a revoke link.
 
 | Service | Framework | Phase | Asked when | If declined |
 | --- | --- | --- | --- | --- |
 | Sign in with Apple | AuthenticationServices | MVP | Onboarding | Search works; trips need an account |
 | iCloud | CloudKit private DB | MVP | No prompt | Device only, banner says nothing syncs |
-| Wallet | PassKit | MVP | First booking or import | Passes inside Aether only |
+| Wallet | PassKit | MVP | First booking or import | Passes inside PFLAY only |
 | Calendar | EventKit | MVP | Turning on calendar sync for a trip | Email import still works |
-| Weather | WeatherKit via Aether's servers | MVP | No prompt | — |
+| Weather | WeatherKit via PFLAY's servers | MVP | No prompt | — |
 | Notifications | UserNotifications, ActivityKit | MVP | First trip goes live | Alerts in-app only |
 | Location and Maps | CoreLocation, MapKit | MVP | Trip start | Manual check-ins, no automatic nodes |
-| Contacts | ContactsUI picker | V1 | First saved encounter | Encounter stays in Aether |
+| Contacts | ContactsUI picker | V1 | First saved encounter | Encounter stays in PFLAY |
 | Photos | PhotosUI `PhotosPicker` | V1 | Attaching a photo (no permission) | Camera only |
-| Reminders | EventKit | V1 | First packing list or follow-up | Lists stay in Aether |
+| Reminders | EventKit | V1 | First packing list or follow-up | Lists stay in PFLAY |
 | Apple Pay | — | Not used | — | Payment happens in the partner's checkout (ADR 0006), which may offer Apple Pay itself |
 | Siri and Shortcuts | App Intents | V1 | No prompt | — |
 | Apple Watch | watchOS, WidgetKit | V1 | Paired | — |
@@ -910,7 +910,7 @@ Per §9: Sign in with Apple is the only sign-in, iCloud is the default store, ev
 
 ### 12.2 CloudKit
 
-Container `iCloud.app.aether` (Proposed). Check `CKContainer.accountStatus()` at launch to drive the "not syncing" banner. Sync via `CKSyncEngine` ([§7](#7-persistence-and-sync-cloudkit)). For CloudKit JS on the web app, enable web services for the container in CloudKit Console and create an API token; it is the same container and the same record types.
+Container `iCloud.app.pflay` (Proposed). Check `CKContainer.accountStatus()` at launch to drive the "not syncing" banner. Sync via `CKSyncEngine` ([§7](#7-persistence-and-sync-cloudkit)). For CloudKit JS on the web app, enable web services for the container in CloudKit Console and create an API token; it is the same container and the same record types.
 
 ### 12.3 Notifications and push
 
@@ -975,7 +975,7 @@ struct TripActivityAttributes: ActivityAttributes {
 | Dynamic Island minimal | Countdown ring |
 | Dynamic Island expanded | Gate, countdown, impact, Navigate button (deep link) |
 
-Updates come from the backend through ActivityKit push (`pushType: .token`). Keep the attributes struct in `AetherKit` so app and widget share it.
+Updates come from the backend through ActivityKit push (`pushType: .token`). Keep the attributes struct in `PFLAYKit` so app and widget share it.
 
 ### 13.2 Widgets — V1
 
@@ -1091,7 +1091,7 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 
 ## 17. Testing, signing and release
 
-**Tests (Proposed).** Add `AetherTests` with Swift Testing (`import Testing`) and `AetherUITests` with XCTest. First tests:
+**Tests (Proposed).** Add `PFLAYTests` with Swift Testing (`import Testing`) and `PFLAYUITests` with XCTest. First tests:
 
 - `tripTotals`, `ledger`, `rate(for:)` (night window edges 21:59, 22:00, 06:59, 07:00), `timeCost` rounding, `isCash` exclusions.
 - Gap `buffer`/`status` boundaries (buffer −1, 0, 44, 45; overnight; done).
@@ -1109,7 +1109,7 @@ Every view keeps a `#Preview` with the sample store in dark mode.
 
 1. Deploy the CloudKit schema from Development to Production in CloudKit Console.
 2. Product → Archive → Distribute → App Store Connect → TestFlight.
-3. App Privacy label: data linked to the user is limited to what the backend holds (account identifier, push token, search and booking data). Timeline data lives in the user's iCloud and is not collected by Aether.
+3. App Privacy label: data linked to the user is limited to what the backend holds (account identifier, push token, search and booking data). Timeline data lives in the user's iCloud and is not collected by PFLAY.
 4. Export compliance: standard encryption only (HTTPS, CloudKit) unless the vault adds custom cryptography.
 5. App Store review notes: explain Sign in with Apple as the only sign-in and provide a demo trip.
 
@@ -1117,8 +1117,8 @@ Quality guardrails (§8): crash-free sessions ≥ 99.8%, push opt-out below 10%,
 
 ## 18. Rules that are not negotiable
 
-- **Personal data never goes to Aether's servers, except bookings.** Timeline, documents, notes, encounters, expenses, pack and declarations live in the user's CloudKit private database (ADR 0002, §9). The client writes timeline nodes; the server never does. Bookings made through Explore are stored server-side with their travellers (ADR 0006).
-- **Payment never touches Aether.** Checkout is always the partner's; no card fields, no `PKPaymentAuthorizationController` for partner bookings. Aether's fee is shown only as the partner reports it.
+- **Personal data never goes to PFLAY's servers, except bookings.** Timeline, documents, notes, encounters, expenses, pack and declarations live in the user's CloudKit private database (ADR 0002, §9). The client writes timeline nodes; the server never does. Bookings made through Explore are stored server-side with their travellers (ADR 0006).
+- **Payment never touches PFLAY.** Checkout is always the partner's; no card fields, no `PKPaymentAuthorizationController` for partner bookings. PFLAY's fee is shown only as the partner reports it.
 - **Sandbox offers are always labelled Sandbox.**
 - **Gaming is adults-only behind a per-visit age gate,** takes no bets, links to no operator and always shows the help line. **Connect is 18+, off by default,** never shows hotel or exact location, makes no accuracy claim and only links to other dating apps.
 - **The emergency line never dials or opens FaceTime in the demo.** Real calls go through the system Phone app only. Police and ambulance stay on the official number (§5.14).
@@ -1128,7 +1128,7 @@ Quality guardrails (§8): crash-free sessions ≥ 99.8%, push opt-out below 10%,
 - **At most three alert haptics, at most one per 10 seconds** (§6).
 - **Ask for permissions in context, never at launch** (§9).
 - **Suggestions are actions already on the trip, never new bookings;** partner offers only when the buffer is safe (§5.15).
-- **Aether never bills the time cost** and never mixes it into cash (§5.12).
+- **PFLAY never bills the time cost** and never mixes it into cash (§5.12).
 
 ## 19. Open questions
 

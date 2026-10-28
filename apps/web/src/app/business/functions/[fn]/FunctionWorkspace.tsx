@@ -5,11 +5,14 @@ import { useEffect, useState } from "react";
 import { StatusPill, statusMeta } from "@/components/ui";
 import { companyBranches } from "@/lib/business";
 import { useBusiness } from "@/lib/businessStore";
-import { cadenceLabel, functionOf, measuredBy, operationOf, operations, procGlyph, procStatus, processes, runInfo, stateAt } from "@/lib/matrix";
+import { cadenceLabel, functionOf, operationOf, operations, procGlyph, procStatus, processes, runInfo, stateAt } from "@/lib/matrix";
 import { haptic } from "@/lib/haptics";
+import { KpiList, kpiStatusText, useKpiCtx } from "@/components/kpi";
+import { formatKpi, kpiOf, readKpi } from "@/lib/kpis";
+import { BranchSelect } from "../../parts";
 
-// One function's workspace: the processes it runs, by operation, and the KPIs they are measured by — the function's
-// headline KPIs first, each with the process that measures it. Tab in the hash (#tab=kpis).
+// One function's workspace: the processes it runs, by operation, and its KPIs with values — the function's headline
+// KPIs first, then each process's KPIs and the operations it works in. Tab in the hash (#tab=kpis).
 const tabs = ["Processes", "KPIs"] as const;
 type Tab = (typeof tabs)[number];
 
@@ -37,36 +40,57 @@ export default function FunctionWorkspace({ fn, steps }: { fn: string; steps: Re
         ))}
       </div>
       {tab === "Processes" && <ProcessList fn={fn} steps={steps} />}
-      {tab === "KPIs" && (
-        <div className="space-y-4">
-          <p className="hud-label text-label-3">Names only · not measured yet</p>
-          <p className="hud-label text-label-2">Function KPIs</p>
-          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {functionOf(fn).kpis.map((k) => (
-              <li key={k} className="glass p-3 text-sm">
-                <p className="font-semibold">{k}</p>
-                <p className="text-xs text-label-3">Measured by {measuredBy(k, fn).map((p, i) => (
-                  <span key={p.id}>{i > 0 && " · "}<Link href={`/business/processes/${p.id}`} className="num text-live hover:underline">{p.code}</Link></span>
-                ))}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="hud-label text-label-2">Process KPIs</p>
-          <ul className="glass divide-y divide-separator">
-            {procs.map((p) => (
-              <li key={p.id} className="grid grid-cols-1 gap-1 px-3 py-2 md:grid-cols-[5.5rem_16rem_1fr]">
-                <span className="num text-[11px] text-label-3">{p.code}</span>
-                <span className="font-semibold">{p.metric}</span>
-                <span className="text-xs text-label-2">{p.kpis.join(" · ")}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="hud-label text-label-2">Operation KPIs</p>
-          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
-            {operations.map((o) => <li key={o.id} className="glass p-3 text-sm"><p className="font-semibold">{o.name}</p><p className="text-xs text-label-3">{o.kpis.join(" · ")}</p></li>)}
-          </ul>
-        </div>
-      )}
+      {tab === "KPIs" && <FunctionKpis fn={fn} />}
+    </div>
+  );
+}
+
+// The function's KPIs with values: headline KPIs first, then each process's KPIs, then the operations it works in. For
+// the group or one branch; every KPI opens on the dashboard. Live where PFLAY holds the data, else labelled sample.
+function FunctionKpis({ fn }: { fn: string }) {
+  const ctx = useKpiCtx();
+  const [branch, setBranch] = useState("all");
+  const b = branch === "all" ? null : branch;
+  const procs = processes.filter((p) => p.fn === fn);
+  const opsHere = operations.filter((o) => procs.some((p) => p.op === o.id));
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <p className="hud-label text-label-3">Values for {b ? companyBranches.find((x) => x.id === b)!.city : "the group"} · <Link href={`/business/kpis`} className="text-live hover:underline">KPI dashboard</Link></p>
+        <div className="w-56"><BranchSelect value={branch} onChange={setBranch} all /></div>
+      </div>
+      <p className="hud-label text-label-2">Function KPIs · headline</p>
+      <KpiList names={functionOf(fn).kpis} branch={b} label={`${functionOf(fn).name} headline KPIs`} />
+      <p className="hud-label text-label-2">Process KPIs</p>
+      <ul className="glass divide-y divide-separator">
+        {procs.map((p) => (
+          <li key={p.id} className="grid grid-cols-1 gap-1.5 px-3 py-2 md:grid-cols-[5.5rem_14rem_1fr]">
+            <Link href={`/business/processes/${p.id}`} className="num text-[11px] text-label-3 hover:text-live">{p.code}</Link>
+            <span className="font-semibold">{p.metric}</span>
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
+              {p.kpis.map((k) => kpiOf(k)!).map((d) => {
+                const r = readKpi(d, ctx, d.group ? null : b)!, { Icon, color } = statusMeta[r.status];
+                return (
+                  <Link key={d.key} href={`/business/kpis#kpi=${d.slug}`} className="flex items-center gap-1.5 text-xs hover:text-live">
+                    <Icon size={11} style={{ color }} aria-label={kpiStatusText[r.status]} />
+                    <span className="text-label-2">{d.name}</span><span className="num text-label">{formatKpi(d, r.value)}</span>
+                    {r.source === "sample" && <span className="hud-label text-[9px]! text-label-3">sample</span>}
+                  </Link>
+                );
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="hud-label text-label-2">Operations this function works in</p>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {opsHere.map((o) => (
+          <div key={o.id} className="space-y-1.5">
+            <p className="hud-label text-label-3">{o.code} · {o.name} · {o.scope}</p>
+            <KpiList names={o.kpis} branch={b} label={`${o.name} KPIs`} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

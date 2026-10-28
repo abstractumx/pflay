@@ -12,12 +12,12 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Publish to functions and branches", "COO", "Each budget owner receives their numbers and targets.", "href:/business/plan"),
   ],
   "gov-decisions": [
-    s("Frame the decision", "Owner · CEO", "Proposal, options, impact, who has the power (bylaws, delegations)."),
+    s("Frame the decision", "Owner · CEO", "Proposal, options, impact, who has the power (bylaws, delegations).", "mode:agent"),
     s("Convene", "Owner · CEO", "Notice with agenda to directors or shareholders as the bylaws require."),
     s("Decide and vote", "Board", "Quorum checked; conflicts declared."),
     s("Minute and sign", "Owner · CEO"),
     s("File if required", "Legal counsel", "Registry filing for changes to bylaws, directors or capital.", "href:/business/processes/tax-corporate"),
-    s("Record on the decision log", "COO"),
+    s("Record on the decision log", "COO", "", "mode:agent"),
   ],
   "gov-policies": [
     s("List policies due for review", "COO", "Conduct, communication, document management, travel, security, privacy."),
@@ -44,7 +44,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Archive", "COO"),
   ],
   "gov-reporting": [
-    s("Assemble the quarter pack", "Finance lead", "P&L, cash, runway, KPIs, plan progress."),
+    s("Assemble the quarter pack", "Finance lead", "P&L, cash, runway, KPIs, plan progress.", "mode:agent"),
     s("Write the narrative", "Owner · CEO", "Wins, misses, asks."),
     s("Lender certificates", "Finance lead", "Covenants and debt KPIs, if any."),
     s("Send and hold calls", "Owner · CEO"),
@@ -56,7 +56,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Prepare deeds and annexes", "Legal counsel", "Fill the parameter register once; generate bylaws, deed and annexes."),
     s("Registered office and registrations", "Legal counsel"),
     s("Set up bank, cost center and books", "Finance lead", "", "href:/business/branches"),
-    s("Update company file and registers", "COO"),
+    s("Update company file and registers", "COO", "", "mode:agent"),
   ],
   "gov-esg": [
     s("Assess what matters", "COO", "Materiality and benchmarks."),
@@ -80,11 +80,11 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Submit the deal for approval", "Sales lead", "Client, scope, price, margin, terms that differ from standard."),
     s("Check margin and risk", "Finance lead", "Against the margin floor and the client's credit."),
     s("Decide", "Owner · CEO", "Approve, approve with conditions, or decline."),
-    s("Log the decision", "COO", "Feeds the authority log and the deal record."),
+    s("Log the decision", "COO", "Feeds the authority log and the deal record.", "mode:agent"),
   ],
   "gov-escalations": [
-    s("Receive and log the escalation", "COO", "", "href:/business/operations"),
-    s("Brief the owner", "Account manager", "History, what was promised, what went wrong."),
+    s("Receive and log the escalation", "COO", "", "href:/business/operations mode:agent"),
+    s("Brief the owner", "Account manager", "History, what was promised, what went wrong.", "mode:agent"),
     s("Call the client", "Owner · CEO", "Agree what will be done and by when."),
     s("Follow through and close", "Account manager", "Confirm with the client that it is resolved."),
     s("Record the root cause", "Risk and compliance lead"),
@@ -117,7 +117,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Business case", "Owner · CEO", "Market, offer, cost, revenue, risks."),
     s("Financial viability", "Finance lead", "Break-even, NPV, runway impact."),
     s("Risk assessment", "Risk and compliance lead", "", "href:/business/processes/rsk-register"),
-    s("Score against the criteria", "Board", "Market, product, finance, sales readiness."),
+    s("Score against the criteria", "Board", "Market, product, finance, sales readiness.", "mode:agent"),
     s("Decide: go, reshape or stop", "Owner · CEO", "Budget and owner for a go."),
   ],
   "str-launch": [
@@ -167,7 +167,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Collect cost-center inputs", "Branch head", "Headcount, projects, purchases."),
     s("Build the budget or re-forecast", "Finance lead"),
     s("Check cash and funding", "Finance lead"),
-    s("Budget owners sign off", "Branch head"),
+    s("Budget owners sign off", "Branch head", "", "mode:approve"),
     s("Publish", "Finance lead", "", "href:/business/budget"),
   ],
   "fin-pricing": [
@@ -193,7 +193,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
   "fin-collect": [
     s("Match payments to invoices", "Finance lead", "Daily bank reconciliation."),
     s("Remind on day 1 overdue", "Finance lead", "Friendly reminder."),
-    s("Escalate at day 15 and 30", "Account manager", "Call the client; agree a plan."),
+    s("Escalate at day 15 and 30", "Account manager", "Call the client; agree a plan.", "mode:agent"),
     s("Formal notice at day 60", "Legal counsel", "Then the dispute process.", "href:/business/processes/tax-disputes"),
     s("Consider selling receivables", "Finance lead", "Factoring for large or slow payers."),
   ],
@@ -205,7 +205,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Pay on terms", "Finance lead"),
   ],
   "fin-payroll": [
-    s("Receive payroll inputs", "Finance lead", "From HR by the 20th.", "href:/business/processes/hro-pay"),
+    s("Receive payroll inputs", "Finance lead", "From HR by the 20th.", "href:/business/processes/hro-pay mode:agent"),
     s("Calculate", "Accountant", "Gross, deductions, contributions, TFR."),
     s("Four-eyes check", "Finance lead"),
     s("Pay salaries", "Finance lead", "By the 27th."),
@@ -215,7 +215,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Cut-off and accruals", "Accountant"),
     s("Reconcile bank, receivables and payables", "Finance lead"),
     s("Produce the statements", "Finance lead"),
-    s("KPI pack", "Finance lead"),
+    s("KPI pack", "Finance lead", "", "mode:agent"),
     s("Close the period", "Finance lead", "Starts the operations review, tax filings and quarter reporting.", "href:/business/processes/ops-review"),
   ],
   "fin-treasury": [
@@ -229,7 +229,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Export users and rights", "IT lead", "Accounting, bank portals, payroll, expense tools."),
     s("Check against segregation of duties", "Finance lead"),
     s("Remove or fix conflicts", "IT lead", "", "href:/business/processes/tec-access"),
-    s("Sign off the review", "Finance lead"),
+    s("Sign off the review", "Finance lead", "", "mode:approve"),
   ],
   "fin-policies": [
     s("Review spend, approval and expense rules", "Finance lead"),
@@ -280,7 +280,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
     s("Publish the group pack", "Owner · CEO", "Feeds the monthly operations review.", "href:/business/processes/ops-review"),
   ],
   "fin-fixed-assets": [
-    s("Pick up new purchases and disposals", "Accountant", "Above the capitalisation threshold.", "href:/business/assets"),
+    s("Pick up new purchases and disposals", "Accountant", "Above the capitalisation threshold.", "href:/business/assets mode:agent"),
     s("Capitalise or expense", "Finance lead", "Per the depreciation policy."),
     s("Run depreciation", "Accountant"),
     s("Reconcile register to ledger", "Accountant", "Every asset in both, same value.", "href:/business/assets"),
@@ -351,7 +351,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
   "rsk-duty-of-care": [
     s("Check the destination before booking", "Risk and compliance lead", "Risk level of the country and city; high-risk trips need approval.", "href:/business/processes/hro-travel"),
     s("Brief the traveller", "Risk and compliance lead", "Local emergency numbers, partner lines, health and security notes.", "href:/trips/emergency"),
-    s("Confirm emergency contacts", "Operations", "On file before departure."),
+    s("Confirm emergency contacts", "Operations", "On file before departure.", "mode:agent"),
     s("Track the trip", "Risk and compliance lead", "Where the traveller is, from the trip's live status.", "href:/trips"),
     s("Respond to incidents", "Risk and compliance lead", "Reach the traveller, help, record on the incident log.", "href:/trips/incidents"),
     s("Review after the trip", "Risk and compliance lead", "Incidents feed the risk register.", "href:/business/processes/rsk-register"),
@@ -368,10 +368,10 @@ export const coreSteps: Record<string, ProcessStep[]> = {
   "gov-dividends": [
     s("Compute distributable reserves", "Finance lead", "From the approved accounts, after legal reserves.", "href:/business/processes/gov-accounts"),
     s("Check cash headroom", "Finance lead", "Runway stays above target after the payout.", "href:/business/processes/fin-treasury"),
-    s("Compare dividends with director pay", "Finance lead", "Tax and contribution cost of each mix."),
+    s("Compare dividends with director pay", "Finance lead", "Tax and contribution cost of each mix.", "mode:agent"),
     s("Propose the payout", "Owner · CEO"),
     s("Shareholders resolve and minute", "Owner · CEO", "", "href:/business/processes/gov-decisions"),
-    s("Schedule payments and payroll inputs", "Finance lead", "Withholding on dividends; director fees through payroll.", "href:/business/processes/fin-payroll"),
+    s("Schedule payments and payroll inputs", "Finance lead", "Withholding on dividends; director fees through payroll.", "href:/business/processes/fin-payroll mode:approve"),
   ],
   "gov-audit": [
     s("Build the risk-based audit plan", "Owner · CEO", "Highest risks and weakest controls first.", "href:/business/processes/rsk-register"),
@@ -408,7 +408,7 @@ export const coreSteps: Record<string, ProcessStep[]> = {
   ],
   "fin-revenue": [
     s("List contracts and their recognition rules", "Finance lead", "Milestones, time and materials, goods on delivery.", "href:/business/contracts"),
-    s("Collect accepted deliveries and shipments", "Finance lead", "", "href:/business/processes/ops-service-accept"),
+    s("Collect accepted deliveries and shipments", "Finance lead", "", "href:/business/processes/ops-service-accept mode:agent"),
     s("Book revenue, deferred and accrued", "Finance lead"),
     s("Reconcile to invoices and the ledger", "Finance lead", "", "href:/business/processes/fin-close"),
   ],

@@ -2,24 +2,28 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CheckCircle2, Circle, Play } from "lucide-react";
+import { Bot, CheckCircle2, Circle, Clock, Hand, Orbit, Play, ShieldCheck, Users } from "lucide-react";
 import { SectionLabel, StatusPill, statusMeta } from "@/components/ui";
 import { addDays, asOf, companyBranches, currentQuarter, shortDate } from "@/lib/business";
 import { useBusiness } from "@/lib/businessStore";
 import { HQ, isArchived, ownerAt, processOf, procGlyph, procStates, procStatus, runInfo, stateAt, type ProcState } from "@/lib/matrix";
 import type { StepLink } from "@/lib/ops/catalog";
 import { labelOf } from "@/lib/ops/design/chain";
+import { approversFor, modeHint, modeLabel } from "@/lib/ops/modes";
+import type { StepMode } from "@/lib/ops/types";
 import { haptic } from "@/lib/haptics";
 
-interface SheetStep { title: string; role: string; detail?: string; link: StepLink | null }
+interface SheetStep { title: string; role: string; detail?: string; mode: StepMode; link: StepLink | null }
+
+const modeIcon = { agent: Bot, approve: ShieldCheck, "two-person": Users, human: Hand } as const;
 
 // The live side of a process: pick a branch, see its state and last run, run the steps (each tick is a journal entry),
 // close the run (done, handing on its events and any exception picked, or with a deviation), and compare every branch.
 // A run started in an archived month is frozen.
 // Spec: §5.17.
-export default function ProcessSheet({ id, steps }: { id: string; steps: SheetStep[] }) {
+export default function ProcessSheet({ id, steps, agent }: { id: string; steps: SheetStep[]; agent: string | null }) {
   const p = processOf(id);
-  const { ops, log, setProcState, startRun, checkStep, finishRun, logDeviation, addItem } = useBusiness();
+  const { ops, log, me, setProcState, startRun, agentRun, checkStep, finishRun, logDeviation, addItem } = useBusiness();
   const [branch, setBranch] = useState(p.central ? HQ : "nyc");
   const [note, setNote] = useState("");
   const [raised, setRaised] = useState<string[]>([]);
@@ -38,6 +42,9 @@ export default function ProcessSheet({ id, steps }: { id: string; steps: SheetSt
   const open = [...ops.open.values()].find((o) => o.procId === id && o.branchId === branch);
   const frozen = !!open && isArchived(open.date, ops);
   const done = new Set(log.filter((o) => o.runId && o.runId === open?.runId && o.event === "step").map((o) => o.step));
+  // Approvals waiting on this run, by step.
+  const waiting = new Map([...ops.pending.values()].filter((x) => x.request.runId === open?.runId).map((x) => [x.request.step, x]));
+  const tally = steps.reduce((m, s) => ({ ...m, [s.mode]: (m[s.mode] ?? 0) + 1 }), {} as Partial<Record<StepMode, number>>);
   const entries = log.filter((o) => o.procId === id && o.branchId === branch && o.event !== "step").slice(-8).reverse();
   const city = companyBranches.find((b) => b.id === branch)!.city;
   const stateColor = (s: ProcState) => (procStatus[s] ? statusMeta[procStatus[s]!].color : "var(--label-3)");
@@ -70,8 +77,18 @@ export default function ProcessSheet({ id, steps }: { id: string; steps: SheetSt
         <SectionLabel code="01">Steps · {steps.length}{open ? ` · run in progress ${done.size}/${steps.length}` : ""}</SectionLabel>
         <div className="flex flex-wrap items-center gap-2">
           {!open ? (
-            <button onClick={() => { haptic("success"); startRun(branch, id); }} disabled={state === "N/A"}
-              className="hud-label inline-flex items-center gap-1.5 bg-live px-3 py-1.5 font-bold text-black disabled:opacity-40"><Play size={12} aria-hidden /> Start a run · {city}</button>
+            <>
+              {agent && (
+                <button onClick={() => { haptic("success"); agentRun(branch, id, steps, agent); }} disabled={state === "N/A"}
+                  className="hud-label inline-flex items-center gap-1.5 bg-live px-3 py-1.5 font-bold text-black disabled:opacity-40"><Bot size={12} aria-hidden /> Agent run · {agent}</button>
+              )}
+              <button onClick={() => { haptic("success"); startRun(branch, id); }} disabled={state === "N/A"}
+                className="hud-label inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-label-2 hover:border-live disabled:opacity-40"><Play size={12} aria-hidden /> Run by hand · {city}</button>
+              <Link href={`/business/map#node=${id}`} className="hud-label inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-label-2 hover:border-live hover:text-live"><Orbit size={12} aria-hidden /> View on map</Link>
+              <span className="hud-label basis-full text-label-3">
+                {(["agent", "approve", "two-person", "human"] as const).filter((m) => tally[m]).map((m) => `${tally[m]} ${modeLabel[m].toLowerCase()}`).join(" · ")}
+              </span>
+            </>
           ) : frozen ? (
             <span className="hud-label text-label-3">Run started in an archived month · frozen</span>
           ) : (
@@ -93,27 +110,63 @@ export default function ProcessSheet({ id, steps }: { id: string; steps: SheetSt
           )}
           {state === "HQ" && <span className="hud-label text-label-3">HQ runs this for {city}; runs here are extra.</span>}
         </div>
-        <ol className="glass divide-y divide-separator">
-          {steps.map((s, i) => {
+        {(() => {
+          // People's steps first (what someone has to do or approve; the acting person's own are marked), the agent's
+          // steps folded below, so a person reads only their part.
+          const row = (s: SheetStep, i: number) => {
             const ticked = done.has(i);
+            const wait = waiting.get(i);
+            const who = approversFor(s, p, branch, ops);
+            const ModeIcon = modeIcon[s.mode];
             return (
               <li key={i}>
-                <div className="flex gap-3 px-3 py-2.5">
-                  <button onClick={() => { if (open && !frozen && !ticked) { haptic("selection"); checkStep(open.runId!, i, s.title); } }} disabled={!open || frozen || ticked}
+                <div className={`flex gap-3 px-3 py-2.5 ${who.includes(me) ? "bg-live/5" : ""}`}>
+                  <button onClick={() => { if (open && !frozen && !ticked && !wait) { haptic("selection"); checkStep(open.runId!, i, s.title); } }} disabled={!open || frozen || ticked || !!wait}
                     aria-label={ticked ? `Step ${i + 1} done` : `Mark step ${i + 1} done`} className={`mt-0.5 shrink-0 ${ticked ? "text-on-time" : open ? "text-label-2 hover:text-live" : "text-label-3"}`}>
                     {ticked ? <CheckCircle2 size={16} /> : <Circle size={16} />}
                   </button>
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="text-sm font-semibold"><span className="num mr-2 text-[11px] text-label-3">{String(i + 1).padStart(2, "0")}</span>{s.title}</p>
-                    <p className="hud-label text-label-3">{s.role}</p>
+                    <p className="hud-label flex flex-wrap items-center gap-x-2 gap-y-1 text-label-3">
+                      <span>{s.role}</span>
+                      {who.includes(me) && <span className="border border-live px-1.5 py-px text-live">Yours</span>}
+                      <span title={modeHint[s.mode]} className={`inline-flex items-center gap-1 border px-1.5 py-px ${s.mode === "agent" ? "border-line text-label-2" : s.mode === "human" ? "border-info/50 text-info" : "border-watch/50 text-watch"}`}>
+                        <ModeIcon size={11} aria-hidden /> {modeLabel[s.mode]}{who.length ? ` · ${who.join(" + ")}` : agent ? ` · ${agent}` : ""}
+                      </span>
+                      {wait && (
+                        <Link href={`/business/desk#person=${encodeURIComponent(wait.request.approval!.approvers.find((a) => !wait.approvedBy.includes(a)) ?? "")}`} className="inline-flex items-center gap-1 text-watch hover:underline">
+                          <Clock size={11} aria-hidden /> waiting for {wait.request.approval!.approvers.filter((a) => !wait.approvedBy.includes(a)).join(" + ")}{wait.approvedBy.length ? ` · approved by ${wait.approvedBy.join(", ")}` : ""}
+                        </Link>
+                      )}
+                    </p>
                     {s.detail && <p className="text-xs leading-relaxed text-label-2">{s.detail}</p>}
                     {s.link && <Link href={s.link.href} className="hud-label text-live hover:underline">Open · {s.link.label} →</Link>}
                   </div>
                 </div>
               </li>
             );
-          })}
-        </ol>
+          };
+          const peopleSteps = steps.map((s, i) => [s, i] as const).filter(([s]) => s.mode !== "agent");
+          const agentSteps = steps.map((s, i) => [s, i] as const).filter(([s]) => s.mode === "agent");
+          const yours = peopleSteps.filter(([s]) => approversFor(s, p, branch, ops).includes(me)).length;
+          return (
+            <>
+              <p className="hud-label flex items-center gap-2 text-label-2"><Users size={12} aria-hidden /> People · {peopleSteps.length} step{peopleSteps.length === 1 ? "" : "s"}{yours ? <span className="text-live"> · {yours} yours ({me})</span> : ""}</p>
+              {peopleSteps.length ? <ol className="glass divide-y divide-separator">{peopleSteps.map(([s, i]) => row(s, i))}</ol>
+                : <p className="glass p-3 text-sm text-label-3">No step needs a person: the agent runs this process end to end, and a person spot-checks a sample.</p>}
+              {agentSteps.length > 0 && (
+                <details className="glass group">
+                  <summary className="hud-label flex cursor-pointer items-center gap-2 px-3 py-2 text-label-2 hover:text-label">
+                    <Bot size={12} aria-hidden /> Agent · {agentSteps.length} step{agentSteps.length === 1 ? "" : "s"}{agent ? ` · ${agent}` : ""}
+                    {open && <span className="text-label-3"> · {agentSteps.filter(([, i]) => done.has(i)).length}/{agentSteps.length} done</span>}
+                    <span className="ml-auto text-label-3 group-open:hidden">Show</span><span className="ml-auto hidden text-label-3 group-open:inline">Hide</span>
+                  </summary>
+                  <ol className="divide-y divide-separator border-t border-line">{agentSteps.map(([s, i]) => row(s, i))}</ol>
+                </details>
+              )}
+            </>
+          );
+        })()}
       </section>
 
       {id === "ops-review" && (

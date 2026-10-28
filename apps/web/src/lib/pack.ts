@@ -86,7 +86,7 @@ export const closeOut = {
   dates: "4–6 Oct 2026",
   spent: 2486,
   estimate: 2300,
-  aetherFees: 12,
+  pflayFees: 12,
   incidents: 4,
   delayCost: 198,
   people: 2,

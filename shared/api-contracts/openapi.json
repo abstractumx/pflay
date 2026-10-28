@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Aether API",
+    "title": "PFLAY API",
     "description": "Search and booking across travel partners. Payment always happens at the partner.",
     "version": "0.1.0"
   },
@@ -2217,7 +2217,7 @@
           "kind"
         ],
         "title": "FeeQuote",
-        "description": "Aether's fee as the partner quotes it before redirect; shown as its own line."
+        "description": "PFLAY's fee as the partner quotes it before redirect; shown as its own line."
       },
       "HTTPValidationError": {
         "properties": {

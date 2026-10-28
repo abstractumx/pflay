@@ -16,7 +16,7 @@ node agents/machine.mjs process <CODE|id>   # one card and its steps
 ```
 
 If the request does not name one, pick the process whose purpose and trigger fit and say which you chose and why. If
-no process fits, stop: say so and suggest the owner adds one (that is engineering work, `aether-ops-design`).
+no process fits, stop: say so and suggest the owner adds one (that is engineering work, `pflay-ops-design`).
 If the process belongs to another function, hand it off (`ops-handoff`) instead of running it.
 
 ## 2. Plan and Schedule

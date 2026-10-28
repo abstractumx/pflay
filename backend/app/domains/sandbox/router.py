@@ -39,12 +39,12 @@ def _mock(partner_id: str) -> MockPartner:
 
 def _safe_return(url: str) -> str:
     if not url.startswith(get_settings().web_origin + "/"):
-        raise HTTPException(400, "Return URL must point at the Aether web app")
+        raise HTTPException(400, "Return URL must point at the PFLAY web app")
     return url
 
 
 def _stay_box(link: dict[str, str], o: Offer) -> str:
-    """Hotel deep link: the stay as the partner reads it from the link Aether opened."""
+    """Hotel deep link: the stay as the partner reads it from the link PFLAY opened."""
     s = o.stay
     rows = [("Hotel", link.get("hotel")), ("Room", link.get("room")), ("Check-in", f"{link.get('check_in')} from {s.check_in_time or '—'}"),
             ("Check-out", f"{link.get('check_out')} by {s.check_out_time or '—'}"), ("Guests", link.get("guests")),
@@ -52,7 +52,7 @@ def _stay_box(link: dict[str, str], o: Offer) -> str:
             ("Total", f"{o.price:,.2f} {o.currency}" + (f" (incl. {s.taxes_included:,.2f} taxes)" if s.taxes_included else "")),
             ("Due at property", f"{s.fees_at_property:,.2f} {o.currency} city tax" if s.fees_at_property else None)]
     body = "".join(f"<tr><td class=muted>{escape(k)}</td><td>{escape(str(v))}</td></tr>" for k, v in rows if v)
-    return f"<div class=box><p class=muted>Filled in from Aether's link (affiliate id {escape(link.get('aid', '—'))})</p><table>{body}</table></div>"
+    return f"<div class=box><p class=muted>Filled in from PFLAY's link (affiliate id {escape(link.get('aid', '—'))})</p><table>{body}</table></div>"
 
 
 @router.get("/{partner_id}/checkout/{session_id}", response_class=HTMLResponse)
@@ -71,7 +71,7 @@ async def checkout_page(partner_id: str, session_id: str, return_url: str, reque
     price = f"{o.price:,.2f} {o.currency}" if o.price is not None else "Price on request"
     return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>{escape(partner.name)} checkout</title>{STYLE}
 <h1>{escape(partner.name)} <span class=tag>SANDBOX</span></h1>
-<p class=muted>This page stands in for the partner's checkout. A real partner takes payment here, on its own site; Aether never sees card data. Nothing is charged.</p>
+<p class=muted>This page stands in for the partner's checkout. A real partner takes payment here, on its own site; PFLAY never sees card data. Nothing is charged.</p>
 <div class=box><b>{escape(o.title)}</b><br>{escape(o.subtitle or "")}<br>{escape(o.start or "")}{" → " + escape(o.end) if o.end else ""}<br><b>{escape(price)}</b></div>
 <form method=post>{names}<input type=hidden name=return_url value="{escape(return_url)}">
 <button name=action value=confirm>Confirm booking</button>
@@ -114,7 +114,7 @@ async def manage_page(partner_id: str, ref: str):
 <h1>{escape(partner.name)} · manage booking <span class=tag>SANDBOX</span></h1>
 <div class=box>Ref <b>{escape(b.partner_ref)}</b> · code <b>{escape(b.confirmation_code or "")}</b><br>{escape(b.title)}<br>
 {escape(b.start or "")}<br>{who}<br>Status: <b>{escape(b.status.upper())}</b><br><span class=muted>{escape(b.cancellation_rules or "")}</span></div>{cancel}
-<p class=muted>Changes made here reach Aether through the partner's webhook.</p>"""
+<p class=muted>Changes made here reach PFLAY through the partner's webhook.</p>"""
 
 
 @router.post("/{partner_id}/manage/{ref}/cancel")
@@ -148,7 +148,7 @@ async def handoff_page(partner_id: str, session_id: str, return_url: str, db: As
     link = provider_link(o, session_id)
     return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>{escape(o.provider or partner.name)} · hand-off</title>{STYLE}
 <h1>{escape(o.provider or "")} <span class=tag>SANDBOX</span></h1>
-<p class=muted>This page stands in for {escape(o.provider or "the provider")}'s own {"app" if o.car_mode == "ride" else "booking flow"}, opened with the search filled in. The provider takes payment and deposits; Aether never sees card data. Nothing is charged here.</p>
+<p class=muted>This page stands in for {escape(o.provider or "the provider")}'s own {"app" if o.car_mode == "ride" else "booking flow"}, opened with the search filled in. The provider takes payment and deposits; PFLAY never sees card data. Nothing is charged here.</p>
 <div class=box><table>{rows}</table><p><b>{escape(price)}</b></p>
 <p class=muted>Real link that would open: <a href="{escape(link)}" target=_blank rel=noreferrer style="color:#4fc3f7;word-break:break-all">{escape(link)}</a></p></div>
 <form method=post><input type=hidden name=return_url value="{escape(return_url)}">
@@ -173,8 +173,8 @@ async def handoff_submit(partner_id: str, session_id: str, action: str = Form(..
     return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Done</title>{STYLE}
 <h1>{escape(booking.provider or "")} · confirmed <span class=tag>SANDBOX</span></h1>
 <div class=box>Trip / booking id <b>{escape(booking.partner_ref)}</b><br>Final price <b>{booking.price:,.2f} {escape(booking.currency or "")}</b><br>
-Aether fee: {f"{booking.commission:,.2f} {escape(booking.currency or '')} ({booking.fee_rate:.0%}, pending)" if booking.commission is not None else "not reported yet"}</div>
-<p class=muted>The postback has reached Aether. You can close this tab.</p><a href="{escape(back)}"><button>Back to Aether</button></a>"""
+PFLAY fee: {f"{booking.commission:,.2f} {escape(booking.currency or '')} ({booking.fee_rate:.0%}, pending)" if booking.commission is not None else "not reported yet"}</div>
+<p class=muted>The postback has reached PFLAY. You can close this tab.</p><a href="{escape(back)}"><button>Back to PFLAY</button></a>"""
 
 
 @router.get("/{partner_id}/photos/{name}.svg")

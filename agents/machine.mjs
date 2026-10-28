@@ -4,6 +4,9 @@
 //   node agents/machine.mjs processes [fn]            process cards (code, operation, cadence, owner, events)
 //   node agents/machine.mjs process <code|id>         one full card with its role-assigned steps
 //   node agents/machine.mjs events [fn]               who emits each event and which processes start on it
+//   node agents/machine.mjs processes --op <op>       the processes of one operation (adm fmg del its sal sup prt)
+//   node agents/machine.mjs modes [fn|code] [branch]  who does each step: agent, approve, two-person or human, and who
+//                                                     approves at a branch (ADR 0014)
 //   node agents/machine.mjs roles [fn]                which role does which steps, per function (the role map)
 //   node agents/machine.mjs overdue [fn|branch] [--json]  the triage queue on the sample seed, by escalation level
 import { createRequire } from "node:module";
@@ -26,7 +29,8 @@ const agentOf = (fn) => roster.agents.find((a) => a.fn === fn)?.id ?? "—";
 const opName = (id) => operations.find((o) => o.id === id)?.name ?? id;
 
 const [cmd = "functions", arg] = process.argv.slice(2);
-const pick = (fn) => procs.filter((p) => !fn || p.fn === fn);
+const opArg = process.argv.includes("--op") ? process.argv[process.argv.indexOf("--op") + 1] : null;
+const pick = (fn) => procs.filter((p) => (!fn || fn === "--op" || p.fn === fn) && (!opArg || p.op === opArg));
 
 if (cmd === "functions") {
   for (const f of functions) console.log(`${f.code.padEnd(3)} ${f.id}  ${f.name.padEnd(18)} ${f.tier.padEnd(9)} ${String(pick(f.id).length).padStart(3)} processes  agent: ${agentOf(f.id)}  — ${f.does}`);
@@ -53,6 +57,24 @@ if (cmd === "functions") {
     if (arg && ![...from, ...to].some((p) => p.fn === arg)) continue;
     const fmt = (ps) => ps.map((p) => `${p.code} (${agentOf(p.fn)})`).join(", ") || "— (outside the machine, or the flow ends here)";
     console.log(`${e}\n  from ${fmt(from)}\n  to   ${fmt(to)}`);
+  }
+} else if (cmd === "modes") {
+  // Who does each step (ADR 0014). With a process code: its steps and the approvers at a branch (default HQ).
+  const M = await load("lib/ops/modes.ts");
+  const one = procs.find((x) => x.id === arg || x.code.toLowerCase() === String(arg).toLowerCase());
+  const branch = process.argv[4] ?? "mil";
+  if (one) {
+    console.log(`# ${one.code} ${one.title} · at ${branch}`);
+    (steps[one.id] ?? []).forEach((s, i) => {
+      const mode = M.modeOf(s), who = M.approversFor(s, one, branch);
+      console.log(`${i + 1}. [${mode}] ${s.title} — ${s.role}${who.length ? ` → ${who.join(" + ")}` : ` → ${agentOf(one.fn)}`}`);
+    });
+  } else {
+    const list = pick(arg), all = list.flatMap((p) => (steps[p.id] ?? []).map((s) => M.modeOf(s)));
+    const n = (m) => all.filter((x) => x === m).length;
+    console.log(`${list.length} processes · ${all.length} steps · ${M.stepModes.map((m) => `${m} ${n(m)} (${Math.round((n(m) / all.length) * 100)}%)`).join(" · ")}`);
+    for (const p of list) console.log(`${p.code.padEnd(7)} ${(steps[p.id] ?? []).map((s) => ({ agent: "a", approve: "A", "two-person": "2", human: "H" })[M.modeOf(s)]).join("")}  ${p.title}`);
+    console.log("\na = agent · A = one approver · 2 = two-person · H = human");
   }
 } else if (cmd === "roles") {
   // Role map: for each function, every role that owns a process or does a step, with its steps. Read live.
@@ -89,4 +111,4 @@ if (cmd === "functions") {
       console.log("");
     }
   }
-} else { console.error("Usage: machine.mjs functions | processes [fn] | process <code|id> | events [fn] | roles [fn] | overdue [fn|branch] [--json]"); process.exit(1); }
+} else { console.error("Usage: machine.mjs functions | processes [fn] [--op <op>] | process <code|id> | events [fn] | modes [fn|code] [branch] | roles [fn] | overdue [fn|branch] [--json]"); process.exit(1); }

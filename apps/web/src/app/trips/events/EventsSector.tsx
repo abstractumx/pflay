@@ -54,7 +54,7 @@ export default function EventsSector() {
         </ul>
       </section>
       <p className="font-mono text-[11px] uppercase text-label-3">
-        The venue charges you. Aether records only the amount you confirm or scan; the Aether fee does not change.
+        The venue charges you. PFLAY records only the amount you confirm or scan; the PFLAY fee does not change.
       </p>
     </div>
   );
@@ -258,7 +258,7 @@ function EventForm({ onDone }: { onDone: () => void }) {
         {files.length > 0 && <Check label="This is the receipt" checked={receipt} onChange={setReceipt} />}
       </div>
 
-      <p className="text-xs text-label-3">The venue charges you. Aether records the amount you confirm; the Aether fee does not change. Time inside the event is not time cost.</p>
+      <p className="text-xs text-label-3">The venue charges you. PFLAY records the amount you confirm; the PFLAY fee does not change. Time inside the event is not time cost.</p>
       {error && <p role="alert" className="text-sm text-critical">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" className="hud-label bg-live px-3 py-2 font-bold text-black">Add event</button>

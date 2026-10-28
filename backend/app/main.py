@@ -22,7 +22,7 @@ async def lifespan(_: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Aether API", version="0.1.0", lifespan=lifespan,
+app = FastAPI(title="PFLAY API", version="0.1.0", lifespan=lifespan,
               description="Search and booking across travel partners. Payment always happens at the partner.")
 app.add_middleware(CORSMiddleware, allow_origins=[get_settings().web_origin], allow_methods=["*"],
                    allow_headers=["*"])

@@ -232,7 +232,7 @@ export default function Archive() {
                   {missingMeds.map((m) => (
                     <p key={m.id} className="font-mono text-xs uppercase">Medication missing · {m.bag} · {m.name}</p>
                   ))}
-                  <p className="text-sm text-label-2">The export carries the inventory, photos, serials, segment and partner references. Aether does not file the claim; your insurer or card benefit portal does.</p>
+                  <p className="text-sm text-label-2">The export carries the inventory, photos, serials, segment and partner references. PFLAY does not file the claim; your insurer or card benefit portal does.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => window.print()} className="hud-label inline-flex items-center gap-1.5 border border-live/50 px-3 py-2 text-live">
                       <Printer size={12} aria-hidden /> Insurance PDF
@@ -249,7 +249,7 @@ export default function Archive() {
 
           {step === 1 && (
             <div className="space-y-4">
-              <p className="text-sm text-label-2">Card used is what you tell Aether; no card data is stored. Aether reconciles your marks against partner confirmations. No points wallet, no redemption.</p>
+              <p className="text-sm text-label-2">Card used is what you tell PFLAY; no card data is stored. PFLAY reconciles your marks against partner confirmations. No points wallet, no redemption.</p>
               <div className="glass overflow-x-auto">
                 <table className="w-full min-w-[52rem] text-left">
                   <thead>
@@ -303,7 +303,7 @@ export default function Archive() {
               <div className="grid grid-cols-2 gap-px border border-line bg-separator lg:grid-cols-4">
                 <Fig label="Route" value={closeOut.route} small />
                 <Fig label="Spent vs estimate" value={euro(totals.spent)} sub={`${percent(totals.variance)} vs ${euro(estimate)} · from timeline`} color="var(--watch)" />
-                <Fig label="Aether fees" value={euro(closeOut.aetherFees)} />
+                <Fig label="PFLAY fees" value={euro(closeOut.pflayFees)} />
                 <Fig label="Delay cost" value={euro(closeOut.delayCost)} sub="value of time" color="var(--watch)" />
                 <Fig label="Incidents" value={String(totals.incidents.length + missing.length + missingMeds.length)}
                   sub={`cash ${euro(inc.cash)} · time ${euro(inc.time)} (${inc.timeMin} min) · ${openIncidents.length} open`} />

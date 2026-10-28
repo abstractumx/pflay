@@ -1,6 +1,6 @@
 # Architecture
 
-Aether is Apple-native and private by design: the user's personal travel record lives in their own iCloud, and Aether's backend handles only what must be shared or live. Clients sign in with Apple, read and write the timeline through CloudKit, and call the backend for status feeds, search, booking, the Stay Channel relay and push.
+PFLAY is Apple-native and private by design: the user's personal travel record lives in their own iCloud, and PFLAY's backend handles only what must be shared or live. Clients sign in with Apple, read and write the timeline through CloudKit, and call the backend for status feeds, search, booking, the Stay Channel relay and push.
 
 ## System overview
 
@@ -19,7 +19,7 @@ flowchart LR
     WK["WeatherKit"]
   end
 
-  subgraph Backend["Aether backend (FastAPI)"]
+  subgraph Backend["PFLAY backend (FastAPI)"]
     API["REST API /api/v1"]
     WORK["Workers\nstatus polling, email parsing, alerts"]
     PG[("Postgres\nnon-personal state")]
@@ -52,12 +52,12 @@ The arrow that matters: **clients write the timeline to CloudKit, not to the bac
 | Data | Store | Why |
 | --- | --- | --- |
 | Journey Timeline nodes, branches | CloudKit private DB | Personal record; syncs across the user's devices |
-| Documents (passport, visas, insurance) | CloudKit private DB, end-to-end encrypted | Sensitive; Aether never needs it server-side |
+| Documents (passport, visas, insurance) | CloudKit private DB, end-to-end encrypted | Sensitive; PFLAY never needs it server-side |
 | Notes, encounters, events, expenses, pack inventory, declared sections | CloudKit private DB | Personal |
 | Photos and videos attached to nodes | CloudKit private DB (`CKAsset`) | Personal; today in-memory object URLs only, nothing uploaded |
 | Live flight, rail, weather, bag status | Backend (Postgres + Redis cache) | Polled from providers, shared across users on the same flight |
-| Search results, checkout sessions, bookings with their travellers | Backend | Partner integrations, webhooks and postbacks run server-side ([ADR 0006](../adr/0006-bookings-stored-server-side.md)). Payment never reaches Aether: it stays in the partner's checkout |
-| Stay Channel messages | Backend relay | Two parties (guest and property); end-to-end encrypted between Aether apps |
+| Search results, checkout sessions, bookings with their travellers | Backend | Partner integrations, webhooks and postbacks run server-side ([ADR 0006](../adr/0006-bookings-stored-server-side.md)). Payment never reaches PFLAY: it stays in the partner's checkout |
+| Stay Channel messages | Backend relay | Two parties (guest and property); end-to-end encrypted between PFLAY apps |
 | Push tokens, alert throttling | Backend | Needed to send APNs and Live Activity updates |
 | Company records (Business sector: plan, branches, assets, contracts, budgets, Business Journey) | Undecided; in memory today | Shared by a team, so neither the private database nor the booking exception fits; needs an ADR (see [status-and-roadmap.md](status-and-roadmap.md#open-technical-questions)) |
 
@@ -81,7 +81,7 @@ The web app is ahead: it has the shared store, the git-tree Journey Timeline wit
 
 ## Backend
 
-Python / FastAPI with Postgres and Redis, run locally through Docker ([ADR 0003](../adr/0003-backend-stack.md)). The first slice runs: search and booking. `POST /v1/search` fans out to every partner of a category (sandbox partners for every mode, Duffel, Ticketmaster, Uber, Lyft, the Amtrak timetable) and merges their offers; hotels have their own merged search (`POST /v1/hotels/search`, [ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)); trains search by station id from the station directory; `POST /v1/checkout` returns the partner's checkout URL (payment never reaches Aether); bookings come back through `POST /v1/webhooks/{partner}` (signature checked, replays ignored), affiliate postbacks (`/v1/postbacks/{partner}`, rides and rentals), the partner's status API on return, a reconcile loop, or manual confirmation for deep-link partners; all of them go through `record()` in `domains/booking/service.py`. Settings default to SQLite and an in-memory cache; Postgres and Redis take over through `DATABASE_URL` / `REDIS_URL` (`infra/docker/compose.yml`). Dev auth is an `X-Dev-User` header until Sign in with Apple is wired. The OpenAPI contract is exported to `shared/api-contracts/openapi.json`. Details in [status-and-roadmap.md](status-and-roadmap.md#backend-backend--search-and-booking).
+Python / FastAPI with Postgres and Redis, run locally through Docker ([ADR 0003](../adr/0003-backend-stack.md)). The first slice runs: search and booking. `POST /v1/search` fans out to every partner of a category (sandbox partners for every mode, Duffel, Ticketmaster, Uber, Lyft, the Amtrak timetable) and merges their offers; hotels have their own merged search (`POST /v1/hotels/search`, [ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)); trains search by station id from the station directory; `POST /v1/checkout` returns the partner's checkout URL (payment never reaches PFLAY); bookings come back through `POST /v1/webhooks/{partner}` (signature checked, replays ignored), affiliate postbacks (`/v1/postbacks/{partner}`, rides and rentals), the partner's status API on return, a reconcile loop, or manual confirmation for deep-link partners; all of them go through `record()` in `domains/booking/service.py`. Settings default to SQLite and an in-memory cache; Postgres and Redis take over through `DATABASE_URL` / `REDIS_URL` (`infra/docker/compose.yml`). Dev auth is an `X-Dev-User` header until Sign in with Apple is wired. The OpenAPI contract is exported to `shared/api-contracts/openapi.json`. Details in [status-and-roadmap.md](status-and-roadmap.md#backend-backend--search-and-booking).
 
 ```
 backend/app/
@@ -107,7 +107,7 @@ backend/app/
 | `stations` | Station directory for train search (Trainline EU, ODbL; Amtrak GTFS) and missing-station requests | V1 (running) |
 | `art` | Gallery venues near the stay for Services → Art | V1 (running, sandbox) |
 | `sandbox` | Stand-in checkout and manage pages for sandbox partners, sending signed webhooks or postbacks | Dev |
-| `booking` | Hand-off to the partner's checkout (hosted, deep link or affiliate; payment and card data stay with the partner), bookings returned by webhook, postback, status API or manual confirmation; Aether's fee only as the partner reports it | V1 (running) |
+| `booking` | Hand-off to the partner's checkout (hosted, deep link or affiliate; payment and card data stay with the partner), bookings returned by webhook, postback, status API or manual confirmation; PFLAY's fee only as the partner reports it | V1 (running) |
 | `stay_channel` | Guest ↔ property relay, routing, escalation | V1 |
 | `wallet` | Pass generation and updates | V1 |
 | `debrief`, `insights`, `atlas` | Post-trip report, analytics, Travel Atlas | V1 |
@@ -140,8 +140,8 @@ The client, not the server, writes the timeline node, so personal history stays 
 ## AI agents
 
 Two teams of Claude Code subagents work in the repository ([ADR 0010](../adr/0010-ai-agent-team.md),
-[agents/README.md](../../agents/README.md)). Engineering agents (`aether-web`, `aether-backend`, `aether-ios`,
-`aether-docs`, `aether-reviewer`) change code. Business agents (`biz-coordinator` plus one per function) run the
+[agents/README.md](../../agents/README.md)). Engineering agents (`pflay-web`, `pflay-backend`, `pflay-ios`,
+`pflay-docs`, `pflay-reviewer`) change code. Business agents (`biz-coordinator` plus one per function) run the
 Business machine's processes: they read the machine through `agents/machine.mjs` (which loads `apps/web/src/lib/matrix.ts`
 and `lib/ops/design` directly), use the know-how in `agents/knowledge/business`, draft into `agents/out/` (git-ignored)
 and end each run with the Business Journey entries for the owner to record; nothing they do reaches the app or the
@@ -158,13 +158,16 @@ decision batch into `/business/triage`, which checks it and records it on confir
 | [0002](../adr/0002-icloud-data-residency.md) | Personal data in the user's CloudKit private DB; Sign in with Apple only |
 | [0003](../adr/0003-backend-stack.md) | Backend in Python / FastAPI with Postgres and Redis |
 | [0004](../adr/0004-journey-timeline-single-record.md) | The Journey Timeline is the single record every screen derives from |
-| [0006](../adr/0006-bookings-stored-server-side.md) | Bookings, travellers included, are stored on Aether's server; payment stays with the partner |
-| [0007](../adr/0007-hotel-search-merge-and-stay-data.md) | Hotel search merges the same property across partners; hotel bookings keep no guest names; photos that may not be hotlinked are served from Aether's copy |
+| [0006](../adr/0006-bookings-stored-server-side.md) | Bookings, travellers included, are stored on PFLAY's server; payment stays with the partner |
+| [0007](../adr/0007-hotel-search-merge-and-stay-data.md) | Hotel search merges the same property across partners; hotel bookings keep no guest names; photos that may not be hotlinked are served from PFLAY's copy |
 | [0008](../adr/0008-business-operations-library-and-wheel.md) | Business operations library (processes, templates, tools, registers, articles per function) is static content read on the server (`lib/ops/catalog.ts`); process state, runs and reviews are Business Journey entries the matrix, operations journal and operating wheel derive from. Library part amended by 0009 |
 | [0009](../adr/0009-agent-knowledge-outside-the-app.md) | The Business machine holds structure and state only: designed processes (117 at the decision, 163 today) filling every function × operation cell, one seven-stage wheel ending in Archive; the imported library and tools moved out of the app to `agents/knowledge` for the function agents |
 | [0010](../adr/0010-ai-agent-team.md) | AI agent team as Claude Code subagents: engineering agents change code; business agents (coordinator + one per function) prepare, draft and compute while the owner records; roles, skills and project memory under `.claude/`, organisation under `agents/` |
 | [0011](../adr/0011-overdue-triage-and-agent-decision-batches.md) | Overdue triage (`/business/triage`): reschedule, reassign and escalate are Business Journey entries held until the next finished run, on one escalation ladder; `biz-coordinator` decides the whole queue in one batch that the owner checks and records |
 | [0012](../adr/0012-live-event-flow-between-processes.md) | Live event flow: closing a run fires its `emits` and the `raises` picked (or `deviation.logged`), starting a run of every listening process at the right branch, one hop per run; every event is sent and received, external or an outcome (`check:ops`) |
 | [0013](../adr/0013-wallet-portfolios-per-branch.md) | Wallet portfolios: Personal (personal data, CloudKit) plus one per branch (company data); passes derived from the timeline; a move charges spend to that branch via `JourneyNode.chargeTo`, read by `companySpendFor` for every budget figure; no money held, no card numbers |
+| [0014](../adr/0014-agents-do-the-work-one-human-approves.md) | Agents do the work, one named human approves: step modes (`lib/ops/modes.ts`), approval requests on the Business Journey, `/business/approvals`, agent runs that close themselves; `ops-approval` and one skill per operation for the agents |
+| [0015](../adr/0015-kpi-measurement-live-or-labelled-sample.md) | KPI catalogue and measurement (`lib/kpis.ts`): 337 KPIs defined, 18 live from records, the rest labelled sample until a source is connected; KPI dashboard `/business/kpis` |
+| [0016](../adr/0016-sphere-map-three-js.md) | Sphere map (`/business/map`): three.js scene loaded in the browser only; the graph is plain data in `lib/ops/graph.ts` (processes on a shell, event-wiring dependencies, branches on an inner globe), relations computed for the selection from the live journal |
 
 Last reviewed: 2026-10-08

@@ -98,7 +98,7 @@ class DuffelPartner(Partner):
         meta = order.get("metadata") or {}
         return PartnerBooking(
             partner_ref=order["id"], confirmation_code=order.get("booking_reference"),
-            session_ref=meta.get("aether_session") or meta.get("reference") or order.get("links_session_reference"),
+            session_ref=meta.get("pflay_session") or meta.get("reference") or order.get("links_session_reference"),
             status=status or ("cancelled" if order.get("cancelled_at") else "confirmed"), mode="flights",
             title=f"{order['owner']['name']} · {out['origin']['iata_code']} → {out['destination']['iata_code']}",
             start=_local(segs[0]["departing_at"]), end=_local(segs[-1]["arriving_at"]),

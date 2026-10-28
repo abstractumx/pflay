@@ -1,5 +1,5 @@
 // Declared sections of the pack inventory. Spec: product doc §5.13.
-// Aether stores the declaration only: it does not diagnose, suggest doses, issue permits, clear security or handle weapons.
+// PFLAY stores the declaration only: it does not diagnose, suggest doses, issue permits, clear security or handle weapons.
 
 export type SectionId = "medical" | "kids" | "pets" | "weapons";
 export type Review = "unreviewed" | "reviewed" | "none"; // "none" = nothing to declare, reviewed
@@ -16,7 +16,7 @@ export interface Medication {
 }
 
 export const medicalProfile = {
-  traveler: "Alex Moretti",
+  traveler: "Sebastiano Moretti",
   conditions: "Stored by user: none",
   allergies: "Penicillin · tree nuts",
   bloodType: "A+",
@@ -33,7 +33,7 @@ export const medicalDevices: { name: string; note: string }[] = [];
 export const exampleChild = {
   name: "Sofia Moretti", age: 6, documentExpiry: "Passport · 2028-05", seat: "4B, next to guardian",
   gear: "Booster car seat · checked", food: "Snacks in personal item", medications: "None delegated",
-  guardian: "Alex Moretti", pickup: "Elena Rossi authorized", letter: "Consent letter attached", umnr: "No (from booking)",
+  guardian: "Sebastiano Moretti", pickup: "Elena Rossi authorized", letter: "Consent letter attached", umnr: "No (from booking)",
 };
 
 export const examplePet = {

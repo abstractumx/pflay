@@ -216,7 +216,7 @@ function OtherApps() {
   return (
     <section className="space-y-2">
       <SectionLabel>Your other dating apps</SectionLabel>
-      <p className="text-sm text-label-2">Aether doesn&apos;t read or merge other apps: none of them shares profiles or matches with third parties. Open them from here, set for your trip.</p>
+      <p className="text-sm text-label-2">PFLAY doesn&apos;t read or merge other apps: none of them shares profiles or matches with third parties. Open them from here, set for your trip.</p>
       <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {otherApps.map((a) => (
           <li key={a.name}>

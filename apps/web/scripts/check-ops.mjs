@@ -1,6 +1,7 @@
 // Structural checks for the Business operating model: every function × operation cell has a process, every process
 // has its card, at least 2 KPIs and at least 4 role-assigned steps, every function and operation KPI is measured by a
-// process, every process is wired into the event flow, step links resolve, every process has an owner at every branch.
+// process, every process is wired into the event flow, step links resolve, every process has an owner at every branch,
+// and every KPI has a definition (unit, direction, target) and reads a value.
 // Run: npm run check:ops (uses jiti, already installed with the Tailwind toolchain, to load TypeScript).
 import { createJiti } from "jiti";
 import { fileURLToPath } from "node:url";
@@ -41,6 +42,28 @@ check("every event heard is sent or external", [...heard].filter((e) => !said.ha
 check("every event sent starts a process or is an outcome", [...said].filter((e) => !heard.has(e) && !c.outcomes[e]));
 check("every event has a label", [...said, ...heard].filter((e) => !c.eventLabel[e]));
 check("an owner at every branch", companyBranches.flatMap((b) => P.filter((p) => !m.ownerAt(b.id, p, m.sampleStateAt(b.id, p.id))).map((p) => `${b.id}:${p.id}`)));
+
+// Step modes (ADR 0014): money and signatures always need two people; every step that is not pure agent work names
+// real people at every branch.
+const M = await jiti.import("@/lib/ops/modes.ts");
+const team = new Set([...(await jiti.import("@/lib/business.ts")).people.map((x) => x.name), ...companyBranches.map((b) => b.head)]);
+const allSteps = P.flatMap((p) => (steps[p.id] ?? []).map((st, i) => ({ p, st, i })));
+check("money and signature steps are two-person", allSteps.filter(({ st }) => /^(pay|settle|refund|sign(?! off)|transfer|wire)\b/i.test(st.title) && M.modeOf(st) !== "two-person").map(({ p, i }) => `${p.code}.${i + 1}`));
+check("every step has a mode", allSteps.filter(({ st }) => !M.stepModes.includes(M.modeOf(st))).map(({ p, i }) => `${p.code}.${i + 1}`));
+check("approvers are named people at every branch", companyBranches.flatMap((b) => allSteps.filter(({ p, st }) => {
+  const who = M.approversFor(st, p, b.id), mode = M.modeOf(st);
+  return mode !== "agent" && (who.length !== (mode === "two-person" ? 2 : 1) || who.some((n) => !team.has(n)) || new Set(who).size !== who.length);
+}).map(({ p, i }) => `${b.id}:${p.code}.${i + 1}`)));
+const tally = Object.fromEntries(M.stepModes.map((m) => [m, allSteps.filter(({ st }) => M.modeOf(st) === m).length]));
+console.log(`     modes: ${M.stepModes.map((m) => `${m} ${tally[m]}`).join(" · ")} of ${allSteps.length} steps`);
+
+// KPIs (lib/kpis.ts): every KPI named anywhere has a definition from the table or a naming rule (never the fallback)
+// and every KPI reads a value for the group.
+const K = await jiti.import("@/lib/kpis.ts");
+check("every KPI has a definition", K.kpiCatalog.filter((d) => d.rule === "fallback").map((d) => d.name));
+const ctx = { plan: [], contracts: [], assets: [], log: [], ops: m.opsView([]), business: null };
+check("every KPI reads a group value", K.kpiCatalog.filter((d) => d.source === "sample" && K.readKpi(d, ctx, null)?.value == null).map((d) => d.name));
+console.log(`     KPIs: ${K.kpiCatalog.length} defined · ${K.kpiCatalog.filter((d) => d.source === "live").length} live from records · ${K.kpiCatalog.filter((d) => d.source === "sample").length} sample`);
 
 if (failed) { console.log(`\n${failed} check(s) failed`); process.exit(1); }
 console.log("\nAll checks passed");

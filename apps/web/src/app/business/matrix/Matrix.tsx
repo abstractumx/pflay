@@ -240,7 +240,7 @@ function Detail({ branch, sel, ov, onState, onProc, onBranch }: {
   return (
     <section className="space-y-2" aria-label="Processes">
       <SectionLabel code="02">{title} · {shown.length}</SectionLabel>
-      {op && <p className="font-mono text-[11px] uppercase text-label-3">{op.scope} operation · KPIs: {op.kpis.join(" · ")}</p>}
+      {op && <p className="font-mono text-[11px] uppercase text-label-3">{op.scope} operation · KPIs: {op.kpis.map((k) => k.replace(/^KPI-\d+ /, "")).join(" · ")} · <Link href="/business/kpis" className="text-live hover:underline">values on the KPI dashboard</Link></p>}
       {sel.fn && !sel.op && <p className="font-mono text-[11px] uppercase text-label-3">{functionOf(sel.fn).tier} function · {functionOf(sel.fn).does}</p>}
       <ul className="glass divide-y divide-separator">
         {shown.length === 0 && <li className="px-3 py-3 text-sm text-label-3">{open ? "No gaps or partial processes here." : "No process in this cell."}</li>}

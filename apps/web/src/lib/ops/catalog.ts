@@ -13,7 +13,7 @@ export const stepCounts = (): Record<string, number> => Object.fromEntries(desig
 
 export interface StepLink { href: string; label: string }
 
-// The Aether screen a step works in, if any.
+// The PFLAY screen a step works in, if any.
 export function stepLink(s: ProcessStep): StepLink | null {
   if (!s.href) return null;
   const proc = s.href.match(/^\/business\/processes\/([\w-]+)/);

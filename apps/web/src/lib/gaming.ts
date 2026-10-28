@@ -1,5 +1,5 @@
 // Adults-only gaming (Services sector): casinos, sports betting, lottery. Sample data.
-// Aether never takes bets or links to operators: it checks the legal age, keeps a budget and logs sessions.
+// PFLAY never takes bets or links to operators: it checks the legal age, keeps a budget and logs sessions.
 import { places, sched } from "@/lib/schedule";
 
 export const legalAge = {

@@ -6,12 +6,12 @@ Builds on: [0009](0009-agent-knowledge-outside-the-app.md) (agent knowledge outs
 
 ## Context
 0009 left "function agents with their own skills, assigned later" to run the Business machine on the owner's
-know-how in `agents/knowledge`. The owner also wants the work of building Aether organised into agents with clear
+know-how in `agents/knowledge`. The owner also wants the work of building PFLAY organised into agents with clear
 roles. Agents need a role, skills, a memory and rules, kept in step with the machine (10 functions, 117 processes)
 without copying it. No API exposes the Business machine yet: its state lives in the browser on sample data.
 
 ## Decision
-- Two teams. **Engineering** (`aether-web`, `aether-backend`, `aether-ios`, `aether-docs`, `aether-reviewer`) changes
+- Two teams. **Engineering** (`pflay-web`, `pflay-backend`, `pflay-ios`, `pflay-docs`, `pflay-reviewer`) changes
   code. **Business** (`biz-coordinator` plus one agent per function: `biz-governance`, `biz-strategy`, `biz-finance`,
   `biz-risk`, `biz-technology`, `biz-rnd`, `biz-sales`, `biz-people`, `biz-legal`, `biz-operations`) runs processes
   and never changes app code.

@@ -65,7 +65,7 @@ export default function Declarations() {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {/* Medical */}
         <Block icon={<HeartPulse size={15} />} id="medical" review={review.medical} onMark={mark}
-          note="Aether stores what you enter. It does not diagnose or suggest doses.">
+          note="PFLAY stores what you enter. It does not diagnose or suggest doses.">
           <Fields rows={[
             ["Traveler", medicalProfile.traveler], ["Conditions", medicalProfile.conditions],
             ["Allergies", medicalProfile.allergies], ["Blood type", medicalProfile.bloodType],
@@ -100,7 +100,7 @@ export default function Declarations() {
         {/* Kids */}
         <Block icon={<Baby size={15} />} id="kids" review={review.kids} onMark={mark} empty={!child} addLabel="Add child"
           onAdd={() => { setChild(true); mark("kids", "unreviewed"); }} onRemove={() => { setChild(false); mark("kids", "none"); }}
-          note="Unaccompanied-minor rules stay with the airline. Aether only shows whether the booking says UMNR.">
+          note="Unaccompanied-minor rules stay with the airline. PFLAY only shows whether the booking says UMNR.">
           <Fields rows={[
             ["Name · age", `${exampleChild.name} · ${exampleChild.age}`], ["Document", exampleChild.documentExpiry],
             ["Seat or bassinet", exampleChild.seat], ["Stroller or car seat", exampleChild.gear],
@@ -113,7 +113,7 @@ export default function Declarations() {
         {/* Pets */}
         <Block icon={<PawPrint size={15} />} id="pets" review={review.pets} onMark={mark} empty={!pet} addLabel="Add pet"
           onAdd={() => { setPet(true); mark("pets", "unreviewed"); }} onRemove={() => { setPet(false); mark("pets", "none"); }}
-          note="Aether does not book the animal or guarantee acceptance.">
+          note="PFLAY does not book the animal or guarantee acceptance.">
           <Fields rows={[
             ["Name · species", `${examplePet.name} · ${examplePet.species}`], ["Breed · weight", `${examplePet.breed} · ${examplePet.weight}`],
             ["Microchip", examplePet.microchip], ["Vaccination", examplePet.vaccination],
@@ -135,7 +135,7 @@ export default function Declarations() {
         <Block icon={<ShieldAlert size={15} />} id="weapons" review={review.weapons} onMark={mark} empty={!weapon} addLabel="Declare an item you legally hold"
           onAdd={() => { setWeapon(true); setWeaponStatus("Declared"); mark("weapons", "unreviewed"); }}
           onRemove={() => { setWeapon(false); mark("weapons", "none"); }}
-          note="Declaration only, for items you already legally hold. Aether does not issue permits, clear security or handle the item. The Emergency line does not use this section; local police stay on the official number.">
+          note="Declaration only, for items you already legally hold. PFLAY does not issue permits, clear security or handle the item. The Emergency line does not use this section; local police stay on the official number.">
           <div className={weaponStatus === "Refused" ? "opacity-50" : ""}>
             <Fields rows={[
               ["Type", exampleWeapon.type], ["Make and serial", exampleWeapon.makeSerial],

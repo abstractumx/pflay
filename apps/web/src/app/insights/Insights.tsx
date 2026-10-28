@@ -22,7 +22,7 @@ const bucketMeta = {
   hotels: { label: "Hotels", color: "var(--info)" },
   activities: { label: "Activities", color: "#d4a373" },
   cash: { label: "In-trip cash", color: "#30b0c7" },
-  fees: { label: "Aether fees", color: "var(--label-3)" },
+  fees: { label: "PFLAY fees", color: "var(--label-3)" },
 } as const;
 
 const causeColor = { Carrier: "var(--delayed)", Connection: "var(--watch)", "Self-chosen": "var(--info)" } as const;
@@ -49,7 +49,7 @@ function InsightsIn({ type }: { type: Scope["type"] }) {
 
   const lines = ledger(nodes, pricing.rates, pricing.tripType, liveWait(mountedAt, now)).lines;
   const live = liveRecord({
-    nodes, lines, estimate, fees: closeOut.aetherFees, rewards: liveRewards, rates: pricing.rates, type: pricing.tripType,
+    nodes, lines, estimate, fees: closeOut.pflayFees, rewards: liveRewards, rates: pricing.rates, type: pricing.tripType,
     gaps: tripGaps.filter((g) => g.kind !== "overnight").map((g) => buffer(g)), archived,
   });
   const all: TripRecord[] = [live, ...history.map((t) => ({ ...t, live: false }))];
@@ -197,7 +197,7 @@ function Money({ x }: { x: X }) {
         <Card>
           <p className="hud-label text-label-2">Together · awareness only</p>
           <p className="num text-2xl text-label-2">{euro(m.cash + x.time.cost)}</p>
-          <p className="font-mono text-[11px] text-label-3">Aether never bills the time cost</p>
+          <p className="font-mono text-[11px] text-label-3">PFLAY never bills the time cost</p>
         </Card>
       </div>
 
@@ -318,7 +318,7 @@ function Recovery({ x }: { x: X }) {
               </li>
             ))}
           </ul>
-          <p className="font-mono text-[11px] text-label-3">Aether prepares the claim pack; the airline, insurer or card portal decides and pays.</p>
+          <p className="font-mono text-[11px] text-label-3">PFLAY prepares the claim pack; the airline, insurer or card portal decides and pays.</p>
         </Card>
 
         <Card className="space-y-3">

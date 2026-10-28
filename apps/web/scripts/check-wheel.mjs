@@ -102,8 +102,52 @@ const bad = T.parseDecisions(JSON.stringify([
 check("every bad decision is refused with a reason", bad.ok.length === 0 && bad.errors.length === 7 ? [] : [`${bad.ok.length} accepted, ${bad.errors.length} refused`]);
 check("not JSON is refused", T.parseDecisions("hello").errors.length === 1 ? [] : ["accepted"]);
 
+// Approvals (ADR 0014): a request waits until every approver has approved; a rejection clears it; closing the run
+// clears what is left.
+const ap = [...seed]; const pr = m.processOf("fin-invoice");
+entry(ap, "nyc", pr, { event: "run-start", runId: "ar1", agent: "biz-finance", stepCount: 4 });
+entry(ap, "nyc", pr, { event: "approval-request", runId: "ar1", step: 1, approval: { id: "q1", mode: "two-person", approvers: ["Daniel Okafor", "Luca Bianchi"], agent: "biz-finance" } });
+entry(ap, "nyc", pr, { event: "approval-request", runId: "ar1", step: 2, approval: { id: "q2", mode: "approve", approvers: ["Daniel Okafor"], agent: "biz-finance" } });
+const a0 = m.opsView(ap);
+entry(ap, "nyc", pr, { event: "approval", approval: { id: "q1", mode: "two-person", approvers: ["Daniel Okafor", "Luca Bianchi"], agent: "biz-finance", by: "Daniel Okafor", ok: true } });
+const a1 = m.opsView(ap);
+entry(ap, "nyc", pr, { event: "approval", approval: { id: "q1", mode: "two-person", approvers: ["Daniel Okafor", "Luca Bianchi"], agent: "biz-finance", by: "Luca Bianchi", ok: true } });
+entry(ap, "nyc", pr, { event: "approval", approval: { id: "q2", mode: "approve", approvers: ["Daniel Okafor"], agent: "biz-finance", by: "Daniel Okafor", ok: false } });
+const a2 = m.opsView(ap);
+check("two requests wait after an agent run", a0.pending.size === 2 ? [] : [`${a0.pending.size}`]);
+check("two-person waits for the second approver", a1.pending.has("q1") && a1.pending.get("q1").approvedBy.join() === "Daniel Okafor" ? [] : ["q1"]);
+check("both approvals clear it; a rejection clears it too", a2.pending.size === 0 ? [] : [...a2.pending.keys()]);
+entry(ap, "nyc", pr, { event: "approval-request", runId: "ar1", step: 2, approval: { id: "q3", mode: "approve", approvers: ["Daniel Okafor"], agent: "biz-finance" } });
+entry(ap, "nyc", pr, { event: "run-done", runId: "ar1" });
+check("closing the run clears its open requests", m.opsView(ap).pending.size === 0 ? [] : ["q3"]);
+
 // The triage screen exists.
 check("triage page exists", existsSync(path.join(src, "app/business/triage/page.tsx")) ? [] : ["missing"]);
+check("desk page exists", existsSync(path.join(src, "app/business/desk/page.tsx")) ? [] : ["missing"]);
+
+// Sphere map graph (ADR 0016): every process, branch and person is a node; the dependencies are exactly the event
+// wiring; no edge points at a missing node; processes sit on the shell, branches at their coordinates on the core.
+const Gm = await jiti.import("@/lib/ops/graph.ts");
+const { subscribers } = await jiti.import("@/lib/ops/design/chain.ts");
+const g = Gm.buildGraph([{ id: "biz-finance", fn: "fin" }]);
+const expected = P.reduce((s, p) => s + (p.emits ?? []).reduce((k, e) => k + subscribers(e).filter((q) => q.id !== p.id).length, 0), 0);
+check("map: a node for every process, branch and person", [
+  ...P.filter((p) => !g.byId.has(Gm.pid(p.id))).map((p) => p.id), ...branches.filter((b) => !g.byId.has(Gm.bid(b.id))).map((b) => b.id),
+  ...B.people.filter((x) => !g.byId.has(Gm.hid(x.name))).map((x) => x.name)]);
+check("map: dependencies match the event wiring", g.depends.length === expected ? [] : [`${g.depends.length} ≠ ${expected}`]);
+check("map: no edge to a missing node", g.depends.filter((e) => !g.byId.has(e.s) || !g.byId.has(e.t)).map((e) => `${e.s}→${e.t}`));
+const shell = g.nodes.filter((n) => n.kind === "process");
+check("map: processes on the shell, one place each", [
+  ...shell.filter((n) => Math.abs(Math.hypot(...n.pos) - Gm.SHELL) > 1e-6).map((n) => n.id),
+  ...(new Set(shell.map((n) => n.pos.map((x) => x.toFixed(4)).join())).size === shell.length ? [] : ["overlap"])]);
+check("map: branches at their coordinates on the core", branches.filter((b) => {
+  const n = g.byId.get(Gm.bid(b.id)), v = Gm.lonLatToVec(b.lonLat, Gm.CORE);
+  return !n || Math.hypot(n.pos[0] - v[0], n.pos[1] - v[1], n.pos[2] - v[2]) > 1e-9;
+}).map((b) => b.id));
+const relP = Gm.relationsOf("p:fin-invoice", view0, {}, [{ id: "biz-finance", fn: "fin" }]);
+check("map: a process relates to its branches, owners and agent", ["branch", "owner", "agent"].filter((k) => !relP.some((e) => e.kind === k)));
+check("map: the same graph object for the same roster (a new one would rebuild the scene)", Gm.graphFor([{ id: "biz-finance", fn: "fin" }]) === Gm.graphFor([{ id: "biz-finance", fn: "fin" }]) ? [] : ["new object"]);
+check("map page exists", existsSync(path.join(src, "app/business/map/page.tsx")) ? [] : ["missing"]);
 
 if (failed) { console.log(`\n${failed} check(s) failed`); process.exit(1); }
 console.log("\nAll checks passed");

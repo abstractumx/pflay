@@ -347,7 +347,7 @@ export default function Profile() {
       <Section id="privacy" code="07" title="Privacy">
         <div className="glass divide-y divide-separator">
           <Toggle label="Personalization on device only" checked={onDevice} onChange={setOnDevice} />
-          <Line label="Incident and cost data" hint="Never stored on Aether servers">
+          <Line label="Incident and cost data" hint="Never stored on PFLAY servers">
             <span className="hud-label inline-flex items-center gap-1 text-on-time"><ShieldCheck size={12} aria-hidden /> iCloud private DB</span>
           </Line>
           <div className="flex flex-wrap items-center gap-3 px-4 py-3">

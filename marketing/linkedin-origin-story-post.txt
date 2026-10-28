@@ -1,7 +1,7 @@
 LINKEDIN POST · THE ORIGIN STORY (24 HOURS AFTER A LONG TRIP)
 =============================================================
 
-A personal post: why Aether exists, how the front end was built in 24 hours, a call for
+A personal post: why PFLAY exists, how the front end was built in 24 hours, a call for
 feedback, a demo for anyone curious, and the plan for the Apple apps.
 
 Fill in the [placeholders] with real details from your trip: real moments beat general
@@ -23,7 +23,7 @@ Every app I used stopped at the booking. None of them told me what was happening
 
 So when I landed, I started building the app I wanted on that trip.
 
-24 hours later, the front end of Aether is up:
+24 hours later, the front end of PFLAY is up:
 → a Command Center that runs the trip live: flight, gate, countdown, the next thing to do
 → a timeline where every deviation from the plan is logged with its time and its cost
 → an incident log: what it cost, who pays, what it breaks next
@@ -46,7 +46,7 @@ SHORT VERSION (about 520 characters)
 
 After a long trip ([number] flights, [number] days), I realised every travel app stops at the booking. Nobody runs the trip itself.
 
-So I built the front end of Aether in 24 hours: a live Command Center, a timeline of every delay and its cost, and one search for flights, hotels, trains, cars and rides.
+So I built the front end of PFLAY in 24 hours: a live Command Center, a timeline of every delay and its cost, and one search for flights, hotels, trains, cars and rides.
 
 It's a first version on sample data. I'd love your feedback.
 
@@ -73,5 +73,5 @@ REPLY TO PEOPLE WHO COMMENT "DEMO"
 ------------------------------------------------------------------
 
 Thanks [name]! Happy to show you. It's a 15-minute walkthrough of the web app: a sample
-Milan → New York trip from the airport to the hotel, including a delay and how Aether logs it.
+Milan → New York trip from the airport to the hotel, including a delay and how PFLAY logs it.
 Does [day] at [time] work, or would you like a short screen recording instead?

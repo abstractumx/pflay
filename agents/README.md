@@ -1,8 +1,8 @@
 # Agents
 
-Aether has two teams of AI agents, all running as Claude Code subagents in this repository today:
+PFLAY has two teams of AI agents, all running as Claude Code subagents in this repository today:
 
-- **Engineering** builds Aether itself (web, backend, iOS, docs, review) and tracks its delivery (PMO). They change
+- **Engineering** builds PFLAY itself (web, backend, iOS, docs, review) and tracks its delivery (PMO). They change
   code; the PMO agent changes only `PMO/` and commits each finished implementation.
 - **Business** runs the Business machine (Business sector, spec §5.17): one agent per function plus a coordinator.
   They read the machine and the owner's know-how, plan and prepare process runs, draft documents and compute
@@ -36,12 +36,12 @@ agents/                          the organisation (this folder; not part of the 
 
 | Agent | Role | Scope | Skills |
 | --- | --- | --- | --- |
-| `aether-web` | Web engineer | `apps/web` (Next.js 16) and the Business machine's design | guardrails, verify-web, ops-design, docs-sync |
-| `aether-backend` | Backend engineer | `backend/`, `shared/api-contracts`, `infra/` | guardrails, verify-backend, docs-sync |
-| `aether-ios` | iOS engineer | `apps/ios` (SwiftUI) | guardrails, verify-ios, docs-sync |
-| `aether-docs` | Documentation keeper | `docs/`, `CLAUDE.md`, READMEs | docs-sync, guardrails |
-| `aether-reviewer` | Reviewer and rules guard (read-only) | every diff | guardrails, verify-web, verify-backend, verify-ios |
-| `aether-pmo` | Project manager (PMO) | `PMO/` pipeline and status log, local commit of each implementation | pmo-update, guardrails |
+| `pflay-web` | Web engineer | `apps/web` (Next.js 16) and the Business machine's design | guardrails, verify-web, ops-design, docs-sync |
+| `pflay-backend` | Backend engineer | `backend/`, `shared/api-contracts`, `infra/` | guardrails, verify-backend, docs-sync |
+| `pflay-ios` | iOS engineer | `apps/ios` (SwiftUI) | guardrails, verify-ios, docs-sync |
+| `pflay-docs` | Documentation keeper | `docs/`, `CLAUDE.md`, READMEs | docs-sync, guardrails |
+| `pflay-reviewer` | Reviewer and rules guard (read-only) | every diff | guardrails, verify-web, verify-backend, verify-ios |
+| `pflay-pmo` | Project manager (PMO) | `PMO/` pipeline and status log, local commit of each implementation | pmo-update, guardrails |
 
 ### Business
 
@@ -59,7 +59,7 @@ agents/                          the organisation (this folder; not part of the 
 | `biz-legal` | F8 Tax & Legal | TAX-01…11 | Legal counsel, Finance lead |
 | `biz-operations` | F9 Operations | OPS-01…16 | Head of HQ · COO, Operations |
 
-Process counts come from the machine (`node agents/machine.mjs functions`); 133 in total today.
+Process counts come from the machine (`node agents/machine.mjs functions`); 163 in total today.
 
 ### Skills
 
@@ -72,22 +72,26 @@ Process counts come from the machine (`node agents/machine.mjs functions`); 133 
 | `ops-handoff` | Hand work along the event wiring to the next agent | all business agents |
 | `ops-monthly-review` | GOV-04 pack: wheel, gaps, overdue, deviations, actions | coordinator, governance |
 | `ops-triage` | Decide every overdue run in one pass along the escalation ladder; one batch for `/business/triage` | coordinator |
-| `aether-guardrails` | The non-negotiable rules as a checklist | all engineering agents |
-| `aether-docs-sync` | Which docs a change updates, CHANGELOG, Last reviewed | web, backend, iOS, docs |
-| `aether-verify-web` / `-backend` / `-ios` | Checks and a look at the result per part | the matching engineer, reviewer |
-| `aether-ops-design` | Add or change a process card and its steps | web |
-| `aether-pmo-update` | Close out an implementation: move its PMO item, log the status, commit it locally | PMO |
+| `ops-approval` | Do the agent steps; one approval package per approve / two-person step for the named person; never pay, sign, file or send | all business agents |
+| `op-adm` · `op-fmg` · `op-del` · `op-its` · `op-sal` · `op-sup` · `op-prt` | One per operation: what it covers, what to prepare, what goes to a person, controls, KPIs | function agents with processes in that operation |
+| `pflay-guardrails` | The non-negotiable rules as a checklist | all engineering agents |
+| `pflay-docs-sync` | Which docs a change updates, CHANGELOG, Last reviewed | web, backend, iOS, docs |
+| `pflay-verify-web` / `-backend` / `-ios` | Checks and a look at the result per part | the matching engineer, reviewer |
+| `pflay-ops-design` | Add or change a process card and its steps | web |
+| `pflay-pmo-update` | Close out an implementation: move its PMO item, log the status, commit it locally | PMO |
 
 ## Using them
 
 In Claude Code, name the agent: "use `biz-finance` to prepare FIN-04 for the Milan milestone", "have
-`aether-reviewer` review my diff", or `@agent-biz-coordinator what is due this week?`. Skills load with the agent.
+`pflay-reviewer` review my diff", or `@agent-biz-coordinator what is due this week?`. Skills load with the agent.
 
 ```sh
 node agents/machine.mjs functions            # functions, process counts, agents
 node agents/machine.mjs process FIN-04       # a card and its steps
 node agents/machine.mjs events fin           # what starts Finance's processes and where its outputs go
 node agents/machine.mjs roles fin            # which role does which Finance step (the role map)
+node agents/machine.mjs modes FIN-04 nyc       # who does each step and who approves it at a branch (ADR 0014)
+node agents/machine.mjs processes --op fmg   # every process in one operation
 node agents/machine.mjs overdue [fn|branch]  # the triage queue by escalation level (--json for a batch input)
 node agents/knowledge/business/tools/run.mjs list
 node agents/check.mjs                        # after any change to agents, skills, memory or functions
@@ -108,5 +112,5 @@ Add or change an agent in `roster.json`, its role file in `.claude/agents/`, its
 `.claude/agent-memory/<id>/`, then run `node agents/check.mjs` and update this page, `CLAUDE.md` § AI agents and
 `docs/developers/status-and-roadmap.md` with a CHANGELOG line.
 
-Every implementation, by any engineering agent or the main session, ends with `aether-pmo-update`
+Every implementation, by any engineering agent or the main session, ends with `pflay-pmo-update`
 ([PMO/README.md](../PMO/README.md)).

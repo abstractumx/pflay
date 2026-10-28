@@ -2,7 +2,7 @@
 
 A hotel partner (booking site, hotel chain or bed bank) answers one search with its
 properties near a point, each with public content and the room offers it can sell for the
-dates. Aether merges the same property across partners (`app/domains/hotels/merge.py`),
+dates. PFLAY merges the same property across partners (`app/domains/hotels/merge.py`),
 and the user books one room offer at the partner that sells it: payment, deposit and guest
 data stay there. Our revenue is the partner's affiliate fee on the confirmed stay.
 """
@@ -47,7 +47,7 @@ class Photo(BaseModel):
     caption: str | None = None
     credit: str  # shown under the photo: "Photo: Expedia", "Photo: hotel website"
     # hotlink: the browser may load `url` directly. copy: the partner requires a hosted copy,
-    # so Aether serves it from its own photo store (`/v1/hotels/photos/{id}`).
+    # so PFLAY serves it from its own photo store (`/v1/hotels/photos/{id}`).
     hosting: Literal["hotlink", "copy"] = "hotlink"
 
 

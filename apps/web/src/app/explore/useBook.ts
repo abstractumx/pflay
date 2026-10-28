@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, ApiError, type Offer } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 
-// Hand-off to the partner. Aether never takes payment: hosted checkouts open in place; deep links and
+// Hand-off to the partner. PFLAY never takes payment: hosted checkouts open in place; deep links and
 // affiliate providers (Uber, SIXT…) open in a new tab while this tab waits on the return page for the booking.
 export function useBook(offer: Pick<Offer, "id" | "checkout">) {
   const router = useRouter();

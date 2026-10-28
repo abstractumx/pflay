@@ -25,7 +25,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Code of conduct and policies", "Operations"),
     s("First week and month", "Manager", "Role training, buddy, goals."),
     s("90-day check", "Manager"),
-    s("Payroll and benefits set up", "Operations", "", "href:/business/processes/hro-pay"),
+    s("Payroll and benefits set up", "Operations", "", "href:/business/processes/hro-pay mode:approve"),
   ],
   "hro-performance": [
     s("Set goals from the OKRs", "Manager", "", "href:/business/plan"),
@@ -41,7 +41,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
   ],
   "hro-offboard": [
     s("Notice and checklist", "Operations"),
-    s("Knowledge transfer", "Manager"),
+    s("Knowledge transfer", "Manager", "", "mode:human"),
     s("Assets back", "Operations", "", "href:/business/assets"),
     s("Access revoked", "IT lead", "", "href:/business/processes/tec-access"),
     s("Final pay", "Finance lead", "", "href:/business/processes/fin-payroll"),
@@ -61,8 +61,8 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Track actions to the next survey", "Operations", "", "href:/business/plan"),
   ],
   "hro-training": [
-    s("Update the training matrix", "Operations", "Safety, privacy, conduct, security per role and country."),
-    s("Assign trainings", "Operations", "", "href:/business/team"),
+    s("Update the training matrix", "Operations", "Safety, privacy, conduct, security per role and country.", "mode:agent"),
+    s("Assign trainings", "Operations", "", "href:/business/team mode:approve"),
     s("Chase overdue", "Manager"),
     s("Keep the records", "Operations"),
   ],
@@ -73,10 +73,10 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Publish the allocation", "Operations"),
   ],
   "hro-hris": [
-    s("Check records against payroll", "Operations", "", "href:/business/processes/hro-pay"),
+    s("Check records against payroll", "Operations", "", "href:/business/processes/hro-pay mode:agent"),
     s("Review who can see HR data", "IT lead"),
     s("Delete data past retention", "Operations", "", "href:/business/processes/tax-privacy"),
-    s("Sign off", "Operations"),
+    s("Sign off", "Operations", "", "mode:approve"),
   ],
   "hro-employer-brand": [
     s("Review the hiring plan", "Operations", "", "href:/business/processes/hro-workforce"),
@@ -87,7 +87,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
   "hro-helpdesk": [
     s("Receive and log requests", "Operations"),
     s("Answer or route", "Operations"),
-    s("Close and confirm", "Operations"),
+    s("Close and confirm", "Operations", "", "mode:agent"),
     s("Turn repeats into FAQ", "Operations"),
   ],
   "hro-travel": [
@@ -106,11 +106,11 @@ export const backSteps: Record<string, ProcessStep[]> = {
   ],
   "hro-comp-review": [
     s("Gather performance and market data", "Operations", "Reviews, market pay for each role and country.", "href:/business/processes/hro-performance"),
-    s("Analyse the pay gap", "Operations", "By gender and level, per branch."),
+    s("Analyse the pay gap", "Operations", "By gender and level, per branch.", "mode:agent"),
     s("Set the budget envelope", "Finance lead", "Fits the next year's budget.", "href:/business/budget"),
     s("Propose per person", "Manager", "Within the pay bands."),
     s("Approve", "Owner · CEO"),
-    s("Tell employees and update payroll", "Operations", "", "href:/business/processes/fin-payroll"),
+    s("Tell employees and update payroll", "Operations", "", "href:/business/processes/fin-payroll mode:human"),
   ],
   "hro-succession": [
     s("List key roles", "Owner · CEO", "Owner, branch heads, function owners, single points of failure.", "href:/business/team"),
@@ -122,8 +122,8 @@ export const backSteps: Record<string, ProcessStep[]> = {
 
   // ── Tax & Legal ──
   "tax-contracts": [
-    s("Pick the template", "Legal counsel", "Consulting, collaboration, NDA, terms of sale, supplier."),
-    s("Draft with the agreed terms", "Legal counsel"),
+    s("Pick the template", "Legal counsel", "Consulting, collaboration, NDA, terms of sale, supplier.", "mode:agent"),
+    s("Draft with the agreed terms", "Legal counsel", "", "mode:agent"),
     s("Review non-standard terms", "Legal counsel"),
     s("Sign", "Owner · CEO", "Digital signature."),
     s("Record dates and obligations", "Legal counsel", "Renewal, notice, payment terms.", "href:/business/contracts"),
@@ -163,10 +163,10 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Close and learn", "Legal counsel"),
   ],
   "tax-corporate": [
-    s("Receive the decision", "Legal counsel"),
+    s("Receive the decision", "Legal counsel", "", "mode:agent"),
     s("Prepare filings", "Legal counsel"),
     s("File with registries", "Accountant"),
-    s("Update the company file", "Legal counsel"),
+    s("Update the company file", "Legal counsel", "", "mode:agent"),
   ],
   "tax-sales-terms": [
     s("Review terms against law changes and disputes", "Legal counsel", "", "href:/business/processes/tax-disputes"),
@@ -175,7 +175,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Brief sales", "Sales lead"),
   ],
   "tax-travel-presence": [
-    s("Count days per country per traveller", "Legal counsel", "From completed and booked trips.", "href:/insights/atlas"),
+    s("Count days per country per traveller", "Legal counsel", "From completed and booked trips.", "href:/insights/atlas mode:agent"),
     s("Note what was done there", "Legal counsel", "Meetings, contracts signed, services delivered.", "href:/trips/journey"),
     s("Check thresholds", "Legal counsel", "Personal tax days, company presence, social security; confirmed with an adviser per country."),
     s("Get certificates before travel", "Operations", "Social security certificates (e.g. A1 in the EU) where needed.", "href:/business/processes/hro-mobility"),
@@ -219,7 +219,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
   ],
   "ops-service-accept": [
     s("Submit for acceptance", "Head of HQ · COO", "Against the acceptance criteria."),
-    s("Get the signed acceptance", "Account manager"),
+    s("Get the signed acceptance", "Account manager", "", "mode:approve"),
     s("Close out", "Head of HQ · COO", "Final margin, lessons, archive."),
     s("Ask for feedback", "Account manager", "", "href:/business/processes/mks-feedback"),
   ],
@@ -247,7 +247,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Pick and pack", "Operations"),
     s("Ship with tracking", "Operations"),
     s("Proof of delivery", "Operations"),
-    s("Tell Finance to invoice", "Operations", "", "href:/business/processes/fin-invoice"),
+    s("Tell Finance to invoice", "Operations", "", "href:/business/processes/fin-invoice mode:agent"),
   ],
   "ops-returns": [
     s("Check against the policy", "Operations"),
@@ -275,7 +275,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Review incidents", "Risk and compliance lead", "", "href:/business/processes/rsk-incidents"),
   ],
   "ops-supplier-review": [
-    s("Collect delivery, quality and spend data", "Operations"),
+    s("Collect delivery, quality and spend data", "Operations", "", "mode:agent"),
     s("Score suppliers", "Operations"),
     s("Meet the weakest", "Operations"),
     s("Agree improvement or exit", "Head of HQ · COO", "", "href:/business/contracts"),
@@ -295,7 +295,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
   "ops-feasibility": [
     s("Receive the draft scope from sales", "Sales lead", "", "href:/business/processes/mks-proposal"),
     s("Check capacity, stock and lead time", "Operations", "", "href:/business/processes/ops-capacity"),
-    s("Cost the delivery", "Operations"),
+    s("Cost the delivery", "Operations", "", "mode:agent"),
     s("Answer: feasible, feasible with conditions, or not", "Operations"),
   ],
   // ── Added: HR, tax & legal, operations ──
@@ -308,7 +308,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
   ],
   "hro-dei": [
     s("Collect anonymised workforce data", "Operations", "", "href:/business/team"),
-    s("Analyse hiring, pay and promotion", "Operations"),
+    s("Analyse hiring, pay and promotion", "Operations", "", "mode:agent"),
     s("Agree actions", "Owner · CEO"),
     s("Publish the report", "Owner · CEO"),
   ],
@@ -316,7 +316,7 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Update the skills matrix", "Operations", "", "href:/business/team"),
     s("Check certificates and expiry", "Operations"),
     s("Compare with project needs", "Operations", "", "href:/business/processes/hro-allocation"),
-    s("Request training", "Operations", "", "href:/business/processes/hro-training"),
+    s("Request training", "Operations", "", "href:/business/processes/hro-training mode:agent"),
   ],
   "hro-travel-programme": [
     s("Analyse settled trips and spend", "Operations", "Routes, hotels, fares vs policy.", "href:/trips/cost"),
@@ -331,10 +331,10 @@ export const backSteps: Record<string, ProcessStep[]> = {
     s("Archive the clearance", "Legal counsel"),
   ],
   "tax-employment": [
-    s("Pick the contract or termination template", "Legal counsel", "Per country and collective agreement."),
-    s("Check notices and protections", "Legal counsel"),
+    s("Pick the contract or termination template", "Legal counsel", "Per country and collective agreement.", "mode:agent"),
+    s("Check notices and protections", "Legal counsel", "", "mode:agent"),
     s("File with the labour office", "Legal counsel"),
-    s("Archive the signed documents", "Operations", "", "href:/business/team"),
+    s("Archive the signed documents", "Operations", "", "href:/business/team mode:agent"),
   ],
   "tax-leases": [
     s("Check the lease register", "Legal counsel", "Break, renewal and notice dates.", "href:/business/contracts"),

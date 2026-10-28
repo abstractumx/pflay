@@ -27,18 +27,19 @@ export const functions: BizFunction[] = [
   { id: "tax", code: "F8", name: "Tax & Legal", tier: "Enabling", does: "Tax filings, privacy, IP, contracts, disputes", kpis: ["Late filings", "Penalties", "Days to signature", "Open requests", "Cost of disputes"] },
 ];
 
-// Columns: operations, internal first, then client-facing. `kpis` are operation KPIs from the KPI library
-// (names only: no values are measured yet).
+// Columns: operations, internal first, then client-facing. `kpis` are the operation's six headline KPIs (KPI library
+// codes kept where they came from it), each measured by a process in that operation; values, targets and trends come
+// from lib/kpis.ts (live from the records where PFLAY holds the data, else labelled sample).
 export type Scope = "Internal" | "External";
 export interface Operation { id: string; code: string; name: string; scope: Scope; kpis: string[] }
 export const operations: Operation[] = [
-  { id: "adm", code: "ADM", name: "Administration", scope: "Internal", kpis: ["Process cycle time", "Policy acknowledgement rate"] },
-  { id: "fmg", code: "FMG", name: "Financial management", scope: "Internal", kpis: ["KPI-014 Cash burn rate", "KPI-103 Cash flow", "KPI-011 Operating margin"] },
-  { id: "del", code: "DEL", name: "Delivery and fulfilment", scope: "Internal", kpis: ["Milestones on time", "On-time delivery", "Change requests"] },
-  { id: "its", code: "ITS", name: "IT & security", scope: "Internal", kpis: ["Ticket resolution time", "Open vulnerabilities"] },
-  { id: "sal", code: "SAL", name: "Sales & marketing", scope: "External", kpis: ["KPI-004 CAC", "KPI-008 Conversion rate", "KPI-001 Revenue growth"] },
-  { id: "sup", code: "SUP", name: "Customer support", scope: "External", kpis: ["KPI-007 NPS", "KPI-006 Churn rate"] },
-  { id: "prt", code: "PRT", name: "Partnerships", scope: "External", kpis: ["Active partners", "Partner-sourced revenue"] },
+  { id: "adm", code: "ADM", name: "Administration", scope: "Internal", kpis: ["Process cycle time", "Policy acknowledgement rate", "Process coverage", "Overdue runs", "Findings open past due date", "Registers out of date"] },
+  { id: "fmg", code: "FMG", name: "Financial management", scope: "Internal", kpis: ["KPI-014 Cash burn rate", "KPI-103 Cash flow", "KPI-011 Operating margin", "Variance vs budget", "Forecast accuracy", "DSO"] },
+  { id: "del", code: "DEL", name: "Delivery and fulfilment", scope: "Internal", kpis: ["Milestones on time", "On-time delivery", "Change requests", "Utilisation", "Project margin", "Cost overrun"] },
+  { id: "its", code: "ITS", name: "IT & security", scope: "Internal", kpis: ["Ticket resolution time", "Open vulnerabilities", "Patch compliance", "Failed changes", "Recovery time achieved vs target", "Phishing test pass rate"] },
+  { id: "sal", code: "SAL", name: "Sales & marketing", scope: "External", kpis: ["KPI-004 CAC", "KPI-008 Conversion rate", "KPI-001 Revenue growth", "Approved deal margin", "Quotes below margin floor", "Share of revenue from new offers"] },
+  { id: "sup", code: "SUP", name: "Customer support", scope: "External", kpis: ["KPI-007 NPS", "KPI-006 Churn rate", "Complaints per 100 clients", "Days to resolution", "Uptime", "Key accounts retained"] },
+  { id: "prt", code: "PRT", name: "Partnerships", scope: "External", kpis: ["Active partners", "Partner-sourced revenue", "Critical vendors without review", "Vendors below service level", "Supplier code signed", "Number of partnerships"] },
 ];
 
 // Cells: designed processes, at least one per function × operation (steps live server-side). `central` = run once by HQ for every branch (a branch then
@@ -101,10 +102,13 @@ export const sampleStateAt = (branchId: string, procId: string): ProcState =>
 export interface OpsView {
   state: Map<string, ProcState>; lastRun: Map<string, string>; open: Map<string, OpEntry>; model: BusinessModel; archivedThrough: string | null;
   due: Map<string, string>; owner: Map<string, string>; escalated: Map<string, OpEntry>;
+  // Approvals waiting (ADR 0014): request id → the request and who has approved it so far.
+  pending: Map<string, { request: OpEntry; approvedBy: string[] }>;
 }
 export function opsView(log: OpEntry[]): OpsView {
   const state = new Map<string, ProcState>(), lastRun = new Map<string, string>(), open = new Map<string, OpEntry>();
   const due = new Map<string, string>(), owner = new Map<string, string>(), escalated = new Map<string, OpEntry>();
+  const pending = new Map<string, { request: OpEntry; approvedBy: string[] }>();
   let model: BusinessModel = "both", archivedThrough: string | null = null;
   for (const o of log) {
     if (o.event === "model" && o.model) model = o.model;
@@ -117,12 +121,22 @@ export function opsView(log: OpEntry[]): OpsView {
       open.delete(o.runId);
       if (!lastRun.has(k) || lastRun.get(k)! <= o.date) lastRun.set(k, o.date);
       due.delete(k); owner.delete(k); escalated.delete(k);
+      for (const [id, x] of pending) if (x.request.runId === o.runId) pending.delete(id);
+    }
+    if (o.event === "approval-request" && o.approval) pending.set(o.approval.id, { request: o, approvedBy: [] });
+    if (o.event === "approval" && o.approval) {
+      const x = pending.get(o.approval.id);
+      if (x && o.approval.ok === false) pending.delete(o.approval.id);
+      else if (x && o.approval.by && !x.approvedBy.includes(o.approval.by)) {
+        x.approvedBy.push(o.approval.by);
+        if (x.request.approval!.approvers.every((n) => x.approvedBy.includes(n))) pending.delete(o.approval.id);
+      }
     }
     if (o.event === "reschedule" && o.due) due.set(k, o.due);
     if (o.event === "reassign" && o.owner) owner.set(k, o.owner);
     if (o.event === "escalate") escalated.set(k, o);
   }
-  return { state, lastRun, open, model, archivedThrough, due, owner, escalated };
+  return { state, lastRun, open, model, archivedThrough, due, owner, escalated, pending };
 }
 
 export const isArchived = (date: string, view: OpsView) => !!view.archivedThrough && date.slice(0, 7) <= view.archivedThrough;

@@ -1,13 +1,13 @@
-AETHER · FOR PEOPLE WHO WANT TO JOIN
+PFLAY · FOR PEOPLE WHO WANT TO JOIN
 ====================================
 
 Send this (or paste parts of it) to anyone who replies to a post. Replace [placeholders].
 
 
-WHAT AETHER IS
+WHAT PFLAY IS
 
-Aether is a travel app that books every leg of a trip and then runs it live. Most travel apps
-stop at the booking; Aether is built for what happens after: gate changes, delays, missed
+PFLAY is a travel app that books every leg of a trip and then runs it live. Most travel apps
+stop at the booking; PFLAY is built for what happens after: gate changes, delays, missed
 connections, transfers, the hotel, and what it all costs you.
 
 Everything on the trip is written to one record, the Journey Timeline. The plan is the trunk;
@@ -19,7 +19,7 @@ HOW SOMEONE USES IT · A TRAVEL DAY
 
   Before the trip
     Search flights, hotels, trains, rental cars, rides and events in Explore. Book at the
-    partner (airline, SIXT, Uber, Trainline…) and pay there. The booking comes back to Aether and
+    partner (airline, SIXT, Uber, Trainline…) and pay there. The booking comes back to PFLAY and
     joins the trip. Pack with the inventory; declare medication, kids or pets if relevant.
 
   At the airport
@@ -63,9 +63,9 @@ WHAT IS REAL TODAY (BE HONEST WITH PEOPLE)
 
 PRINCIPLES WE DON'T BEND
 
-  - Payment never touches Aether's servers. Users pay at the partner.
+  - Payment never touches PFLAY's servers. Users pay at the partner.
   - The personal travel record lives in the user's own iCloud, not on our servers.
-    (Bookings made through Aether are the one exception, so partners can update them.)
+    (Bookings made through PFLAY are the one exception, so partners can update them.)
   - No data sales, no ads, no commission-ranked results.
   - Status is shown with a label and an icon, never colour alone.
   - The emergency line never replaces the local emergency number.

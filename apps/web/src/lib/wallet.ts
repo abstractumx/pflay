@@ -4,7 +4,7 @@ import { canBeCompany, chargedTo, companySpendFor, type TripBusiness } from "@/l
 
 // Wallet (SEC-04): one portfolio per branch plus Personal. Each holds credentials (passes, documents, loyalty and
 // negotiated rates, company card references) and a read-only money view (budget, trip spend, what still has to be
-// settled). Passes come from the Journey Timeline; the rest is sample data. Aether holds and moves no money and
+// settled). Passes come from the Journey Timeline; the rest is sample data. PFLAY holds and moves no money and
 // stores no card numbers. Spec: §2, §5.17; ADR 0013.
 
 export type PortfolioId = "personal" | string; // "personal" or a branch id

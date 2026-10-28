@@ -35,7 +35,7 @@ Tokens live as CSS variables in `apps/web/src/app/globals.css` and are exposed t
 
 ## iOS: §4 tokens
 
-In `apps/ios/Aether/DesignSystem/`: `Color.ae*`, `Font.ae*`, `Space`, `Radius`, `Motion`, plus components (`StatusPill`, `.glassCard(live:)`, `SectionLabel`, `CostMeter`).
+In `apps/ios/PFLAY/DesignSystem/`: `Color.ae*`, `Font.ae*`, `Space`, `Radius`, `Motion`, plus components (`StatusPill`, `.glassCard(live:)`, `SectionLabel`, `CostMeter`).
 
 | Group | Values (spec §4) |
 | --- | --- |

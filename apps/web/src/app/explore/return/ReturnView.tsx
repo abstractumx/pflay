@@ -66,7 +66,7 @@ export default function ReturnView() {
         <div className="space-y-2">
           {!waitedOut && <Waiting text={`Finish in ${o.provider ?? o.partner.name} (opened in a new tab). Waiting for its confirmation…`} />}
           <p className="text-sm text-label-2">
-            {o.provider ?? o.partner.name} takes the payment{o.car_mode === "rent" ? " and the deposit" : ""}. When it confirms, the booking, the final price and Aether&apos;s referral fee come back here and to <Link href="/trips/bookings" className="text-live">Bookings</Link>. You can close this tab.
+            {o.provider ?? o.partner.name} takes the payment{o.car_mode === "rent" ? " and the deposit" : ""}. When it confirms, the booking, the final price and PFLAY&apos;s referral fee come back here and to <Link href="/trips/bookings" className="text-live">Bookings</Link>. You can close this tab.
           </p>
         </div>
       ) : session.state === "cancelled" || session.state === "failed" ? (
@@ -113,7 +113,7 @@ function Booked({ booking: b }: { booking: Booking }) {
           b.car_mode ? ["Service", `${b.provider ?? ""} · ${b.service_level ?? ""}`]
             : b.stay ? ["Stay", `${b.stay.room_name} · ${b.stay.nights} night${b.stay.nights > 1 ? "s" : ""} · ${b.stay.guests} guest${b.stay.guests > 1 ? "s" : ""}`]
             : ["Travellers", b.travellers.map((t) => t.name).join(", ") || "—"],
-          ["Final price", money(b.price, b.currency)], ...(b.car_mode || b.stay ? [["Aether fee", feeText(b)]] : [])].map(([k, v]) => (
+          ["Final price", money(b.price, b.currency)], ...(b.car_mode || b.stay ? [["PFLAY fee", feeText(b)]] : [])].map(([k, v]) => (
           <div key={k} className="bg-black px-3 py-2"><dt className="hud-label text-label-3">{k}</dt><dd>{v}</dd></div>
         ))}
       </dl>
@@ -147,7 +147,7 @@ function ManualConfirm({ session, onDone }: { session: CheckoutSession; onDone: 
     <Card className="space-y-3">
       <SectionLabel>Booked at {session.offer.partner.name}?</SectionLabel>
       <p className="text-sm text-label-2">
-        Checkout opened in a new tab. {session.offer.partner.name} does not report bookings back to Aether, so enter the confirmation from its email to track it here.
+        Checkout opened in a new tab. {session.offer.partner.name} does not report bookings back to PFLAY, so enter the confirmation from its email to track it here.
       </p>
       <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
         <label className="flex flex-1 flex-col gap-1"><span className="hud-label text-label-3">Confirmation code</span>

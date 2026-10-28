@@ -8,7 +8,7 @@ import { carModeLabel, feeText, modeLabel, money, when, type Mode } from "@/lib/
 import { useBooking } from "@/lib/useBookings";
 
 // One booking as the partner reported it. Changes and cancellations happen at the partner;
-// Aether links there and follows the status it reports back.
+// PFLAY links there and follows the status it reports back.
 export default function BookingDetail({ id }: { id: string }) {
   const { data: b, error } = useBooking(id);
   if (error) return <p role="alert" className="hud-label border border-critical/50 px-3 py-2 text-critical">{error}</p>;
@@ -30,7 +30,7 @@ export default function BookingDetail({ id }: { id: string }) {
       ...(b.stay.fees_at_property != null ? [["Due at property", money(b.stay.fees_at_property, b.currency)]] : [])] as [string, string][]) : []),
     ...(b.car_mode || b.stay ? [] : [["Travellers", b.travellers.map((t) => t.name).filter(Boolean).join(", ") || "—"] as [string, string]]),
     [b.car_mode ? "Final price" : "Price", money(b.price, b.currency)],
-    ...(b.car_mode || b.stay || b.commission != null || b.fee_rate != null ? [["Aether referral fee", feeText(b)] as [string, string]] : []),
+    ...(b.car_mode || b.stay || b.commission != null || b.fee_rate != null ? [["PFLAY referral fee", feeText(b)] as [string, string]] : []),
     ["Recorded via", { webhook: "Partner webhook", status_api: "Partner status API", manual: "Your confirmation" }[b.source] ?? b.source],
   ];
   const closed = b.status === "cancelled" || b.status === "refunded";

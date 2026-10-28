@@ -16,7 +16,7 @@ export interface Spend {
   hotels: number;
   activities: number; // tickets, tours, events
   cash: number; // in-trip spend: food, water, transport, fees, incident spend
-  fees: number; // Aether fees
+  fees: number; // PFLAY fees
 }
 
 export interface Wait { cause: DelayCause; minutes: number; label: string; night?: boolean; cost?: number } // cost: already priced (live ledger)
@@ -158,7 +158,7 @@ export const history: PastTrip[] = [
   },
 ];
 
-// Card benefits the user holds, used or not. Entered by the user; Aether stores no card data.
+// Card benefits the user holds, used or not. Entered by the user; PFLAY stores no card data.
 export const cardBenefits = [
   { card: "Amex Platinum", benefit: "Priority Pass lounge visits", left: "3 of 4 unused", value: 96 },
   { card: "Amex Platinum", benefit: "Hotel credit (Fine Hotels + Resorts)", left: "€200 unused · expires Dec", value: 200 },

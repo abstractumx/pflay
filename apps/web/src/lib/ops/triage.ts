@@ -13,7 +13,7 @@ export interface TriageDecision { action: TriageAction; branch: string; process:
 // A decision resolved against the machine, ready to record.
 export interface CheckedDecision { action: TriageAction; branchId: string; procId: string; code: string; due?: string; owner?: string; state?: ProcState; reason: string }
 
-export function queueForAgents(rows: TriageRow[], from = "the live queue in the Aether app (sample data)") {
+export function queueForAgents(rows: TriageRow[], from = "the live queue in the PFLAY app (sample data)") {
   return JSON.stringify({
     asOf, note: `Triage queue from ${from}. Decide each run; answer with a JSON array of decisions.`,
     format: { action: triageActions.join(" | "), branch: "branch id", process: "process code", due: "YYYY-MM-DD (reschedule)", owner: "person at the branch (reassign)", state: "HQ | N/A | … (state)", reason: "why, one line" },

@@ -9,7 +9,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const at = (...p) => path.join(root, ...p);
 const { createJiti } = createRequire(at("apps/web/package.json"))("jiti");
 const jiti = createJiti(import.meta.url, { alias: { "@": at("apps/web/src") } });
-const { functions } = await jiti.import(at("apps/web/src/lib/matrix.ts"));
+const { functions, operations } = await jiti.import(at("apps/web/src/lib/matrix.ts"));
+const { designedProcesses } = await jiti.import(at("apps/web/src/lib/ops/design/processes.ts"));
 const roster = JSON.parse(readFileSync(at("agents/roster.json"), "utf8")).agents;
 
 let failed = 0;
@@ -49,6 +50,13 @@ check("every agent has a memory index", ids.filter((id) => !existsSync(at(".clau
 const biz = roster.filter((a) => a.team === "business" && a.fn);
 check("one business agent per function", functions.filter((f) => biz.filter((a) => a.fn === f.id).length !== 1).map((f) => f.id));
 check("business agents map to real functions", biz.filter((a) => !functions.some((f) => f.id === a.fn)).map((a) => a.id));
+
+// Step modes and operations (ADR 0014): every business agent prepares for approval, and has the skill of every
+// operation it has processes in; every operation has its skill.
+check("every operation has a skill", operations.filter((o) => !skillDirs.includes(`op-${o.id}`)).map((o) => o.id));
+check("every business agent has ops-approval", roster.filter((a) => a.team === "business" && !a.skills.includes("ops-approval")).map((a) => a.id));
+check("function agents have the skills of their operations", biz.flatMap((a) => [...new Set(designedProcesses.filter((p) => p.fn === a.fn).map((p) => p.op))]
+  .filter((op) => !a.skills.includes(`op-${op}`)).map((op) => `${a.id}:op-${op}`)));
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nAgent team is consistent");
 process.exit(failed ? 1 : 0);

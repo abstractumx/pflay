@@ -12,8 +12,8 @@ import StationPicker from "./StationPicker";
 import { useBook } from "./useBook";
 import { ChipGroup, FilterBar, SortGroup, Toggle } from "./Filters";
 
-// Trains: Aether searches between two directory stations and hands off; the operator or its seller
-// charges the traveller; Aether keeps the trip record.
+// Trains: PFLAY searches between two directory stations and hands off; the operator or its seller
+// charges the traveller; PFLAY keeps the trip record.
 
 export interface Leg { origin_id: string; destination_id: string; start_date: string; start_time: string }
 
@@ -208,7 +208,7 @@ function ConnectionLine({ c, compact }: { c: RailConnection; compact?: boolean }
   );
 }
 
-// Confirm on Aether, pay at the seller. Aether's fee is its own line, shown before the redirect.
+// Confirm on PFLAY, pay at the seller. PFLAY's fee is its own line, shown before the redirect.
 function Confirm({ o }: { o: Offer }) {
   const rail = o.rail!;
   const { decl } = useTrip();
@@ -231,14 +231,14 @@ function Confirm({ o }: { o: Offer }) {
         ))}
       </ol>
       <Card className="space-y-1.5">
-        <SectionLabel>Before you leave Aether</SectionLabel>
+        <SectionLabel>Before you leave PFLAY</SectionLabel>
         <Line k={`Fare · ${rail.travel_class}`} v={o.price != null ? money(o.price, o.currency) : `Set at ${rail.seller}`} />
-        <Line k="Aether fee" v={!fee ? `None quoted by ${rail.seller}` : fee.amount != null
+        <Line k="PFLAY fee" v={!fee ? `None quoted by ${rail.seller}` : fee.amount != null
           ? `${fee.added_to_price ? "+ " : ""}${money(fee.amount, fee.currency)}${fee.rate != null ? ` (${(fee.rate * 100).toFixed(1)} %)` : ""}`
           : "Not quoted"} note={fee?.note ?? undefined} />
         <Line k={`You pay ${rail.seller}`} v={total != null ? money(total, o.currency) : "At the seller"} strong />
         <p className="hud-label text-label-3">
-          Payment {rail.apple_pay ? "by card or Apple Pay" : "by card"} at {rail.seller}. Fare and any deposit stay with the seller; Aether never sees card data.
+          Payment {rail.apple_pay ? "by card or Apple Pay" : "by card"} at {rail.seller}. Fare and any deposit stay with the seller; PFLAY never sees card data.
         </p>
         <p className="hud-label text-label-3">Refund: {rail.refund_rule}</p>
         {rail.luggage_rule && <p className="hud-label text-label-3">Luggage: {rail.luggage_rule}</p>}

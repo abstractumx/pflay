@@ -66,7 +66,7 @@ export default function HotelView({ id }: { id: string }) {
       <section className="space-y-3" aria-label="Rooms">
         <SectionLabel>Rooms for your dates · {rooms.reduce((n, g) => n + g.offers.length, 0)} offers from {h.partners.length} partner{h.partners.length > 1 ? "s" : ""}</SectionLabel>
         {rooms.map((g) => <Room key={g.room_type} group={g} nights={nights} />)}
-        <p className="hud-label text-label-3">You book and pay at the partner you choose; its checkout opens with this hotel, room, dates and guests filled in. Aether never takes your card.</p>
+        <p className="hud-label text-label-3">You book and pay at the partner you choose; its checkout opens with this hotel, room, dates and guests filled in. PFLAY never takes your card.</p>
       </section>
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="Details">

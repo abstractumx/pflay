@@ -1,4 +1,4 @@
-// Client for the Aether backend (backend/, FastAPI). Types come from the OpenAPI contract:
+// Client for the PFLAY backend (backend/, FastAPI). Types come from the OpenAPI contract:
 // `npm run api:types` regenerates src/lib/api-types.ts from shared/api-contracts/openapi.json.
 // Payment never goes through these calls: checkout only returns the partner's URL.
 import type { components } from "@/lib/api-types";
@@ -106,7 +106,7 @@ export function when(iso: string | null | undefined) {
   return `${Number(day)} ${month}${t ? ` ${t.slice(0, 5)}` : ""}`;
 }
 
-// Aether's referral fee exactly as the partner reported it; never estimated here.
+// PFLAY's referral fee exactly as the partner reported it; never estimated here.
 export function feeText(b: Pick<Booking, "commission" | "commission_currency" | "fee_rate" | "commission_status" | "currency">) {
   if (b.commission == null) return b.fee_rate != null ? `${(b.fee_rate * 100).toFixed(1)} % · amount not reported yet` : "Not reported by the partner yet";
   const rate = b.fee_rate != null ? ` (${(b.fee_rate * 100).toFixed(1)} %)` : "";

@@ -1,4 +1,4 @@
-AETHER · MARKETING KIT FOR THE BETA DEMO
+PFLAY · MARKETING KIT FOR THE BETA DEMO
 ========================================
 
 What is in this folder
@@ -10,7 +10,7 @@ What is in this folder
                               24 hours, feedback wanted, demo on request, Apple apps next.
   linkedin-image-captions.txt One caption per screenshot, plus the recommended image order.
   linkedin-follow-ups.txt     Five shorter posts, one feature each, for the weeks after launch.
-  join-the-project.txt        What to send to someone who says "I'm interested": what Aether is,
+  join-the-project.txt        What to send to someone who says "I'm interested": what PFLAY is,
                               how it is used, what is real today, how to join.
   help-wanted.txt             The concrete help needed to finish the product and make it live.
 

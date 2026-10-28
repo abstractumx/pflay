@@ -5,8 +5,14 @@ import { isOpenIncident } from "@/lib/journey";
 import type { useBusiness } from "@/lib/businessStore";
 import { budgetFor, calendarEntries, companyBranches, currentQuarter } from "@/lib/business";
 import { functions, gapsAll, overdueAll, processes } from "@/lib/matrix";
+import { kpiCatalog } from "@/lib/kpis";
 import { portfolioMoney, portfolios, walletItems } from "@/lib/wallet";
 import { spendSide, type Lens } from "@/lib/lens";
+import { dependencyEdges } from "@/lib/ops/graph";
+
+// Dependency links between processes: fixed by the design, counted once.
+let linkCount: number | null = null;
+const links = () => (linkCount ??= dependencyEdges().length);
 
 // Every sector and its sub-sectors, with a live detail read from the trip and business stores. One config, three
 // readers: the sector sidebar (AppShell), the second nav column (SubNav) and the Command Center's all-sector view
@@ -123,6 +129,7 @@ export const sectors: Record<string, Sector> = {
       {
         label: "Plan",
         items: [
+          { code: "MD", href: "/business/desk", label: "My desk", detail: (_, b) => { const n = [...b.ops.pending.values()].filter((x) => x.request.approval!.approvers.includes(b.me) && !x.approvedBy.includes(b.me)).length; return n ? `${n} FOR ${b.me.toUpperCase()}` : "AGENTS AT WORK"; } },
           { code: "OV", href: "/business", label: "Overview", detail: () => `${currentQuarter} · ${companyBranches.length} BRANCHES` },
           { code: "BJ", href: "/business/journey", label: "Business journey", detail: (_, b) => { const n = b.log.filter((o) => o.live).length; return `${b.log.length} OPERATIONS${n ? ` · ${n} NEW` : ""}`; } },
           { code: "QP", href: "/business/plan", label: "Quarter planner", detail: (_, b) => `${currentQuarter} · ${b.plan.filter((i) => i.q === currentQuarter && i.status === "At risk").length} AT RISK` },
@@ -140,6 +147,8 @@ export const sectors: Record<string, Sector> = {
           { code: "OJ", href: "/business/operations", label: "Operations journal", detail: (_, b) => `${b.ops.open.size} OPEN · ${overdueAll(b.ops).length} OVERDUE` },
           { code: "TR", href: "/business/triage", label: "Overdue triage", detail: (_, b) => { const n = overdueAll(b.ops).length; return n ? `${n} LATE · ${b.ops.escalated.size} ESCALATED` : "ALL ON TIME"; } },
           { code: "FN", href: "/business/functions", label: "Functions", detail: () => `${functions.length} FUNCTIONS · ${processes.length} PROCESSES` },
+          { code: "KP", href: "/business/kpis", label: "KPI dashboard", detail: () => `${kpiCatalog.length} KPIS · ${kpiCatalog.filter((k) => k.source === "live").length} LIVE` },
+          { code: "SM", href: "/business/map", label: "Sphere map", detail: () => `${processes.length} PROCESSES · ${links()} LINKS` },
         ],
       },
       {

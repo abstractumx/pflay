@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "dev"
-    database_url: str = "sqlite+aiosqlite:///./aether.db"
+    database_url: str = "sqlite+aiosqlite:///./pflay.db"
     redis_url: str | None = None
     api_base_url: str = "http://localhost:8000"
     web_origin: str = "http://localhost:3000"

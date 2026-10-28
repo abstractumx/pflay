@@ -112,7 +112,7 @@ class RailSandbox(MockPartner):
                                  pet_rule="Small pets in a carrier travel free; larger dogs on a lead need a ticket (sandbox rule)",
                                  luggage_rule="2 bags per traveller, stowed above the seat (sandbox rule)"),
                 fee=FeeQuote(kind="referral", rate=SANDBOX_FEE_RATE, amount=round(price * SANDBOX_FEE_RATE, 2), currency=currency,
-                             added_to_price=False, note="Paid to Aether by the seller; not added to your fare (sandbox rate)"),
+                             added_to_price=False, note="Paid to PFLAY by the seller; not added to your fare (sandbox rate)"),
             ))
         return out
 

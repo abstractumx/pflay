@@ -87,7 +87,7 @@ export function RideResults({ res }: { res: SearchResponse }) {
         {!shown.length && <p className="hud-label px-3 py-4 text-label-3">No ride matches these filters.</p>}
       </div>
       <p className="hud-label text-label-3">
-        Estimates from each provider. You request and pay in the provider&apos;s app; Aether does not dispatch the car. Ride links fill pickup and drop-off; pick &ldquo;schedule&rdquo; there for a later time.
+        Estimates from each provider. You request and pay in the provider&apos;s app; PFLAY does not dispatch the car. Ride links fill pickup and drop-off; pick &ldquo;schedule&rdquo; there for a later time.
       </p>
     </div>
   );
@@ -141,7 +141,7 @@ export function RentResults({ res }: { res: SearchResponse }) {
         <SectionLabel>{shown.length} of {res.offers.length} rentals</SectionLabel>
         {shown.map((o) => <RentCard key={o.id} o={o} />)}
         {!shown.length && <p className="hud-label text-label-3">No rental matches these filters.</p>}
-        <p className="hud-label text-label-3">Booking, payment and the deposit stay with the rental company. Aether earns a referral fee from it.</p>
+        <p className="hud-label text-label-3">Booking, payment and the deposit stay with the rental company. PFLAY earns a referral fee from it.</p>
       </section>
     </div>
   );

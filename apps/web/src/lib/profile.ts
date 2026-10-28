@@ -1,8 +1,8 @@
 // Profile sample data. Spec: product doc §5.9.
 
 export const account = {
-  name: "Alex Moretti",
-  relayEmail: "a•••@privaterelay.appleid.com",
+  name: "Sebastiano Moretti",
+  relayEmail: "s•••@privaterelay.appleid.com",
   lastSync: "12s ago",
   devices: [
     { name: "iPhone 17 Pro", last: "now" },

@@ -14,7 +14,7 @@ async def _buy(c, pick, delivery):
     page = (await c.get(path)).text
     assert "Ship insured" in page and ("Carry it home" in page) == o["art"]["carry_ok"]
     ret = f"http://web.test/explore/return?session={out['session_id']}"
-    await c.post(path.split("?")[0], data={"action": "confirm", "return_url": ret, "traveller": ["Alex Moretti"], "delivery": delivery})
+    await c.post(path.split("?")[0], data={"action": "confirm", "return_url": ret, "traveller": ["Sebastiano Moretti"], "delivery": delivery})
     return o, (await c.get(f"/v1/checkout/{out['session_id']}", headers=USER)).json()["booking"]
 
 

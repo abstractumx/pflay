@@ -1,6 +1,6 @@
 """Amtrak: real trains from the published GTFS timetable (scripts/build_stations.py), for US and
 cross-border stations. GTFS has no fares and no platforms: prices are shown at Amtrak, and the
-traveller confirms the booking on return (Amtrak sends Aether no callback).
+traveller confirms the booking on return (Amtrak sends PFLAY no callback).
 """
 
 import gzip

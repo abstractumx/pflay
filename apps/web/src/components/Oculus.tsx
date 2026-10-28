@@ -24,12 +24,15 @@ export default function Oculus() {
   const spend = (side: Lens) => nodes.filter((n) => spendSide(n, business) === side).reduce((s, n) => s + (n.amount ?? 0), 0);
   const items = walletItems(nodes, business, walletHome);
   const budget = business ? budgetFor(business.costCenter, currentQuarter, companySpendFor(nodes, business, business.costCenter)) : null;
-  const sides: { id: Lens; Icon: typeof User; figure: string; lines: string[]; meter?: number }[] = [
-    { id: "personal", Icon: User, figure: euro(spend("personal")), lines: [
-      "paid personally on this trip",
+  const total = spend("personal") + spend("business");
+  // Both sides carry a meter so the two panels share one layout: the personal share of the trip's spend, and the
+  // company cost center's quarter budget used.
+  const sides: { id: Lens; Icon: typeof User; figure: string; lines: string[]; meter?: number; meterLabel: string }[] = [
+    { id: "personal", Icon: User, figure: euro(spend("personal")), meter: total ? spend("personal") / total : 0, meterLabel: "Share of the trip's spend paid personally", lines: [
+      `paid personally · ${total ? Math.round((spend("personal") / total) * 100) : 0}% of trip spend`,
       `${items.filter((i) => i.home === "personal").length} wallet items · Gaming, Connect`,
     ] },
-    { id: "business", Icon: Briefcase, figure: euro(spend("business")), meter: budget ? Math.min(1, budget.used) : undefined, lines: business ? [
+    { id: "business", Icon: Briefcase, figure: euro(spend("business")), meter: budget ? Math.min(1, budget.used) : undefined, meterLabel: "Cost center budget used", lines: business ? [
       `company spend · ${business.costCenter} ${budget ? `${Math.round(budget.used * 100)}% ${currentQuarter}` : ""}`,
       `${biz.ops.open.size} runs open · ${overdueAll(biz.ops).length} overdue`,
     ] : ["trip not tagged business", `${biz.ops.open.size} runs open · ${overdueAll(biz.ops).length} overdue`] },
@@ -40,26 +43,30 @@ export default function Oculus() {
       <SectionLabel code="OC">Oculus · every sector · {lensName[lens]} view</SectionLabel>
 
       <div role="radiogroup" aria-label="View" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {sides.map(({ id, Icon, figure, lines, meter }) => {
+        {sides.map(({ id, Icon, figure, lines, meter, meterLabel }) => {
           const on = lens === id;
           return (
             <button key={id} role="radio" aria-checked={on} onClick={() => setLens(id)}
-              className={`glass space-y-1.5 p-3 text-left transition-colors ${on ? "live" : "opacity-70 hover:bg-white/[0.03] hover:opacity-100"}`}>
+              className={`glass flex h-full flex-col gap-2 p-3 text-left transition-colors ${on ? "live" : "hover:bg-white/[0.03]"}`}>
               <span className="flex items-center justify-between gap-2">
                 <span className={`hud-label flex items-center gap-1.5 ${on ? "text-live" : "text-label-2"}`}><Icon size={12} aria-hidden /> {lensName[id]}</span>
-                <span className="hud-label text-label-3">{on ? "In view" : "Switch →"}</span>
+                <span className={`hud-label ${on ? "text-live" : "text-label-3"}`}>{on ? "● In view" : "Switch →"}</span>
               </span>
-              <span className="num block text-2xl">{figure}</span>
-              {meter !== undefined ? <SegmentMeter value={meter} segments={20} label="Cost center budget used" color={meter > 0.9 ? "var(--watch)" : "var(--live)"} /> : <span className="block h-2.5" aria-hidden />}
-              {lines.map((l) => <span key={l} className="block font-mono text-[11px] uppercase text-label-3">{l}</span>)}
+              <span className={`num block text-2xl ${on ? "" : "text-label-2"}`}>{figure}</span>
+              <SegmentMeter value={meter ?? 0} segments={20} label={meterLabel}
+                color={!on ? "var(--label-3)" : meter !== undefined && id === "business" && meter > 0.9 ? "var(--watch)" : "var(--live)"} />
+              <span className="mt-auto space-y-0.5">
+                {lines.map((l) => <span key={l} className="block truncate font-mono text-[11px] uppercase text-label-3">{l}</span>)}
+              </span>
             </button>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2 xl:grid-cols-3">
+      {/* Sector panels differ a lot in height (Explore has one row, Business a dozen): columns pack them without holes. */}
+      <div className="columns-1 gap-2 md:columns-2 xl:columns-3">
         {sectorsFor(lens).map(([href, s]) => (
-          <div key={href} className="glass flex flex-col">
+          <div key={href} className="glass mb-2 flex break-inside-avoid flex-col">
             <Link href={href} className="group hud-label flex items-center gap-2 border-b border-separator px-3 py-2 text-label-2 hover:text-label">
               <span className="text-label-3">{s.code}</span> {s.title}
               <ArrowRight size={12} className="ml-auto text-label-3 group-hover:text-live" aria-hidden />

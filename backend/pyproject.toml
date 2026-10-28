@@ -1,7 +1,7 @@
 [project]
-name = "aether-backend"
+name = "pflay-backend"
 version = "0.1.0"
-description = "Aether backend: search and booking across travel partners, live status, push."
+description = "PFLAY backend: search and booking across travel partners, live status, push."
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115",

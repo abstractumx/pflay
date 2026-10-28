@@ -1,6 +1,6 @@
 # PMO — project management
 
-The Project Management Office tracks the delivery of Aether: what is being built, where each piece stands, and a
+The Project Management Office tracks the delivery of PFLAY: what is being built, where each piece stands, and a
 dated status update for every implementation. It is the owner's single view of progress; the git history is its
 audit trail.
 
@@ -35,10 +35,10 @@ free id. The id goes at the start of the commit subject — `[AE-012] Add the tr
 ## The rule (every implementation)
 
 Set in [CLAUDE.md](../CLAUDE.md) § Project management and [agents/CHARTER.md](../agents/CHARTER.md) §4; the
-procedure is the `aether-pmo-update` skill (`.claude/skills/aether-pmo-update/SKILL.md`), owned by the `aether-pmo`
+procedure is the `pflay-pmo-update` skill (`.claude/skills/pflay-pmo-update/SKILL.md`), owned by the `pflay-pmo`
 agent.
 
-1. Verify the change (the matching `aether-verify-*` skill) and sync the docs (`aether-docs-sync`).
+1. Verify the change (the matching `pflay-verify-*` skill) and sync the docs (`pflay-docs-sync`).
 2. Move the item on [pipeline.md](pipeline.md) and add one entry at the top of [status-log.md](status-log.md).
 3. Commit the change and the PMO update together, staging only the files of that change, with `[AE-###]` in the
    subject. Local commit only: pushing waits for the owner.

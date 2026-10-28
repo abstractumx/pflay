@@ -1,14 +1,14 @@
-# Aether, explained
+# PFLAY, explained
 
 **Command your journey with absolute precision.**
 
-This folder is the plain-language introduction to Aether: what it is, why it exists, how it works and where it stands today. It assumes no technical background. When you want more depth, the last section points you to the right document.
+This folder is the plain-language introduction to PFLAY: what it is, why it exists, how it works and where it stands today. It assumes no technical background. When you want more depth, the last section points you to the right document.
 
 ---
 
 ## In one sentence
 
-Aether is one iPhone app that books every leg of a trip and then runs it live, tracking delays, incidents and cost to the minute and the euro.
+PFLAY is one iPhone app that books every leg of a trip and then runs it live, tracking delays, incidents and cost to the minute and the euro.
 
 ## The problem
 
@@ -22,21 +22,21 @@ When something breaks (a delay, a missed connection, a lost bag), travellers:
 
 Each existing product owns one stage. Search engines stop at the click, booking sites stop at the booking, itinerary organisers show status but not impact or cost. Nobody owns the whole trip.
 
-## A trip with Aether
+## A trip with PFLAY
 
 You land in New York. Your connection is in 50 minutes. The board says your gate changed; your airline app still shows the old one.
 
-Aether already knew. It buzzed your wrist four minutes ago: **"Gate changed. Now B42, 9 minutes' walk. Connection safe."**
+PFLAY already knew. It buzzed your wrist four minutes ago: **"Gate changed. Now B42, 9 minutes' walk. Connection safe."**
 
-Earlier, the shuttle to the airport ran 40 minutes late. Aether opened a branch on your Journey Timeline, logged the delay with its source, attached the sandwich you bought while waiting, and closed the branch when you reached the terminal: **+40 minutes, +€47.**
+Earlier, the shuttle to the airport ran 40 minutes late. PFLAY opened a branch on your Journey Timeline, logged the delay with its source, attached the sandwich you bought while waiting, and closed the branch when you reached the terminal: **+40 minutes, +€47.**
 
 When you get home, your trip report is waiting: what you planned to spend and what you did, every incident and what it cost, and one suggestion that would have saved you a hotel night.
 
 ## How it works
 
-Aether follows a trip through four stages, and every stage writes to the same record:
+PFLAY follows a trip through four stages, and every stage writes to the same record:
 
-| Stage | What Aether does |
+| Stage | What PFLAY does |
 | --- | --- |
 | **Plan** | Search flights, hotels, trains, cars and events with the full price upfront |
 | **Book** | Compare partners in one search, then pay in the partner's own checkout; the booking comes back into the trip and is tracked from then on |
@@ -47,7 +47,7 @@ Because everything lands in one record, each trip makes the next one smarter. Th
 
 ### The Journey Timeline
 
-The heart of Aether is the **Journey Timeline**, the single record of a trip. It is drawn like a family tree of the trip: the plan is the main line, and every deviation (a delay, a gate change, a detour) branches off it with its cost, then merges back once you are on plan again. During the trip it is the live tracker; afterwards it is the debrief. Every screen in the app reads its figures from this one record, so the numbers always agree.
+The heart of PFLAY is the **Journey Timeline**, the single record of a trip. It is drawn like a family tree of the trip: the plan is the main line, and every deviation (a delay, a gate change, a detour) branches off it with its cost, then merges back once you are on plan again. During the trip it is the live tracker; afterwards it is the debrief. Every screen in the app reads its figures from this one record, so the numbers always agree.
 
 ## What is in the app
 
@@ -63,13 +63,13 @@ The app is organised in sectors, the same on web and iPhone:
 | **Business** | For owners who travel to run a company with branches abroad: quarter planning, branches, assets, contracts, budgets and the company's own operations record. A business trip spends its branch's budget live |
 | **Profile** | Your preferences, including what an hour of your time is worth, so delays can be priced |
 
-## What Aether promises
+## What PFLAY promises
 
-- **Your travel record is yours.** Your timeline, documents, notes and expenses live in your own iCloud, not on Aether's servers. Only bookings made through Aether are kept server-side, so partner updates can reach them.
-- **Aether never holds your money.** Payment always happens at the partner's checkout. Aether never asks for card details.
-- **No data sales, no commission-ranked results.** Aether's own fee is shown openly, and only as the partner reports it.
+- **Your travel record is yours.** Your timeline, documents, notes and expenses live in your own iCloud, not on PFLAY's servers. Only bookings made through PFLAY are kept server-side, so partner updates can reach them.
+- **PFLAY never holds your money.** Payment always happens at the partner's checkout. PFLAY never asks for card details.
+- **No data sales, no commission-ranked results.** PFLAY's own fee is shown openly, and only as the partner reports it.
 - **Every number has a source and a timestamp.** Offers from test partners are labelled Sandbox, never presented as live.
-- **Safety features store, they don't advise.** The emergency line connects you to the right numbers; Aether never diagnoses, suggests doses or replaces emergency services.
+- **Safety features store, they don't advise.** The emergency line connects you to the right numbers; PFLAY never diagnoses, suggests doses or replaces emergency services.
 
 ## Who it is for
 
@@ -95,7 +95,7 @@ As of 2026-10-08, honestly:
 | **V1** | months 6–12 | Flight and hotel booking, smarter alternatives, debrief, Stay Channel, events, Atlas, Apple Watch |
 | **V2** | months 12–24 | Trains, cars, experiences, delay prediction, Mac, Vision Pro, CarPlay, business features |
 
-The MVP has one test of success: **40% of users open Aether on travel day.**
+The MVP has one test of success: **40% of users open PFLAY on travel day.**
 
 ## Backing the project
 
@@ -109,6 +109,6 @@ The MVP has one test of success: **40% of users open Aether on travel day.**
 | The full case: market, business model, competition, risks | [../investors/whitepaper.md](../investors/whitepaper.md) |
 | To run the app or contribute | [../developers/README.md](../developers/README.md) |
 | What is built screen by screen, and what is next | [../developers/status-and-roadmap.md](../developers/status-and-roadmap.md) |
-| The product spec, the source of truth for what Aether does | <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4> |
+| The product spec, the source of truth for what PFLAY does | <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4> |
 
 Last reviewed: 2026-10-08

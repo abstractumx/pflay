@@ -1,4 +1,4 @@
-LINKEDIN LAUNCH POST · AETHER BETA DEMO
+LINKEDIN LAUNCH POST · PFLAY BETA DEMO
 =======================================
 
 Two versions. Use the long one for the launch, keep the short one for reposts or groups.
@@ -13,17 +13,17 @@ Travel apps stop at the booking. The hard part starts after it.
 
 A gate moves. The shuttle is 40 minutes late. The driver waits at the wrong terminal. Nobody tells you what it costs you, who should pay for it, or what to do next.
 
-I'm building Aether: one app that books every leg of a trip and then runs it live, from a "Command Center".
+I'm building PFLAY: one app that books every leg of a trip and then runs it live, from a "Command Center".
 
 What the beta front end shows today:
 
 → Command Center: your flight, gate, countdown and the next action, with live status cards for flight, weather, bags, hotel, ground transport and cost.
 → Journey Timeline: the plan is the trunk, every deviation is a branch, every moment is a node with time, place and source.
 → Incidents: every delay is logged with its cash cost, its time cost (your waiting priced at your own hourly rate) and who pays.
-→ Explore: flights, hotels, trains, rental cars, rides and events in one search. You book and pay at the partner (airline, SIXT, Uber, Trainline…); Aether tracks the booking.
+→ Explore: flights, hotels, trains, rental cars, rides and events in one search. You book and pay at the partner (airline, SIXT, Uber, Trainline…); PFLAY tracks the booking.
 → Stay Channel, Emergency line, Wallet, Insights and a Travel Atlas of everywhere you've been.
 
-Privacy by design: your personal travel record lives in your own iCloud, with Sign in with Apple. Payment never touches Aether's servers.
+Privacy by design: your personal travel record lives in your own iCloud, with Sign in with Apple. Payment never touches PFLAY's servers.
 
 To be clear about where it stands: this is a working beta demo on sample data and sandbox partners. The web app and backend run; the iPhone app is next.
 
@@ -44,7 +44,7 @@ SHORT VERSION (about 520 characters)
 
 Booking a trip is solved. Running it isn't.
 
-Aether is a travel app that books every leg, then runs the trip live: gate changes, delays, incidents, costs, and the next thing to do, all on one timeline.
+PFLAY is a travel app that books every leg, then runs the trip live: gate changes, delays, incidents, costs, and the next thing to do, all on one timeline.
 
 The beta front end is ready (sample data, sandbox partners). You book and pay at the partner; your personal record stays in your own iCloud.
 

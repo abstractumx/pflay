@@ -1,6 +1,6 @@
 # Developer guide
 
-Aether is a travel app with two clients (a Next.js web app and a SwiftUI iPhone app) and a Python backend. Both clients run on sample data for the trip itself; the web app's Explore, Bookings and Admin screens use the backend's search and booking API. Start the web app, read [architecture.md](architecture.md), then the spec section for the screen you are touching.
+PFLAY is a travel app with two clients (a Next.js web app and a SwiftUI iPhone app) and a Python backend. Both clients run on sample data for the trip itself; the web app's Explore, Bookings and Admin screens use the backend's search and booking API. Start the web app, read [architecture.md](architecture.md), then the spec section for the screen you are touching.
 
 ## Read in this order
 
@@ -87,14 +87,14 @@ Requires Xcode with the iOS 26.5 simulator. Deployment target iOS 18, Swift 5 la
 
 ```sh
 cd apps/ios
-xcodebuild -project Aether.xcodeproj -scheme Aether -sdk iphonesimulator \
+xcodebuild -project PFLAY.xcodeproj -scheme PFLAY -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' -derivedDataPath build build
 xcrun simctl boot "iPhone 17 Pro"
-xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/Aether.app
-xcrun simctl launch booted app.aether.ios
+xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/PFLAY.app
+xcrun simctl launch booted app.pflay.ios
 ```
 
-The project file is hand-written and uses a file-system-synchronized group: any `.swift` file under `apps/ios/Aether/` compiles with no project edits. **Every `README.md` or `.gitkeep` inside `Aether/` must be listed in `membershipExceptions`** in `project.pbxproj`, or duplicate resource names break the build.
+The project file is hand-written and uses a file-system-synchronized group: any `.swift` file under `apps/ios/PFLAY/` compiles with no project edits. **Every `README.md` or `.gitkeep` inside `PFLAY/` must be listed in `membershipExceptions`** in `project.pbxproj`, or duplicate resource names break the build.
 
 Full specification: [ios-build-guide.md](ios-build-guide.md).
 
@@ -102,11 +102,11 @@ Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, ha
 
 ## Rules that are not negotiable
 
-- **Personal data never goes to Aether's servers, except bookings.** Timeline, documents, notes, encounters and expenses live in the user's iCloud (CloudKit private database). See [ADR 0002](../adr/0002-icloud-data-residency.md). Bookings made through Explore are stored server-side ([ADR 0006](../adr/0006-bookings-stored-server-side.md)).
-- **Payment never touches Aether.** Checkout is always the partner's (redirect or deep link); never add card fields or accept card data.
+- **Personal data never goes to PFLAY's servers, except bookings.** Timeline, documents, notes, encounters and expenses live in the user's iCloud (CloudKit private database). See [ADR 0002](../adr/0002-icloud-data-residency.md). Bookings made through Explore are stored server-side ([ADR 0006](../adr/0006-bookings-stored-server-side.md)).
+- **Payment never touches PFLAY.** Checkout is always the partner's (redirect or deep link); never add card fields or accept card data.
 - **The emergency line never dials or opens FaceTime in the demo.** Real calls go through the system Phone app only (§5.14).
 - **Declared sections (Medical, Kids, Pets, Weapons) store what the user enters, nothing more.** No diagnosis, no dose suggestions, no weapon instructions (§5.13).
-- **Aether's fee is stored only as the partner reports it** (`fee_rate`, `commission`, `commission_status`); never compute or assume it.
+- **PFLAY's fee is stored only as the partner reports it** (`fee_rate`, `commission`, `commission_status`); never compute or assume it.
 - **Sandbox offers are always labelled Sandbox** (`partner.mock = true`); never present them as live.
 - **Gaming stays adults-only behind a per-visit age gate**, takes no bets, links to no operator and always shows the help line.
 - **Connect · 18+ is off by default:** no hotel or exact location shown, no accuracy claim, other dating apps only linked, never read or merged.

@@ -60,9 +60,9 @@ export function wheel(plan: PlanItem[], log: OpEntry[], ops: OpsView, spendFor: 
   const stagesOut: StageInfo[] = [
     { stage: "Plan", value: `${openItems.length}`, detail: `open ${currentQuarter} items · ${atRisk} at risk · ${hot} budgets > 90%`, href: "/business/plan", alert: atRisk > 0 || hot > 0 },
     { stage: "Schedule", value: `${dueSoon.length}`, detail: `runs due in 14 days · ${late.length} overdue`, href: late.length ? "/business/triage" : "/business/operations", alert: late.length > 0 },
-    { stage: "Run", value: `${open}`, detail: `runs in progress · ${doneQ.length} done in ${currentQuarter}`, href: "/business/operations", alert: false },
+    { stage: "Run", value: `${open}`, detail: `runs in progress · ${doneQ.length} done in ${currentQuarter}${ops.pending.size ? ` · ${ops.pending.size} approvals waiting` : ""}`, href: "/business/operations", alert: false },
     { stage: "Record", value: `${today}`, detail: `journal entries today · ${procEntries.length} process entries`, href: "/business/journey", alert: false },
-    { stage: "Measure", value: `${Math.round(onTime * 100)}%`, detail: `runs on time · coverage ${Math.round(avgCov * 100)}% · ${deviations} deviations${rescheduled ? ` · ${rescheduled} rescheduled` : ""}`, href: "/business/matrix", alert: onTime < 0.9 || deviations > 0 },
+    { stage: "Measure", value: `${Math.round(onTime * 100)}%`, detail: `runs on time · coverage ${Math.round(avgCov * 100)}% · ${deviations} deviations${rescheduled ? ` · ${rescheduled} rescheduled` : ""}`, href: "/business/kpis", alert: onTime < 0.9 || deviations > 0 },
     { stage: "Review", value: lastReview ? `${-daysUntil(lastReview)} d` : "—", detail: `since the last review · next due ${reviewDue} · ${actions} actions${escalated ? ` · ${escalated} escalated` : ""}`, href: `/business/processes/${REVIEW}#branch=${HQ}`, alert: reviewInfo.overdue },
     { stage: "Archive", value: archived ? monthLabel(archived).slice(0, 3) : "—",
       detail: archive ? `${monthLabel(archive.period)} to archive · ${archive.runs} runs · ${archive.deviations} deviations` : `every ended month archived${archived ? ` · last ${monthLabel(archived)}` : ""}`,

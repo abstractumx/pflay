@@ -12,9 +12,9 @@ Image: Screenshot 2026-10-06 at 7.09.50 AM.png (Journey Timeline)
 
 Your trip has a plan. Then reality happens.
 
-In Aether, the plan is the trunk of a timeline. Every deviation (a late shuttle, a rebooked transfer, a meal you didn't plan) opens a branch with its time, place, source and cost, then merges back when you're on plan again.
+In PFLAY, the plan is the trunk of a timeline. Every deviation (a late shuttle, a rebooked transfer, a meal you didn't plan) opens a branch with its time, place, source and cost, then merges back when you're on plan again.
 
-The part I care most about: time cost. Forty minutes waiting for a shuttle isn't free. Aether prices it at the hourly rate you set for work or leisure, and keeps it apart from the cash you actually spent. It's awareness, not a bill.
+The part I care most about: time cost. Forty minutes waiting for a shuttle isn't free. PFLAY prices it at the hourly rate you set for work or leisure, and keeps it apart from the cash you actually spent. It's awareness, not a bill.
 
 It's a beta demo on sample data. I'm looking for people to help take it live: developers, travel-partnership people, testers. Message me if that's you.
 
@@ -26,9 +26,9 @@ It's a beta demo on sample data. I'm looking for people to help take it live: de
 Images: 7.11.58 AM (Ride now) + 7.11.49 AM (Rent a car)
 ------------------------------------------------------------------
 
-One rule shaped how Aether books: payment never touches our servers.
+One rule shaped how PFLAY books: payment never touches our servers.
 
-You search flights, hotels, trains, rental cars, rides and events in one place. When you choose, Aether sends you to the partner (the airline, SIXT, Uber, Trainline…) with your search already filled in. You pay there. The booking comes back to Aether through the partner's confirmation, and from then on it lives on your trip timeline.
+You search flights, hotels, trains, rental cars, rides and events in one place. When you choose, PFLAY sends you to the partner (the airline, SIXT, Uber, Trainline…) with your search already filled in. You pay there. The booking comes back to PFLAY through the partner's confirmation, and from then on it lives on your trip timeline.
 
 Cars split cleanly in two:
 • Rent a car: class, total price, insurance, mileage and deposit compared.
@@ -46,7 +46,7 @@ Image: Screenshot 2026-10-06 at 7.09.05 AM.png (Incidents)
 
 When something goes wrong on a trip, three questions matter: what did it cost, who pays, and what does it break next?
 
-Aether logs every incident with a timestamp and a source, its cash cost, its time cost, who should pay (you, the airline, the insurer), its impact on the next phase, and a claim state from Open to Resolved.
+PFLAY logs every incident with a timestamp and a source, its cash cost, its time cost, who should pay (you, the airline, the insurer), its impact on the next phase, and a claim state from Open to Resolved.
 
 A gate change that leaves you plenty of time stays a status update. It becomes an incident only if it actually hurts: a tight connection, a missed bag, or money spent. No noise.
 
@@ -62,7 +62,7 @@ Image: Screenshot 2026-10-06 at 7.12.35 AM.png (Profile)
 
 A complete travel record is very personal: passports, medical notes, the people you met, everywhere you went.
 
-So Aether doesn't keep it. Sign in with Apple is the only sign-in, and your Journey Timeline, documents, notes and expenses live in your own iCloud private database. Aether's servers handle only what has to be server-side: live status, search, the bookings you make through Aether, and notifications.
+So PFLAY doesn't keep it. Sign in with Apple is the only sign-in, and your Journey Timeline, documents, notes and expenses live in your own iCloud private database. PFLAY's servers handle only what has to be server-side: live status, search, the bookings you make through PFLAY, and notifications.
 
 No data sales. No ads. Card data never reaches us.
 
@@ -76,7 +76,7 @@ Building this needs privacy and security people as much as developers. If that's
 Image: Screenshot 2026-10-06 at 7.08.52 AM.png (Command Center)
 ------------------------------------------------------------------
 
-Aether's beta front end is done. Here is what's between the demo and a live product:
+PFLAY's beta front end is done. Here is what's between the demo and a live product:
 
 1. Partners: real flight, hotel, rail, car and ride inventory (API access and affiliate agreements).
 2. Live data: a flight-status provider and weather.

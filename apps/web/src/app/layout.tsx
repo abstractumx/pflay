@@ -7,7 +7,7 @@ const rajdhani = Rajdhani({ subsets: ["latin"], weight: ["400", "500", "600", "7
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono" });
 
 export const metadata: Metadata = {
-  title: { default: "Aether", template: "%s · Aether" },
+  title: { default: "PFLAY", template: "%s · PFLAY" },
   description: "Command your journey with absolute precision.",
 };
 

@@ -6,7 +6,7 @@ Amends: [0008](0008-business-operations-library-and-wheel.md) (the library part)
 
 ## Context
 0008 made the owner's imported templates (playbooks, document templates, registers, articles, 32 calculators and
-tools) app content, with process steps linking to them. The owner's direction: Aether's Business sector is the machine
+tools) app content, with process steps linking to them. The owner's direction: PFLAY's Business sector is the machine
 itself (the functions, operations and processes of a company and the wheel that runs them), and function agents with
 their own skills will be assigned later. The templates are what those agents learn from and work with, not part of the
 machine. The wheel must stay clean and fast, and every process must be defined the same way.
@@ -16,7 +16,7 @@ machine. The wheel must stay clean and fast, and every process must be defined t
   not import, compile or serve them; their pages (`/business/{templates,registers,library,tools}/[id]`) are removed.
 - The machine is `lib/matrix.ts` + `lib/ops/design`: 10 functions × 7 operations, every cell holding at least one
   designed process (117 today). Every process has the same card (trigger, purpose, inputs, outputs, owner role, SLA,
-  metric, KPIs, controls) and at least 4 role-assigned steps; a step may link only to an Aether screen.
+  metric, KPIs, controls) and at least 4 role-assigned steps; a step may link only to an PFLAY screen.
   `npm run check:ops` enforces this.
 - One cycle: every run of every process goes round the operating wheel, Plan → Schedule → Run → Record → Measure →
   Review → Archive. The per-process phase (Plan / Prepare / Execute / Control / Report / Improve) is removed.

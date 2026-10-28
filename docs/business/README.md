@@ -1,6 +1,6 @@
 # Business — software evaluation
 
-This folder holds the software evaluation of Aether: how the product and its codebase are assessed from a business point of view.
+This folder holds the software evaluation of PFLAY: how the product and its codebase are assessed from a business point of view.
 
 ## Contents
 
