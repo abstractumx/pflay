@@ -12,6 +12,14 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-10-28 · AE-026 · Local emergency number 118 — Done
+- **Changed:** `apps/web/src/lib/emergency.ts`: Italy's local emergency number is 118, covering "Ambulance · medical
+  emergency" (118 does not reach police or fire, so the label changed with it). The demo still never dials.
+- **Verified:** `npx tsc --noEmit`, `npm run lint` pass; `/trips/emergency` renders "Call 118".
+- **Commit:** `[AE-026] Set the local emergency number to 118`
+- **Docs:** none needed (sample data; the iOS guide's 112 is a generic example).
+- **Next / risks:** 112 remains Italy's single number for police and fire; consider listing both.
+
 ## 2026-10-28 · AE-025 · Rename to PFLAY, and commit the Review items — Done
 - **Changed:** product renamed from Aether to PFLAY in 151 files: app titles, iOS project `PFLAY.xcodeproj` and targets,
   bundle ids `app.pflay.*`, backend package `pflay-backend` and `pflay.db`, agents and skills `pflay-*`, docs and investor

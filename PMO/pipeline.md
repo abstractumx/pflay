@@ -6,7 +6,7 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-10-28: 13 Done · 0 Review · 1 In progress · 5 Next · 6 Backlog · 0 Blocked.
+As of 2026-10-28: 14 Done · 0 Review · 1 In progress · 5 Next · 6 Backlog · 0 Blocked.
 
 ## In progress
 
@@ -62,5 +62,6 @@ _None._
 | AE-023 | SHELBY, voice morning assistant: Next 3, Today, a check per branch; on-device speech, one natural female voice, push-to-talk commands | web | `[AE-025]` commit | 2026-10-28 |
 | AE-008 | PMO: this folder, the `pflay-pmo` agent and the per-implementation rule | pmo | `[AE-025]` commit | 2026-10-28 |
 | AE-025 | Rename the product from Aether to PFLAY everywhere (apps, iOS project and bundle ids, backend package, agents, skills, docs) | web, ios, backend, agents, docs | `[AE-025]` commit | 2026-10-28 |
+| AE-026 | Emergency line: Italy's local number set to 118 (ambulance · medical emergency) instead of 112 | web | `[AE-026]` commit | 2026-10-28 |
 
 Last reviewed: 2026-10-28

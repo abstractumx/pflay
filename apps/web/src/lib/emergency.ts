@@ -6,8 +6,8 @@ export type ContactLabel = "Medical" | "Legal" | "Police / local emergency" | "I
 
 export const localEmergency = {
   country: "Italy",
-  number: "112",
-  covers: "Police · ambulance · fire",
+  number: "118",
+  covers: "Ambulance · medical emergency",
 };
 
 export interface PartnerLine {
