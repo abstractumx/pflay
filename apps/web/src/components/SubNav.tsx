@@ -7,6 +7,7 @@ import { useTrip } from "@/lib/store";
 import { useBusiness } from "@/lib/businessStore";
 import { lensName, useLens } from "@/lib/lens";
 import { sectorIn, sectors } from "@/lib/sectors";
+import { useDevBoard } from "@/lib/dev/useDevBoard";
 
 // The location hash, kept in sync (hash links and pages that set it fire hashchange).
 const onHash = (cb: () => void) => { window.addEventListener("hashchange", cb); return () => window.removeEventListener("hashchange", cb); };
@@ -32,6 +33,8 @@ export function SubNav() {
   const { sector, isActive, lens } = useSector();
   const trip = useTrip();
   const biz = useBusiness();
+  // The Development board is polled only while its sector is open.
+  const dev = useDevBoard(sector?.code === "SEC-07").data;
   if (!sector) return null;
 
   return (
@@ -53,7 +56,7 @@ export function SubNav() {
                 <span className={`num w-5 pt-0.5 text-[10px] ${active ? "text-live" : "text-label-3"}`}>{it.code}</span>
                 <span className="min-w-0">
                   <span className="block font-display text-sm font-semibold uppercase tracking-[0.14em]">{it.label}</span>
-                  <span className="block truncate font-mono text-[10px] text-label-3">{it.detail(trip, biz, lens)}</span>
+                  <span className="block truncate font-mono text-[10px] text-label-3">{it.detail(trip, biz, lens, dev)}</span>
                 </span>
               </Tag>
             );

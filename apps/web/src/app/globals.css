@@ -152,3 +152,12 @@ body {
   .ticker-track { flex-wrap: wrap; }
   .ticker-track [data-dup] { display: none; }
 }
+
+/* Development funnel: packets running along the ring between the dev and ops loops. */
+@keyframes devflow { from { left: -4rem; } to { left: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .devflow-dot { animation: devflow 6s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .devflow-dot { display: none; }
+}

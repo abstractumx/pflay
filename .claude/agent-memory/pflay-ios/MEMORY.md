@@ -10,4 +10,4 @@ Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committ
 
 ## Memories
 
-_None yet._
+- [Stale derived data after a repo move](xcode_stale_derived_data_after_move.md) — ~90 "Stale file" warnings on the first build after a move; harmless, gone on the next build

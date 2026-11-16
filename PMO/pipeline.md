@@ -6,7 +6,11 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-10-28: 15 Done · 0 Review · 1 In progress · 5 Next · 5 Backlog · 0 Blocked.
+As of 2026-11-16: 16 Done · 0 Review · 1 In progress · 5 Next · 5 Backlog · 0 Blocked.
+
+Attention: 5 commits on `main` wait for the owner's push (CI has never run on GitHub); AE-009 has had no update since
+2026-10-08; commit `0bf9f6a` "documentations update" carries no item id. The Development sector (`/development`) shows
+all three live.
 
 ## In progress
 
@@ -18,7 +22,6 @@ As of 2026-10-28: 15 Done · 0 Review · 1 In progress · 5 Next · 5 Backlog ·
 
 | Id | Item | Area | Owner | Since | Last update |
 | --- | --- | --- | --- | --- | --- |
-
 
 ## Next (agreed order)
 
@@ -63,5 +66,6 @@ _None._
 | AE-025 | Rename the product from Aether to PFLAY everywhere (apps, iOS project and bundle ids, backend package, agents, skills, docs) | web, ios, backend, agents, docs | `[AE-025]` commit | 2026-10-28 |
 | AE-026 | Emergency line: Italy's local number set to 118 (ambulance · medical emergency) instead of 112 | web | `[AE-026]` commit | 2026-10-28 |
 | AE-015 | CI on GitHub Actions: web lint, typecheck, `check:ops`, `check:wheel`, `agents/check.mjs`, build; backend tests and OpenAPI / web-types drift check | infra | `[AE-015]` commit | 2026-10-28 |
+| AE-027 | Development sector (`/development`, SEC-07; Profile now 08): the trading bot's development dashboard ported — Funnel, DevOps players, Agents at work, Project board, Status log, Agent memory, Budget and a status bar, read live from git, `PMO/`, the agent team and Claude Code's records (ADR 0017) | web, docs | `[AE-027]` commit | 2026-11-16 |
 
-Last reviewed: 2026-10-28
+Last reviewed: 2026-11-16

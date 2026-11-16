@@ -12,6 +12,31 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-11-16 · AE-027 · Development sector — Done
+- **Changed:** new web sector `/development` (SEC-07; Profile moves to 08) porting the trading bot's Development page:
+  Funnel (day clock, quarter calendar, CI/CD wheel with every `AE-###` item and live phase clocks, track table, event
+  log), DevOps players (`#agent=`, status update, Agent Sphere on a 2D canvas), Agents at work, Project board, Status
+  log, Agent memory, Budget, and a status bar on every page. One read-only route `GET /api/dev/board`
+  (`apps/web/src/lib/dev/*.ts`) reads git, `PMO/`, the agent team and `~/.claude/projects`; 404 in production unless
+  `PFLAY_DEVBOARD=1`. Same session: agent team re-checked and re-run (backend, iOS, docs, PMO, business coordinator
+  health checks), backend `.venv` rebuilt after the repo moved from `~/Desktop` (its scripts pointed there), the iOS
+  agent's memory note moved from `backend/.claude/` into `.claude/agent-memory/pflay-ios/`.
+- **Verified:** `npm run lint`, `npx tsc --noEmit`, `npm run build` (227 pages, `/api/dev/board` dynamic),
+  `check:ops`, `check:wheel`, `node agents/check.mjs`, `make test` (51 passed); production server answers the route
+  404, dev 200; headless screenshots of all seven pages; live run seen on the funnel (AE-027 in Review with
+  `pflay-reviewer` running). `pflay-reviewer` found 1 blocker and 2 bugs — status shown by color alone in the status
+  bar and agent chips, `git status` taking `index.lock` on every poll, untagged runs billed to the next item — plus
+  price nits (Opus 4 / 4.1, fast mode); all fixed and rechecked.
+- **Commit:** `[AE-027] Add the Development sector, a live dashboard of how PFLAY is built`
+- **Docs:** ADR 0017, `docs/adr/README.md`, `docs/developers/architecture.md`, `status-and-roadmap.md`,
+  `design-system.md`, `docs/developers/README.md`, `docs/CHANGELOG.md`, `CLAUDE.md`.
+- **Next / risks:** the owner's push (5 commits; CI has never run on GitHub). Owner's calls: `next dev` listens on
+  every interface, so the board is readable on the local network (`next dev -H 127.0.0.1` keeps it local); the
+  Development tab also shows in production builds, where it only says it is unavailable. Docs drift found by
+  `pflay-docs` (repo named `abstractumx/aether` in docs vs remote `abstractumx/masterpolo`, CONTRIBUTING clone path,
+  `routeGlobe()` placed in `lib/worldmap.ts`, stale "Last reviewed" dates) is not fixed here. ETD / EBD stay blank
+  until the board gets an Estimate column. Next on the board: AE-009.
+
 ## 2026-10-28 · AE-015 · CI — Done
 - **Changed:** `.github/workflows/ci.yml` with two jobs on every push to `main` and every PR: web (lint, `npm run
   typecheck`, `check:ops`, `check:wheel`, `agents/check.mjs`, build) and backend (`make test`, then `make openapi` +
@@ -104,4 +129,4 @@ change. Template:
   `docs/developers/status-and-roadmap.md`, `docs/README.md`, `docs/CHANGELOG.md`.
 - **Next / risks:** commit the Review items; from here on every implementation lands with its PMO entry.
 
-Last reviewed: 2026-10-08
+Last reviewed: 2026-11-16

@@ -9,6 +9,7 @@ import { kpiCatalog } from "@/lib/kpis";
 import { portfolioMoney, portfolios, walletItems } from "@/lib/wallet";
 import { spendSide, type Lens } from "@/lib/lens";
 import { dependencyEdges } from "@/lib/ops/graph";
+import type { DevBoard } from "@/lib/dev/types";
 
 // Dependency links between processes: fixed by the design, counted once.
 let linkCount: number | null = null;
@@ -20,11 +21,13 @@ const links = () => (linkCount ??= dependencyEdges().length);
 
 export type Trip = ReturnType<typeof useTrip>;
 export type Biz = ReturnType<typeof useBusiness>;
-export interface Item { code: string; href: string; label: string; lens?: Lens; detail: (t: Trip, b: Biz, lens: Lens) => string }
+// `dev`: the Development board (lib/dev/useDevBoard.ts), polled only inside SEC-07; null elsewhere or before it loads.
+export interface Item { code: string; href: string; label: string; lens?: Lens; detail: (t: Trip, b: Biz, lens: Lens, dev?: DevBoard | null) => string }
 // `hashNav`: the items are views of one page (`/wallet#p=nyc`), shown as plain anchors; the page has its own strip
 // below lg, so the sector gets no SubNavStrip. `column: false`: no second nav column (the hub still shows it).
 export interface Sector { code: string; title: string; lens?: Lens; groups: { label: string; items: Item[] }[]; hashNav?: boolean; column?: false }
 
+const DEV_IDLE = "LIVE FROM GIT · PMO";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "S"}`;
 
 const walletItem = (id: string, code: string, label: string, lens: Lens): Item => ({
@@ -165,8 +168,36 @@ export const sectors: Record<string, Sector> = {
       },
     ],
   },
-  "/profile": {
+  "/development": {
     code: "SEC-07",
+    title: "Development",
+    groups: [
+      {
+        label: "Build",
+        items: [
+          { code: "FN", href: "/development", label: "Funnel", detail: (_, __, ___, d) => (d ? `${d.pipeline.counts.inFlight} IN FLIGHT · ${d.pipeline.counts.waitingPush} TO PUSH` : DEV_IDLE) },
+          { code: "DO", href: "/development/devops", label: "DevOps players", detail: (_, __, ___, d) => (d ? `${d.devops.totals.spawned}/${d.devops.totals.agents} SPAWNED · ${d.devops.totals.finished} DONE` : DEV_IDLE) },
+          { code: "AW", href: "/development/agents", label: "Agents at work", detail: (_, __, ___, d) => (d ? `${d.agents.length} AGENTS · ${plural(d.worktrees.length, "WORKTREE")}` : DEV_IDLE) },
+        ],
+      },
+      {
+        label: "Track",
+        items: [
+          { code: "PB", href: "/development/board", label: "Project board", detail: (_, __, ___, d) => (d ? `${d.board.summary.counts.done}/${d.board.summary.total} DONE · ${d.board.summary.counts.blocked} BLOCKED` : DEV_IDLE) },
+          { code: "SL", href: "/development/log", label: "Status log", detail: (_, __, ___, d) => (d?.log[0] ? `LAST ${d.log[0].date} · ${d.log[0].id}` : DEV_IDLE) },
+          { code: "BD", href: "/development/budget", label: "Budget", detail: (_, __, ___, d) => (d ? `$${d.budget.totalUsd.toFixed(2)} · ${d.budget.windowDays}D` : DEV_IDLE) },
+        ],
+      },
+      {
+        label: "Learn",
+        items: [
+          { code: "AM", href: "/development/memory", label: "Agent memory", detail: (_, __, ___, d) => (d ? plural(d.agents.reduce((s, a) => s + a.notes.length, 0), "NOTE") : DEV_IDLE) },
+        ],
+      },
+    ],
+  },
+  "/profile": {
+    code: "SEC-08",
     title: "Profile",
     column: false,
     groups: [{

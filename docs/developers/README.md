@@ -16,7 +16,7 @@ PFLAY is a travel app with two clients (a Next.js web app and a SwiftUI iPhone a
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/web/` | Next.js 16 web app, current focus | Every screen, Services and Business included; trip and company data are sample data, Explore, Bookings and Admin call the backend |
+| `apps/web/` | Next.js 16 web app, current focus | Every screen, Services and Business included; trip and company data are sample data, Explore, Bookings and Admin call the backend; Development (`/development`) reads the repository, `PMO/` and the agents' records live under `next dev` |
 | `apps/ios/` | SwiftUI iPhone app, earlier screen set | Five tabs on sample data; every folder has a README with today and next |
 | `apps/host-web/` | Property-side inbox for the Stay Channel (§5.11) | README only; stack not chosen |
 | `backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API (flights, hotels, trains, cars, events, art), sandbox partners for every mode, Duffel, Ticketmaster, Uber and Lyft adapters, 51 tests |
@@ -112,4 +112,4 @@ Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, ha
 - **Connect · 18+ is off by default:** no hotel or exact location shown, no accuracy claim, other dating apps only linked, never read or merged.
 - **Status is never color alone.** Always a label and an icon.
 
-Last reviewed: 2026-10-28
+Last reviewed: 2026-11-16

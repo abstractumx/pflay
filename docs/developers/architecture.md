@@ -169,5 +169,6 @@ decision batch into `/business/triage`, which checks it and records it on confir
 | [0014](../adr/0014-agents-do-the-work-one-human-approves.md) | Agents do the work, one named human approves: step modes (`lib/ops/modes.ts`), approval requests on the Business Journey, `/business/approvals`, agent runs that close themselves; `ops-approval` and one skill per operation for the agents |
 | [0015](../adr/0015-kpi-measurement-live-or-labelled-sample.md) | KPI catalogue and measurement (`lib/kpis.ts`): 337 KPIs defined, 18 live from records, the rest labelled sample until a source is connected; KPI dashboard `/business/kpis` |
 | [0016](../adr/0016-sphere-map-three-js.md) | Sphere map (`/business/map`): three.js scene loaded in the browser only; the graph is plain data in `lib/ops/graph.ts` (processes on a shell, event-wiring dependencies, branches on an inner globe), relations computed for the selection from the live journal |
+| [0017](../adr/0017-development-sector-local-board.md) | Development sector (`/development`, SEC-07): `GET /api/dev/board` builds one read-only view from git, `PMO/`, the agent team and `~/.claude/projects` (`lib/dev/*.ts`, server only, cached 15 s), polled every 15 s by the pages; answers only under `next dev` or `PFLAY_DEVBOARD=1` |
 
-Last reviewed: 2026-10-08
+Last reviewed: 2026-11-16

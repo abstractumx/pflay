@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { Briefcase, ChartLine, CircleUserRound, ConciergeBell, Crosshair, Plane, Search, WalletCards } from "lucide-react";
+import { Briefcase, ChartLine, CircleUserRound, ConciergeBell, Crosshair, GitBranch, Plane, Search, WalletCards } from "lucide-react";
 import { HudBar } from "@/components/hud";
 import { SubNav, SubNavStrip } from "@/components/SubNav";
 import { TripProvider } from "@/lib/store";
@@ -22,6 +22,8 @@ const tabs = [
   { href: "/wallet", label: "Wallet", Icon: WalletCards },
   { href: "/services", label: "Services", Icon: ConciergeBell },
   { href: "/business", label: "Business", Icon: Briefcase, lens: "business" as Lens },
+  // SEC-07: how PFLAY itself is built. A local tool: its data comes from `next dev` (lib/dev/view.ts).
+  { href: "/development", label: "Development", short: "Dev", Icon: GitBranch },
   // Last: pinned to the bottom of the sidebar, last tab on phones.
   { href: "/profile", label: "Profile", Icon: CircleUserRound, pinned: true },
 ];
@@ -89,7 +91,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-separator bg-black/95 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur md:hidden">
-        {shown.map(({ href, label, Icon }) => (
+        {shown.map(({ href, label, short, Icon }) => (
           <Link
             key={href}
             href={href}
@@ -97,7 +99,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             className={`hud-label flex min-w-11 flex-col items-center gap-1 text-[9px]! ${isActive(href) ? "text-live" : "text-label-2"}`}
           >
             <Icon size={20} aria-hidden />
-            {label}
+            {short ?? label}
           </Link>
         ))}
       </nav>

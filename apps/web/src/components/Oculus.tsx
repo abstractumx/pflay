@@ -9,6 +9,7 @@ import { euro } from "@/lib/format";
 import { lensName, spendSide, useLens, type Lens } from "@/lib/lens";
 import { overdueAll } from "@/lib/matrix";
 import { sectorsFor } from "@/lib/sectors";
+import { useDevBoard } from "@/lib/dev/useDevBoard";
 import { companySpendFor, useTrip } from "@/lib/store";
 import { walletItems } from "@/lib/wallet";
 
@@ -18,6 +19,8 @@ import { walletItems } from "@/lib/wallet";
 export default function Oculus() {
   const trip = useTrip();
   const biz = useBusiness();
+  // The last Development snapshot, if one was loaded; the hub never starts that poll itself.
+  const dev = useDevBoard(false).data;
   const { lens, setLens } = useLens();
   const { nodes, business, walletHome } = trip;
 
@@ -77,7 +80,7 @@ export default function Oculus() {
                   <Link href={it.href} className="flex items-baseline gap-3 px-3 py-1.5 hover:bg-white/[0.03]">
                     <span className="num w-5 shrink-0 text-[10px] text-label-3">{it.code}</span>
                     <span className="shrink-0 text-sm">{it.label}</span>
-                    <span className="ml-auto min-w-0 truncate text-right font-mono text-[10px] uppercase text-label-3">{it.detail(trip, biz, lens)}</span>
+                    <span className="ml-auto min-w-0 truncate text-right font-mono text-[10px] uppercase text-label-3">{it.detail(trip, biz, lens, dev)}</span>
                   </Link>
                 </li>
               ))}
