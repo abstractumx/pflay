@@ -12,6 +12,17 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-11-19 · AE-030 · Time cost priced through `pricing` — Done
+- **Changed:** `apps/web/src/app/trips/cost/CostDashboard.tsx` read `rates` / `tripType` (the editable Profile values)
+  for the dashboard's time-cost line, so after archiving it followed Profile edits and kept ticking; it now reads
+  `pricing` and shows the frozen figure once archived, as the archive report does. `components/FreeTime.tsx` gap cards
+  read `pricing` too. Every other screen already did (Journey, Incidents, Archive, Insights).
+- **Verified:** `eslint` on both files and `tsc --noEmit` clean; `/trips` and `/trips/cost` answer 200 on the dev
+  server. Found by `pflay-ios` while porting the store (the iOS port uses `pricing`).
+- **Commit:** `[AE-030] Price time cost through pricing on the cost dashboard and free time`
+- **Docs:** none needed (the rule is already in CLAUDE.md and the developer guide).
+- **Next / risks:** none.
+
 ## 2026-11-19 · AE-028 · Docs drift fixes — Done
 - **Changed:** docs only. GitHub repo named `abstractumx/masterpolo` (was `aether`) in CLAUDE.md, CONTRIBUTING (clone
   URL, `cd masterpolo/apps/web`) and the roadmap; `routeGlobe()` placed in `lib/routeglobe.ts` (served by `/api/globe`)

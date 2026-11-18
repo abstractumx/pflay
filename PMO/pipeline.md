@@ -6,9 +6,10 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-11-19: 17 Done · 0 Review · 3 In progress · 4 Next · 5 Backlog · 0 Blocked.
+As of 2026-11-19: 18 Done · 2 Review · 1 In progress · 4 Next · 6 Backlog · 0 Blocked.
 
-Attention: 6 commits on `main` wait for the owner's push (CI has never run on GitHub); commit `0bf9f6a`
+Attention: AE-009 waits for the owner to accept ADR 0018 (followed flight and train identifiers kept server-side until
+they end) before it is committed. 7 commits on `main` wait for the owner's push (CI has never run on GitHub); commit `0bf9f6a`
 "documentations update" carries no item id (it also brought the value-chain model whose screen is AE-029). The
 Development sector (`/development`) shows all of this live.
 
@@ -16,14 +17,14 @@ Development sector (`/development`) shows all of this live.
 
 | Id | Item | Area | Owner | Since | Last update |
 | --- | --- | --- | --- | --- | --- |
-| AE-009 | FastAPI skeleton: trips, live_status, incidents, costs domains on Postgres + Redis, OpenAPI in `shared/` (search and booking already run) | backend | `pflay-backend` | 2026-10-06 | 2026-11-19 — the four trip domains in work under ADR 0018 (what each may store under iCloud residency) |
 | AE-014 | iOS parity with the web app (Journey git tree, Events, Pack, Archive, Services, Business…) | ios | `pflay-ios` | 2026-11-19 | 2026-11-19 — slice 1 in work: shared trip store and git-tree Journey Timeline on the web model |
-| AE-029 | Value chain screen (`/business/value-chain`): the business model and the cases moving through the chain; the seeded case entries on the Business Journey link there and 404 today | web | `pflay-web` | 2026-11-19 | 2026-11-19 — started |
 
 ## Review
 
 | Id | Item | Area | Owner | Since | Last update |
 | --- | --- | --- | --- | --- | --- |
+| AE-009 | FastAPI skeleton: trips, live_status, incidents, costs domains on Postgres + Redis, OpenAPI in `shared/` (search and booking already run) | backend | `pflay-backend` | 2026-10-06 | 2026-11-19 — built: ADR 0018, 4 domains, 16 routes, 75 tests pass; `pflay-reviewer` running; commit waits for the owner's call on ADR 0018 |
+| AE-029 | Value chain screen (`/business/value-chain`): the business model and the cases moving through the chain; the seeded case entries on the Business Journey link there and 404 today | web | `pflay-web` | 2026-11-19 | 2026-11-19 — built, lint / typecheck / build / `check:ops` / `check:wheel` pass; `pflay-reviewer` running |
 
 ## Next (agreed order)
 
@@ -42,6 +43,7 @@ Development sector (`/development`) shows all of this live.
 | AE-017 | Host-web inbox for the Stay Channel | host-web | stack not chosen |
 | AE-018 | Signed partners for hotels, trains, cars (live results and fees) | backend | needs agreements and keys |
 | AE-019 | Company-data ADR and an API so business agents write to the Business Journey | business, backend | needs an ADR first |
+| AE-031 | Business pages overflow on phones: at 500 px every `/business/*` page lays out ~587 px wide (shell or SubNav strip) and scrolls sideways | web | found while building AE-029 |
 | AE-020 | Booking data protection before real partners (ADR 0006: encryption at rest, access logs, retention, deletion) | backend | blocks going live |
 
 ## Blocked
@@ -69,5 +71,6 @@ _None._
 | AE-015 | CI on GitHub Actions: web lint, typecheck, `check:ops`, `check:wheel`, `agents/check.mjs`, build; backend tests and OpenAPI / web-types drift check | infra | `[AE-015]` commit | 2026-10-28 |
 | AE-027 | Development sector (`/development`, SEC-07; Profile now 08): the trading bot's development dashboard ported — Funnel, DevOps players, Agents at work, Project board, Status log, Agent memory, Budget and a status bar, read live from git, `PMO/`, the agent team and Claude Code's records (ADR 0017) | web, docs | `[AE-027]` commit | 2026-11-16 |
 | AE-028 | Docs drift fixes: repo `abstractumx/masterpolo`, CONTRIBUTING clone path, `routeGlobe()` in `lib/routeglobe.ts`, build-output claims, data model caught up with the code, stale "Last reviewed" dates | docs | `[AE-028]` commit | 2026-11-19 |
+| AE-030 | Time cost priced through `pricing`: the cost dashboard's time line used the editable Profile rates and kept ticking after archive; free-time cards read `rates` too | web | `[AE-030]` commit | 2026-11-19 |
 
 Last reviewed: 2026-11-19

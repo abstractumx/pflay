@@ -17,10 +17,11 @@ import { lensName, spendSide, useLens } from "@/lib/lens";
 // Cost dashboard: every amount on the Journey Timeline. Spec: product doc §5.6.
 // The meter is the whole trip against its estimate; categories and spend nodes follow the Personal / Business view.
 export default function CostDashboard() {
-  const { nodes, addNode, rates, tripType, mountedAt, business } = useTrip();
+  const { nodes, addNode, pricing: { rates, tripType }, mountedAt, business, archived, frozen } = useTrip();
   const { lens } = useLens();
   const now = useNow(1000);
-  const time = ledger(nodes, rates, tripType, liveWait(mountedAt, now)).time;
+  // Time cost is priced through `pricing`; once archived the frozen figure stands (as on the archive report).
+  const time = archived && frozen ? frozen.time : ledger(nodes, rates, tripType, liveWait(mountedAt, now)).time;
   const all = nodes.filter((n) => (n.amount ?? 0) > 0 && !n.deleted);
   const spend = all.filter((n) => spendSide(n, business) === lens);
   const sum = (list: typeof all, name: string) => list.filter((e) => e.category === name).reduce((s, e) => s + (e.amount ?? 0), 0);

@@ -69,7 +69,7 @@ function DoneRow({ gap }: { gap: Gap }) {
 }
 
 function GapCard({ gap: base }: { gap: Gap }) {
-  const { rates, tripType, gate, nodes } = useTrip();
+  const { pricing: { rates, tripType }, gate, nodes } = useTrip();
   const usedBy = nodes.filter((n) => n.event?.gapId === base.id && !n.deleted);
   // The airside gap follows the live gate: its walk time and Maps link change with it.
   const gap: Gap = base.id === "g1" ? {
