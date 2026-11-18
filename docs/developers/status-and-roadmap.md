@@ -1,6 +1,6 @@
 # Status and roadmap
 
-As of 2026-10-07: both clients demonstrate the product on sample data and the web app is the most complete, now with the Services sector and the Business sector (company planning and the operating machine, §5.17). The FastAPI backend runs its first slice, search and booking across partners (sandbox partners for every category; Duffel, Ticketmaster, Uber and Lyft adapters ready for keys; the real Amtrak timetable); Explore, Bookings and Admin use it. A voice morning assistant, SHELBY, briefs the day across the trip and every branch. Seventeen AI agents work in the repository; delivery is tracked in `PMO/`. The project is a git repository, published as the private GitHub repo `abstractumx/aether`.
+As of 2026-10-07: both clients demonstrate the product on sample data and the web app is the most complete, now with the Services sector and the Business sector (company planning and the operating machine, §5.17). The FastAPI backend runs its first slice, search and booking across partners (sandbox partners for every category; Duffel, Ticketmaster, Uber and Lyft adapters ready for keys; the real Amtrak timetable); Explore, Bookings and Admin use it. A voice morning assistant, SHELBY, briefs the day across the trip and every branch. Seventeen AI agents work in the repository; delivery is tracked in `PMO/`. The project is a git repository, published as the private GitHub repo `abstractumx/masterpolo`.
 
 ## What is built
 
@@ -133,7 +133,7 @@ flowchart LR
 | Product phase | Window | Scope | Exit goal |
 | --- | --- | --- | --- |
 | **MVP** (iPhone) | months 0–6 | Email/PDF import, Command Center with live flight cards, gate alerts, weather impact, Journey Timeline, incident log, manual expenses and receipt scan, live cost counter, encrypted document vault, offline-first, Live Activities, phase rail, emergency line, connections | 40% of users open PFLAY on travel day |
-| **V1** | months 6–12 | Flight and hotel search and booking (one search across partners, payment in the partner's checkout), true price, smart alternatives, budget vs actual, debrief, Stay Channel + Host app, pack inventory and archive, Events, Travel Atlas, Watch | 15% of tracked trips include an PFLAY booking |
+| **V1** | months 6–12 | Flight and hotel search and booking (one search across partners, payment in the partner's checkout), true price, smart alternatives, budget vs actual, debrief, Stay Channel + Host app, pack inventory and archive, Events, Travel Atlas, Watch | 15% of tracked trips include a PFLAY booking |
 | **V2** | months 12–24 | Trains, cars, experiences; ground transport; delay probability model; HealthKit metrics; Mac, visionOS, CarPlay; expense export and team trips | — |
 
 ## Open technical questions

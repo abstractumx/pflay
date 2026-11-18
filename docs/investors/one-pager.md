@@ -72,4 +72,4 @@ The product is designed end to end and running as a prototype on web and iPhone.
 
 **[To complete: rewards tiers, funding goal, timeline, team photo and story.]**
 
-Last reviewed: 2026-10-07
+Last reviewed: 2026-11-19

@@ -129,7 +129,7 @@ As of 2026-10-07, honestly:
 | Phase | Window | Ships | Goal that unlocks the next phase |
 | --- | --- | --- | --- |
 | **MVP** | months 0–6 | iPhone: email import, Command Center, live alerts, Journey Timeline, incident and cost logging, document vault, Live Activities | **40%** of users open PFLAY on travel day |
-| **V1** | months 6–12 | Flight and hotel booking, true price, smart alternatives, debrief, Stay Channel, events, Atlas, Apple Watch | **15%** of tracked trips include an PFLAY booking |
+| **V1** | months 6–12 | Flight and hotel booking, true price, smart alternatives, debrief, Stay Channel, events, Atlas, Apple Watch | **15%** of tracked trips include a PFLAY booking |
 | **V2** | months 12–24 | Trains, cars, experiences; delay prediction; Mac, Vision Pro, CarPlay; business features | — |
 
 ## 12. How we measure success
@@ -144,7 +144,7 @@ As of 2026-10-07, honestly:
 | Critical alert precision | ≥ 95% | ≥ 98% |
 | Trip spend captured | 60% | 80% |
 | Search-to-book conversion | — | 4% |
-| Tracked trips with an PFLAY booking | — | 15% |
+| Tracked trips with a PFLAY booking | — | 15% |
 | Users tracking their next trip within 120 days | 45% | 60% |
 
 Guardrails: crash-free sessions ≥ 99.8%, price-shown vs price-charged mismatch < 0.5%, zero privacy incidents, App Store rating ≥ 4.7, NPS ≥ 50 among users with 3+ trips.
@@ -181,4 +181,4 @@ Guardrails: crash-free sessions ≥ 99.8%, price-shown vs price-charged mismatch
 
 Product spec: <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4> · Developer docs: [../developers/README.md](../developers/README.md)
 
-Last reviewed: 2026-10-07
+Last reviewed: 2026-11-19

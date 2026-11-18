@@ -6,17 +6,19 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-11-16: 16 Done · 0 Review · 1 In progress · 5 Next · 5 Backlog · 0 Blocked.
+As of 2026-11-19: 17 Done · 0 Review · 3 In progress · 4 Next · 5 Backlog · 0 Blocked.
 
-Attention: 5 commits on `main` wait for the owner's push (CI has never run on GitHub); AE-009 has had no update since
-2026-10-08; commit `0bf9f6a` "documentations update" carries no item id. The Development sector (`/development`) shows
-all three live.
+Attention: 6 commits on `main` wait for the owner's push (CI has never run on GitHub); commit `0bf9f6a`
+"documentations update" carries no item id (it also brought the value-chain model whose screen is AE-029). The
+Development sector (`/development`) shows all of this live.
 
 ## In progress
 
 | Id | Item | Area | Owner | Since | Last update |
 | --- | --- | --- | --- | --- | --- |
-| AE-009 | FastAPI skeleton: trips, live_status, incidents, costs domains on Postgres + Redis, OpenAPI in `shared/` (search and booking already run) | backend | `pflay-backend` | 2026-10-06 | 2026-10-08 — booking slice done (AE-003); the four trip domains are README placeholders |
+| AE-009 | FastAPI skeleton: trips, live_status, incidents, costs domains on Postgres + Redis, OpenAPI in `shared/` (search and booking already run) | backend | `pflay-backend` | 2026-10-06 | 2026-11-19 — the four trip domains in work under ADR 0018 (what each may store under iCloud residency) |
+| AE-014 | iOS parity with the web app (Journey git tree, Events, Pack, Archive, Services, Business…) | ios | `pflay-ios` | 2026-11-19 | 2026-11-19 — slice 1 in work: shared trip store and git-tree Journey Timeline on the web model |
+| AE-029 | Value chain screen (`/business/value-chain`): the business model and the cases moving through the chain; the seeded case entries on the Business Journey link there and 404 today | web | `pflay-web` | 2026-11-19 | 2026-11-19 — started |
 
 ## Review
 
@@ -31,7 +33,6 @@ all three live.
 | AE-011 | Wire the iOS app to the API, with an offline cache | ios | `pflay-ios` | AE-010 |
 | AE-012 | Email trip import | backend | `pflay-backend` | AE-009 |
 | AE-013 | Real flight and weather providers | backend | `pflay-backend` | the owner's provider account and key |
-| AE-014 | iOS parity with the web app (Journey git tree, Events, Pack, Archive, Services, Business…) | ios | `pflay-ios` | — |
 
 ## Backlog
 
@@ -67,5 +68,6 @@ _None._
 | AE-026 | Emergency line: Italy's local number set to 118 (ambulance · medical emergency) instead of 112 | web | `[AE-026]` commit | 2026-10-28 |
 | AE-015 | CI on GitHub Actions: web lint, typecheck, `check:ops`, `check:wheel`, `agents/check.mjs`, build; backend tests and OpenAPI / web-types drift check | infra | `[AE-015]` commit | 2026-10-28 |
 | AE-027 | Development sector (`/development`, SEC-07; Profile now 08): the trading bot's development dashboard ported — Funnel, DevOps players, Agents at work, Project board, Status log, Agent memory, Budget and a status bar, read live from git, `PMO/`, the agent team and Claude Code's records (ADR 0017) | web, docs | `[AE-027]` commit | 2026-11-16 |
+| AE-028 | Docs drift fixes: repo `abstractumx/masterpolo`, CONTRIBUTING clone path, `routeGlobe()` in `lib/routeglobe.ts`, build-output claims, data model caught up with the code, stale "Last reviewed" dates | docs | `[AE-028]` commit | 2026-11-19 |
 
-Last reviewed: 2026-11-16
+Last reviewed: 2026-11-19

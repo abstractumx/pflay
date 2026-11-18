@@ -13,11 +13,11 @@ Product definition: https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4
 | `apps/host-web/` | Property-side web inbox for the Stay Channel |
 | `backend/` | Python / FastAPI API, workers and ML (Postgres + Redis) |
 | `shared/api-contracts/` | OpenAPI spec shared by all clients |
-| `infra/` | Docker and CI |
+| `infra/`, `.github/workflows/` | Docker for local Postgres and Redis; CI (`ci.yml`) |
 | `agents/`, `.claude/` | AI agent team (engineering and business agents, skills, knowledge); see [agents/README.md](agents/README.md) |
 | `PMO/` | Project management: delivery pipeline and a status update per implementation ([PMO/README.md](PMO/README.md)) |
 | `docs/` | Whitepaper: developer track, investor track, ADRs ([docs/README.md](docs/README.md)) |
 
 Want to collaborate? See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
-Status: web and iOS clients run on sample data; the backend runs search and booking against labelled sandbox partners (Duffel and Ticketmaster adapters ready for keys), used by the web app's Explore, Bookings and Admin screens. Details: [docs/developers/status-and-roadmap.md](docs/developers/status-and-roadmap.md).
+Status: web and iOS clients run on sample data; the backend runs search and booking against labelled sandbox partners (Duffel, Ticketmaster, Uber and Lyft adapters ready for keys), used by the web app's Explore, Bookings and Admin screens. Details: [docs/developers/status-and-roadmap.md](docs/developers/status-and-roadmap.md).

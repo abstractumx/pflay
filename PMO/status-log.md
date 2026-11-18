@@ -12,6 +12,26 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-11-19 · AE-028 · Docs drift fixes — Done
+- **Changed:** docs only. GitHub repo named `abstractumx/masterpolo` (was `aether`) in CLAUDE.md, CONTRIBUTING (clone
+  URL, `cd masterpolo/apps/web`) and the roadmap; `routeGlobe()` placed in `lib/routeglobe.ts` (served by `/api/globe`)
+  in CLAUDE.md and the developer guide; build comments no longer claim every route is static; Node 20.9+; developer
+  guide gains `check:wheel` and `three`; data model caught up with AE-025 / AE-027 (JourneyNode `weather`, `train`,
+  `companyPaid` / `chargeTo`, store setters, `walletHome`, full `OpEvent` list, value-chain cases, step `mode`,
+  `projectPoints`, `lib/dev`); kickstarted no longer says web and iPhone share the sectors; root README and
+  `infra/README.md` place CI in `.github/workflows/`; "an PFLAY" → "a PFLAY" in the whitepaper and roadmap.
+- **Verified:** every claim checked against the code, git and the last build's manifests by `pflay-docs`; diff read at
+  close-out; `npm run check:ops` passes (163 processes). No guardrail touched (docs only, no investor figure changed).
+- **Commit:** `[AE-028] Fix docs drift: repo name, routeGlobe location, data model`
+- **Docs:** CLAUDE.md, README.md, .github/CONTRIBUTING.md, docs/README.md, docs/developers/{README,data-model,
+  status-and-roadmap}.md, docs/investors/{whitepaper,one-pager}.md, docs/kickstarted/README.md,
+  docs/business/README.md, infra/README.md, docs/CHANGELOG.md, PMO/README.md.
+- **Next / risks:** drift left in files other agents are editing right now goes into their close-outs:
+  `architecture.md:78` (route preview in `worldmap.ts`), `ios-build-guide.md:798` (same, and its date). Found a code
+  bug: seeded value-chain cases on the Business Journey link to `/business/value-chain`, which does not exist → AE-029.
+  Owner's call: the whitepaper's "As of 2026-10-07" status and kickstarted's "As of 2026-10-08" are true but omit
+  SHELBY, Wallet portfolios, the KPI dashboard and CI.
+
 ## 2026-11-16 · AE-027 · Development sector — Done
 - **Changed:** new web sector `/development` (SEC-07; Profile moves to 08) porting the trading bot's Development page:
   Funnel (day clock, quarter calendar, CI/CD wheel with every `AE-###` item and live phase clocks, track table, event

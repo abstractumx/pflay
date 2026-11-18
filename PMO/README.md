@@ -45,4 +45,4 @@ agent.
 
 Checks failing → no commit: the item goes to `Blocked` or stays `In progress`, and the log entry quotes the failure.
 
-Last reviewed: 2026-10-08
+Last reviewed: 2026-11-19

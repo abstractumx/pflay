@@ -51,7 +51,7 @@ The heart of PFLAY is the **Journey Timeline**, the single record of a trip. It 
 
 ## What is in the app
 
-The app is organised in sectors, the same on web and iPhone:
+The web app is organised in sectors; the iPhone prototype has five of them so far as tabs (Explore, Trips, Wallet, Insights, Profile):
 
 | Sector | What you find there |
 | --- | --- |
@@ -111,4 +111,4 @@ The MVP has one test of success: **40% of users open PFLAY on travel day.**
 | What is built screen by screen, and what is next | [../developers/status-and-roadmap.md](../developers/status-and-roadmap.md) |
 | The product spec, the source of truth for what PFLAY does | <https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4> |
 
-Last reviewed: 2026-10-08
+Last reviewed: 2026-11-19

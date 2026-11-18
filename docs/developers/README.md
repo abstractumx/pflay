@@ -27,7 +27,7 @@ PFLAY is a travel app with two clients (a Next.js web app and a SwiftUI iPhone a
 
 ## Web app
 
-Requires Node 20+.
+Requires Node 20.9+ (Next.js 16's minimum; CI uses Node 22).
 
 ```sh
 cd apps/web
@@ -35,13 +35,14 @@ npm install
 npm run dev        # http://localhost:3000, / redirects to /trips
 npm run lint       # eslint flat config, includes React Compiler rules
 npm run typecheck  # next typegen + tsc (route types such as LayoutProps exist only after typegen)
-npm run build      # every route prerenders as static
-npm run check:ops  # Business machine: every cell covered, full process cards, KPIs measured
+npm run build      # pages prerender as static, except /explore/hotels/[id] and /trips/bookings/[id]; /api/* routes run on demand
+npm run check:ops  # Business machine: every cell covered, full process cards, KPIs measured, step modes, event wiring
+npm run check:wheel  # operating wheel, overdue triage and branch logic
 npm run api:types  # regenerate src/lib/api-types.ts after `make openapi`
 npm run data:airports && npm run data:places   # rebuild the airport and place pickers' data
 ```
 
-Stack: Next.js 16 (App Router, Turbopack), React 19 with the React Compiler, TypeScript, Tailwind v4, `lucide-react`; `d3-geo`, `topojson-client` and `world-atlas` for the maps, used on the server only. No test runner yet.
+Stack: Next.js 16 (App Router, Turbopack), React 19 with the React Compiler, TypeScript, Tailwind v4, `lucide-react`; `d3-geo`, `topojson-client` and `world-atlas` for the maps, used on the server only; `three` for the Business sphere map only, loaded in the browser ([ADR 0016](../adr/0016-sphere-map-three-js.md)). No test runner yet.
 
 **Next 16 is not the Next.js you may know.** `params` and `searchParams` are async and `next lint` is gone. Read `apps/web/node_modules/next/dist/docs/` before writing Next-specific code (see `apps/web/AGENTS.md`).
 
@@ -54,7 +55,7 @@ Conventions:
 - Every total skips `deleted` nodes. Read prices through the store's `pricing`, not `rates`.
 - When reading `<input type="file">`, copy the `FileList` into an array before clearing the input; a deferred state updater would read an empty list.
 - Computed SVG coordinates are rounded. Unrounded trigonometry differs between server and browser and breaks hydration.
-- Maps are projected on the server (`src/lib/worldmap.ts`: `worldPaths()` for the Atlas, `routeGlobe()` for the Explore flight preview) and passed to the client as paths. Client components import only its types, so the TopoJSON never ships to the browser.
+- Maps are projected on the server and passed to the client as rounded paths: `src/lib/worldmap.ts` (`worldPaths()` for the Atlas and the branch maps, `projectPoints()` for branch points) and `src/lib/routeglobe.ts` (server only: `routeGlobe()` for the Explore flight preview, which the client fetches from `/api/globe?route=`). Client components import only their types and size constants, so the TopoJSON never ships to the browser.
 - A gate or platform change is a `status` node, not an incident, unless it hurt (`gateChangeQualifies`). Build incidents with `incidentOf(kind, …)`.
 - Use the theme tokens and component classes in `globals.css`, never raw colors.
 - Company state goes through the business store (`src/lib/businessStore.tsx`, `useBusiness()`); every mutation writes a Business Journey entry. Run `npm run check:ops` after changing processes or KPIs.
@@ -112,4 +113,4 @@ Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, ha
 - **Connect · 18+ is off by default:** no hotel or exact location shown, no accuracy claim, other dating apps only linked, never read or merged.
 - **Status is never color alone.** Always a label and an icon.
 
-Last reviewed: 2026-11-16
+Last reviewed: 2026-11-19

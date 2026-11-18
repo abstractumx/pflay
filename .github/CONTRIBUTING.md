@@ -12,11 +12,11 @@ The repository is **private**. To join:
 
 ## 2. Set up your computer
 
-You need [Git](https://git-scm.com), a GitHub account, and Node.js 20 or newer for the web app. You only need Xcode (on a Mac) if you work on the iPhone app.
+You need [Git](https://git-scm.com), a GitHub account, and Node.js 20.9 or newer for the web app (Next.js 16 needs it; CI uses Node 22). You only need Xcode (on a Mac) if you work on the iPhone app.
 
 ```sh
-git clone https://github.com/abstractumx/aether.git
-cd pflay/apps/web
+git clone https://github.com/abstractumx/masterpolo.git
+cd masterpolo/apps/web
 npm install
 npm run dev        # open http://localhost:3000
 ```
@@ -45,7 +45,7 @@ Keep Pull Requests small: one feature or one fix each.
 
 ## 4. Before you open a Pull Request
 
-In `apps/web`, all three of these must pass (CI runs them, plus the backend tests and the Business checks, on every PR):
+In `apps/web`, all three of these must pass (CI runs them on every PR, plus the Business checks `npm run check:ops` and `npm run check:wheel`, the agent check, the backend tests and the API contract check):
 
 ```sh
 npm run lint

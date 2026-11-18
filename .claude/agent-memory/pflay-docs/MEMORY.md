@@ -10,4 +10,4 @@ Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committ
 
 ## Memories
 
-_None yet._
+- [Recurring drift](project_recurring-drift.md) — facts copied across docs, rename artifacts, stale command comments; grep every copy

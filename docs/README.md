@@ -48,3 +48,5 @@ These docs are meant to stay true. The rules:
 5. Each doc ends with a "Last reviewed" date. Bump it when you check the doc against the code or spec, even if nothing changed.
 
 Numbers in the investor docs that are not yet backed by evidence are marked **[To validate]**. Do not remove the marker until a source is linked.
+
+Last reviewed: 2026-11-19
