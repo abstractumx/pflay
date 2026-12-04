@@ -6,6 +6,7 @@ import { Card, SectionLabel, StatusPill } from "@/components/ui";
 import { SandboxBadge } from "@/components/BookingStatus";
 import { api, ApiError, minutes, money, type Offer, type RailConnection, type SearchResponse } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
+import { futureDate } from "@/lib/searchDates";
 import { account } from "@/lib/profile";
 import { useTrip } from "@/lib/store";
 import StationPicker from "./StationPicker";
@@ -40,7 +41,10 @@ export function useTrains() {
     setLoading(true);
     setError(null);
     try {
-      setResults(await Promise.all(legs.map((l) => api.search({ mode: "trains", ...l, travellers }))));
+      // Past dates (the sample trip's, once it is over) slide forward; the form shows what was searched.
+      const dated = legs.map((l) => ({ ...l, start_date: futureDate(l.start_date) }));
+      setLegs(dated);
+      setResults(await Promise.all(dated.map((l) => api.search({ mode: "trains", ...l, travellers }))));
       setActive(0);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));

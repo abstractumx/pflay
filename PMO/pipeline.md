@@ -6,9 +6,10 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-11-19: 18 Done · 2 Review · 1 In progress · 4 Next · 6 Backlog · 0 Blocked.
+As of 2026-12-04: 19 Done · 3 Review · 1 In progress · 4 Next · 6 Backlog · 0 Blocked.
 
-Attention: AE-009 waits for the owner to accept ADR 0018 (followed flight and train identifiers kept server-side until
+Attention: AE-032 (backend now in `src/backend/`) is built and verified but not committed: the moved folder carries
+AE-009's uncommitted files, so the two can only be committed together, on the owner's word. AE-009 waits for the owner to accept ADR 0018 (followed flight and train identifiers kept server-side until
 they end) before it is committed. 7 commits on `main` wait for the owner's push (CI has never run on GitHub); commit `0bf9f6a`
 "documentations update" carries no item id (it also brought the value-chain model whose screen is AE-029). The
 Development sector (`/development`) shows all of this live.
@@ -25,6 +26,7 @@ Development sector (`/development`) shows all of this live.
 | --- | --- | --- | --- | --- | --- |
 | AE-009 | FastAPI skeleton: trips, live_status, incidents, costs domains on Postgres + Redis, OpenAPI in `shared/` (search and booking already run) | backend | `pflay-backend` | 2026-10-06 | 2026-11-19 — built: ADR 0018, 4 domains, 16 routes, 75 tests pass; `pflay-reviewer` running; commit waits for the owner's call on ADR 0018 |
 | AE-029 | Value chain screen (`/business/value-chain`): the business model and the cases moving through the chain; the seeded case entries on the Business Journey link there and 404 today | web | `pflay-web` | 2026-11-19 | 2026-11-19 — built, lint / typecheck / build / `check:ops` / `check:wheel` pass; `pflay-reviewer` running |
+| AE-032 | Backend moved to `src/backend/` (owner's layout, ADR 0019): imports back to `app.…`, venv rebuilt, `make openapi` path, CI, docs, agents and the dev board follow; `.env.example` lists every partner key | backend, infra, docs | owner + Claude | 2026-12-04 | 2026-12-04 — built: 75 tests pass, contract unchanged, Explore fills; not committed (mixed with AE-009's uncommitted files) |
 
 ## Next (agreed order)
 
@@ -72,5 +74,6 @@ _None._
 | AE-027 | Development sector (`/development`, SEC-07; Profile now 08): the trading bot's development dashboard ported — Funnel, DevOps players, Agents at work, Project board, Status log, Agent memory, Budget and a status bar, read live from git, `PMO/`, the agent team and Claude Code's records (ADR 0017) | web, docs | `[AE-027]` commit | 2026-11-16 |
 | AE-028 | Docs drift fixes: repo `abstractumx/masterpolo`, CONTRIBUTING clone path, `routeGlobe()` in `lib/routeglobe.ts`, build-output claims, data model caught up with the code, stale "Last reviewed" dates | docs | `[AE-028]` commit | 2026-11-19 |
 | AE-030 | Time cost priced through `pricing`: the cost dashboard's time line used the editable Profile rates and kept ticking after archive; free-time cards read `rates` too | web | `[AE-030]` commit | 2026-11-19 |
+| AE-033 | Explore search dates slide forward once past (`lib/searchDates.ts`): flights, hotels, trains, cars, events and Art no longer search the sample trip's past dates, which live partners reject | web | `[AE-033]` commit | 2026-12-04 |
 
 Last reviewed: 2026-11-19

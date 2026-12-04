@@ -12,6 +12,33 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-12-04 · AE-033 · Explore search dates slide forward once past — Done
+- **Changed:** new `apps/web/src/lib/searchDates.ts` (`futureDate()`): a search date in the past moves to two weeks
+  from today, keeping its distance from the sample trip day. Used at search time in `explore/Explore.tsx` (flights,
+  cars, events), `explore/hotels/HotelSearch.tsx`, `explore/Trains.tsx` and `services/art/ArtSector.tsx`; the form
+  shows the date searched. First step towards live partners (Duffel and Ticketmaster reject past dates).
+- **Verified:** `npm run lint`, `npm run typecheck` and `npm run build` clean; headless screenshot of `/explore`
+  shows Depart 18/12 and 8 sandbox offers dated 18 Dec.
+- **Commit:** `[AE-033] Slide past search dates forward in Explore and Art`
+- **Docs:** CHANGELOG; the `status-and-roadmap.md` note is written but waits with AE-009 / AE-032 (that file
+  carries their uncommitted edits).
+- **Next / risks:** the owner creates a Duffel test token and a Ticketmaster key in `src/backend/.env` (AE-013);
+  neither adapter has run against the live API yet.
+
+## 2026-12-04 · AE-032 · Backend moved to `src/backend/` — Review
+- **Changed:** the owner moved `backend/` to `src/backend/`; the move had rewritten 65 files to import
+  `srs.backend.app…` (no such package). Imports are back to `app.…`, the venv is rebuilt, `make openapi` writes to
+  `../../shared/…`, CI, `CLAUDE.md`, the developer docs, the backend agent, its verify skill and memory, the web
+  error texts and the dev board (`lib/dev/git.ts`, `funnel.ts`) name the new path. `.env.example` lists the Uber,
+  Lyft and geocoder keys and says which modes are sandbox only.
+- **Verified:** `make test` 75 passed; `make openapi` + `npm run api:types` leave the contract and web types
+  unchanged; `make dev` serves and Explore fills with sandbox offers.
+- **Commit:** not committed: the moved folder carries AE-009's uncommitted files (waiting for the owner on ADR
+  0018), so git cannot record the move without them.
+- **Docs:** ADR 0019, architecture, developer README, data model, status and roadmap, CHANGELOG.
+- **Next / risks:** CI on GitHub will fail if the move is pushed without these fixes; `src/frontend/` is empty and
+  moving `apps/web` there is not decided.
+
 ## 2026-11-19 · AE-030 · Time cost priced through `pricing` — Done
 - **Changed:** `apps/web/src/app/trips/cost/CostDashboard.tsx` read `rates` / `tripType` (the editable Profile values)
   for the dashboard's time-cost line, so after archiving it followed Profile edits and kept ticking; it now reads

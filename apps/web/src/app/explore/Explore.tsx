@@ -7,6 +7,7 @@ import { SectionLabel } from "@/components/ui";
 import { SandboxBadge } from "@/components/BookingStatus";
 import { api, ApiError, minutes, modeLabel, money, when, type Mode, type Offer, type SearchQuery, type SearchResponse } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
+import { futureDate } from "@/lib/searchDates";
 import { useBusiness } from "@/lib/businessStore";
 import { lensName, useLens } from "@/lib/lens";
 import { useTrip } from "@/lib/store";
@@ -60,7 +61,10 @@ export default function Explore() {
   const hotels = useHotelSearch();
   const trains = useTrains(); // trains run their own legs (multi-city) between directory stations
 
-  const run = async (m: Slot, form: Form = forms[m]) => {
+  const run = async (m: Slot, given: Form = forms[m]) => {
+    // Past dates (the sample trip's, once it is over) slide forward; the form shows what was searched.
+    const form = { ...given, start_date: futureDate(given.start_date), end_date: given.end_date ? futureDate(given.end_date) : given.end_date };
+    setForms((f) => ({ ...f, [m]: form }));
     haptic("light");
     setLoading(m);
     setError(null);

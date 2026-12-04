@@ -8,6 +8,7 @@ import { SandboxBadge } from "@/components/BookingStatus";
 import { SectionLabel } from "@/components/ui";
 import { api, ApiError, hotelParams, money, type HotelCard, type HotelQuery, type HotelSearch } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
+import { futureDate } from "@/lib/searchDates";
 import { ChipGroup, FilterBar, SortGroup, Toggle } from "../Filters";
 import type { Place } from "@/lib/places";
 
@@ -25,7 +26,10 @@ export function useHotelSearch() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (q: HotelQuery = query) => {
+  const run = async (given: HotelQuery = query) => {
+    // Past dates (the sample trip's, once it is over) slide forward; the form shows what was searched.
+    const q = { ...given, check_in: futureDate(given.check_in), check_out: futureDate(given.check_out) };
+    setQuery(q);
     haptic("light");
     setLoading(true);
     setError(null);

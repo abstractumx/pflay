@@ -8,6 +8,7 @@ import { BookingStatus, SandboxBadge } from "@/components/BookingStatus";
 import { api, ApiError, money, type ArtVenue, type Booking, type Offer, type SearchResponse } from "@/lib/api";
 import { carryOrShip, landedEstimate, rules, type Route } from "@/lib/art";
 import { haptic } from "@/lib/haptics";
+import { futureDate } from "@/lib/searchDates";
 import { appleMaps, places } from "@/lib/schedule";
 import { useBookings } from "@/lib/useBookings";
 import { ChipGroup, FilterBar, RangeFilter, SortGroup, Toggle } from "@/app/explore/Filters";
@@ -44,7 +45,7 @@ function Discover() {
   useEffect(() => {
     let live = true;
     const t = setTimeout(() => {
-      Promise.all([api.artVenues(CITY), api.search({ mode: "art", city: CITY, start_date: "2026-10-22", travellers: 1 })])
+      Promise.all([api.artVenues(CITY), api.search({ mode: "art", city: CITY, start_date: futureDate("2026-10-22"), travellers: 1 })])
         .then(([v, r]) => { if (live) { setVenues(v); setRes(r); } })
         .catch((e) => { if (live) setError(e instanceof ApiError ? e.message : String(e)); });
     }, 0);
