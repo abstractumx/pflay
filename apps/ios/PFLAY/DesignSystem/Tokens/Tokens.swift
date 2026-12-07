@@ -38,6 +38,83 @@ extension Color {
     static let aeCritical = Color.red
     static let aeInfo = Color.indigo
     static let aeCarbon = Color.mint
+
+    // 0.5 pt hairlines: white 10% in dark, black 10% in light.
+    static let aeSeparator = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.1) : UIColor(white: 0, alpha: 0.1)
+    })
+
+    /// Deviation branches on the Journey Timeline stay the watch yellow, whatever the phase.
+    static let aeBranch = Color.aeWatch
+}
+
+// Journey Timeline phase colors (trunk, markers, phase headers), same hex as web `phaseColor`. Spec: §5.12.
+extension PhaseID {
+    var color: Color {
+        switch self {
+        case .plan: Color(hex: 0xA1A1AA)
+        case .pack: Color(hex: 0x63E6E2)
+        case .preflight: Color(hex: 0x5AC8FA)
+        case .flight: Color(hex: 0x0A84FF)
+        case .arrival: Color(hex: 0xBF5AF2)
+        case .ontrip: Color(hex: 0x30D158)
+        case .prereturn: Color(hex: 0xFF9F0A)
+        case .returnLeg: Color(hex: 0xFF375F)
+        case .close: Color(hex: 0x8E8CFF)
+        }
+    }
+}
+
+// Cost categories (§5.6): color and symbol, after web `categories` in `lib/data.ts`.
+extension CostCategory {
+    var color: Color {
+        switch self {
+        case .flight: .aeAccent
+        case .hotel: .aeInfo
+        case .food: .teal
+        case .transport: .purple
+        case .unexpected: .aeDelayed
+        case .activities: Color(hex: 0xD4A373)
+        case .services: Color(hex: 0x7FB8A4)
+        case .trains: Color(hex: 0xE0904F)
+        case .art: Color(hex: 0xC084FC)
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .flight: "airplane"
+        case .hotel: "bed.double.fill"
+        case .food: "fork.knife"
+        case .transport: "car.fill"
+        case .unexpected: "exclamationmark.triangle.fill"
+        case .activities: "ticket.fill"
+        case .services: "washer.fill"
+        case .trains: "tram.fill"
+        case .art: "paintpalette.fill"
+        }
+    }
+}
+
+// Incident pills (§5.7): status for severity, impact and claim state. Always shown with label + symbol.
+extension IncidentInfo.Severity {
+    var status: Status {
+        switch self {
+        case .low: .info
+        case .medium: .watch
+        case .high, .critical: .critical
+        }
+    }
+}
+
+extension IncidentInfo.Impact {
+    var status: Status {
+        switch self {
+        case .safe: .onTime
+        case .tight: .watch
+        case .blocked: .critical
+        }
+    }
 }
 
 extension Font {
@@ -78,4 +155,7 @@ enum Motion {
     static let snappy = Animation.spring(response: 0.3, dampingFraction: 0.85)
     static let smooth = Animation.spring(response: 0.45, dampingFraction: 0.9)
     static let bouncy = Animation.spring(response: 0.5, dampingFraction: 0.7)
+
+    /// The spring, or a 0.2 s crossfade when Reduce Motion is on (§4 reduceMotion).
+    static func adaptive(_ animation: Animation, reduce: Bool) -> Animation { reduce ? .easeInOut(duration: 0.2) : animation }
 }

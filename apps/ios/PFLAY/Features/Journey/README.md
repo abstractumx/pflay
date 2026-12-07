@@ -1,5 +1,11 @@
-# Journey Timeline (§5.12, new)
+# Journey Timeline (§5.12)
 
-The trip drawn as a git history: the plan is the trunk, deviations are branches with their cost and time, merged back when on plan. Filters, an expanded node with attachments and Apple links, time-cost rail, a Now line where the traveller adds nodes (with photos or video), deletion of manual nodes with a reason (kept as a struck-through trace), deep links `pflay://trips/journey?node=…`.
+The trip drawn as a git history: the plan is the trunk, deviations are branches with their cost and time, merged back when on plan. Same as web: `apps/web/src/app/trips/journey/JourneyTimeline.tsx`.
 
-Missing on iOS; replaces `Features/Timeline/`. Same as web: `apps/web/src/app/trips/journey/`. Guide [§10.2](../../../../../docs/developers/ios-build-guide.md#102-journey-timeline--512--featuresjourney-new--missing).
+- `JourneyView`: totals (nodes, branches, encounters, cost Δ, time Δ), time-cost ledger, filter chips with counts (filtered-out nodes shrink to a tick so the branch shape stays), phase legend that filters by phase, oldest / newest first, Live · Completed (debrief summary, Who I met) · Empty preview states. `JourneyView(focus:phase:)` is the deep-link entry (web `#node=`, `#phase=`): it expands and scrolls to the node.
+- `JourneyRow`: time (local) and the node's time cost, the graph drawn per row in a `Canvas` (trunk in the phase color, dashed when upcoming; branch lane in yellow; `fork` / `merge` curves; one marker shape per node type, hollow when upcoming or deleted, a red cross when deleted), the node card with pills. `PhaseHeaderRow`, and `NowLine`, the header of the upcoming section, so it pins once scrolled past: trip clock, free time to boarding, buffer, Add node. The now ring pulses unless Reduce Motion is on.
+- `NodeDetailView`: facts (local and UTC, place, coords, weather, source, branch, cost Δ, spend), time cost with its cash split and a per-node rate, attachments, status history (status nodes of that node), media, person, origin, incident log link, linked Apple items, and `DeleteNodeForm` (manual nodes only, a reason of 3+ characters).
+- `AddNodeSheet`: the Now line form (type, title, time not later than now, notes, place, amount for expenses and incidents, photos and videos from `PhotosPicker`, copied to the temporary folder, never uploaded). Writes `addNode(..., origin: .journey)` with `manual` and `pending`; the node shows "Waiting to sync" because iCloud sync is not built.
+- `TimeLedgerCard`: Time (non-cash), Cash and Together, trip type picks the rate, the ledger lines.
+
+Not yet: long-press on the graph to add a node there, swipe a branch to rename or resolve, pinch for density, export, URL deep links (`pflay://`), Follow up reminders, the debrief score. Guide [§10.2](../../../../../docs/developers/ios-build-guide.md#102-journey-timeline--512--featuresjourney--partial).

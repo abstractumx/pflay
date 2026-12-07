@@ -1,7 +1,9 @@
 import SwiftUI
 
+// A live status card on the Command Center. `key` lets the store-derived values (gate, trip cost) find their card.
 struct LiveCard: Identifiable {
     let id = UUID()
+    var key: String
     var title: String
     var symbol: String
     var status: Status
@@ -10,58 +12,6 @@ struct LiveCard: Identifiable {
     var source: String
     var detail: [(String, String)] = []
     var live = false
-}
-
-struct TimelineEvent: Identifiable {
-    enum State { case done, now, upcoming }
-    let id = UUID()
-    var time: Date
-    var title: String
-    var subtitle: String
-    var symbol: String
-    var state: State
-    var status: Status? = nil
-}
-
-struct Incident: Identifiable {
-    enum Kind: String, CaseIterable { case delay = "Delay", gate = "Gate change", baggage = "Baggage", hotel = "Hotel", other = "Other" }
-    let id = UUID()
-    var kind: Kind
-    var title: String
-    var time: Date
-    var cost: Double
-    var resolved: Bool
-    var source: String
-    var severity: Status
-}
-
-struct Expense: Identifiable {
-    enum Category: String, CaseIterable {
-        case flight = "Flight", hotel = "Hotel", food = "Food", transport = "Transport", unexpected = "Unexpected"
-        var color: Color {
-            switch self {
-            case .flight: .aeAccent
-            case .hotel: .indigo
-            case .food: .teal
-            case .transport: .purple
-            case .unexpected: .orange
-            }
-        }
-        var symbol: String {
-            switch self {
-            case .flight: "airplane"
-            case .hotel: "bed.double.fill"
-            case .food: "fork.knife"
-            case .transport: "car.fill"
-            case .unexpected: "exclamationmark.triangle.fill"
-            }
-        }
-    }
-    let id = UUID()
-    var category: Category
-    var title: String
-    var amount: Double
-    var time: Date
 }
 
 struct Message: Identifiable, Equatable {

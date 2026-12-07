@@ -72,14 +72,14 @@ iOS has five tabs over one shared trip object: Explore, Trips (Command Center), 
 | | Web (`apps/web`) | iOS (`apps/ios`) |
 | --- | --- | --- |
 | UI | Next.js 16 App Router, React 19, Tailwind v4 | SwiftUI, iOS 18+ |
-| State | `TripProvider` in `src/lib/store.tsx` (trip) and `BusinessProvider` in `src/lib/businessStore.tsx` (company), in memory | Views read `SampleData` directly |
+| State | `TripProvider` in `src/lib/store.tsx` (trip) and `BusinessProvider` in `src/lib/businessStore.tsx` (company), in memory | `TripStore` in `Core/Store/TripStore.swift` (trip), in memory; screens not yet ported read `SampleData` or values in the view |
 | Persistence today | None (reload resets) | None |
 | Persistence target | CloudKit JS for the timeline, REST for live data | CloudKit + offline cache in `Core/Persistence` |
-| Live behavior today | Simulated in the store (one gate change B38 → B42, raised as an alert in the ticker) | Simulated in views (`simulateGateChange()`) |
-| Times and ETAs | One module, `src/lib/schedule.ts`; walk and drive times are sample Apple Maps estimates (live ETAs need MapKit JS) | `SampleData`, relative to launch (target: `MKDirections`) |
+| Live behavior today | Simulated in the store (one gate change B38 → B42, raised as an alert in the ticker) | Simulated in the store (the same gate change, raised as an alert banner on the Command Center); the Stay Channel reply is still faked in its view |
+| Times and ETAs | One module, `src/lib/schedule.ts`; walk and drive times are sample Apple Maps estimates (live ETAs need MapKit JS) | `Core/Models/Schedule.swift`, ported from `schedule.ts`, for the store and the screens on it; `SampleData` (relative to launch) for the rest (target: `MKDirections`) |
 | Maps (Atlas, Explore route preview) | Projected on the server with d3-geo from the `world-atlas` 110m TopoJSON (`src/lib/worldmap.ts`); the client receives rounded SVG paths, never the TopoJSON | Not built (target: MapKit overlays or a pre-rendered shape set) |
 
-The web app is ahead: it has the shared store, the git-tree Journey Timeline with manual nodes and deletion, Events (§5.16), pack inventory, archive, declared sections, phase rail, connections and free time, the alert ticker, the emergency line (with nearest jail), structured incidents with claim states and status nodes, Insights computed from trip history, the Atlas world map, Explore over the backend (flights, hotels, trains, cars, events) with Bookings, the Services sector (Laundry, Food, Art, Gaming 21+, Connect 18+) and the Business sector. iOS has the earlier screen set. See [status-and-roadmap.md](status-and-roadmap.md).
+The web app is ahead: it has the shared store, the git-tree Journey Timeline with manual nodes and deletion, Events (§5.16), pack inventory, archive, declared sections, phase rail, connections and free time, the alert ticker, the emergency line (with nearest jail), structured incidents with claim states and status nodes, Insights computed from trip history, the Atlas world map, Explore over the backend (flights, hotels, trains, cars, events) with Bookings, the Services sector (Laundry, Food, Art, Gaming 21+, Connect 18+) and the Business sector. iOS has the shared trip store and the git-tree Journey Timeline with manual nodes and deletion, which the Cost dashboard, the Incident log and part of the Command Center read; its other screens are the earlier set on sample data. See [status-and-roadmap.md](status-and-roadmap.md).
 
 ## Backend
 

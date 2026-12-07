@@ -11,3 +11,5 @@ Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committ
 ## Memories
 
 - [Stale derived data after a repo move](xcode_stale_derived_data_after_move.md) — ~90 "Stale file" warnings on the first build after a move; harmless, gone on the next build
+- [Three iPhone 17 Pro simulators](simulator_multiple_iphone17pro_runtimes.md) — boot the iOS 26.5 one by UDID; reach pushed screens with the DEBUG `-open` launch argument
+- [No-op build hides warnings](xcodebuild_noop_build_hides_warnings.md) — 0 SwiftCompile steps means no warnings shown; clean-build into the scratchpad before quoting them

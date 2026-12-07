@@ -1,67 +1,35 @@
 import Foundation
 
-// Illustrative sample data used until the backend exists.
+// Illustrative sample data used until the backend exists. The trip's Journey Timeline (the record) is in
+// SampleJourney.swift and only seeds `TripStore`; what is left here feeds screens not yet ported to the store.
 enum SampleData {
     static let now = Date()
     static func at(_ minutes: Double) -> Date { now.addingTimeInterval(minutes * 60) }
 
     static let tripName = "New York Summit"
     static let leg = "MXP → JFK · Leg 2 of 5"
-    static let boarding = at(42)
 
     static let cards: [LiveCard] = [
-        LiveCard(title: "Flight AZ 610", symbol: "airplane", status: .watch, primary: "Gate B38",
+        LiveCard(key: "flight", title: "Flight AZ 610", symbol: "airplane", status: .watch, primary: "Gate B38",
                  impact: "Delay risk 34% · connection safe", source: "Cirium · 12s ago",
                  detail: [("Departs", "14:35"), ("Arrives", "17:20 local"), ("Aircraft", "A330-900"), ("Seat", "4A")],
                  live: true),
-        LiveCard(title: "Weather", symbol: "cloud.sun.fill", status: .onTime, primary: "JFK 14°",
+        LiveCard(key: "weather", title: "Weather", symbol: "cloud.sun.fill", status: .onTime, primary: "JFK 14°",
                  impact: "Impact score 2/10", source: "WeatherKit · 4m ago",
                  detail: [("Milan", "19° clear"), ("En route", "Light chop over Atlantic"), ("New York", "14° showers 18:00")]),
-        LiveCard(title: "Bags", symbol: "suitcase.rolling.fill", status: .onTime, primary: "1 checked",
+        LiveCard(key: "bags", title: "Bags", symbol: "suitcase.rolling.fill", status: .onTime, primary: "1 checked",
                  impact: "Loaded on AZ 610", source: "Airline · 6m ago",
                  detail: [("Tag", "AZ 482 913"), ("Weight", "21.4 kg"), ("AirTag", "Linked")]),
-        LiveCard(title: "Hotel", symbol: "bed.double.fill", status: .info, primary: "Check-in 15:00",
+        LiveCard(key: "hotel", title: "Hotel", symbol: "bed.double.fill", status: .info, primary: "Check-in 15:00",
                  impact: "Late arrival noted by front desk", source: "The Greenwich · 1h ago",
                  detail: [("Room", "Assigned at arrival"), ("Digital key", "Available at 15:00")]),
-        LiveCard(title: "Ground", symbol: "car.fill", status: .onTime, primary: "Pickup 17:55",
+        LiveCard(key: "ground", title: "Ground", symbol: "car.fill", status: .onTime, primary: "Pickup 17:55",
                  impact: "Driver tracks your flight", source: "Blacklane · 20m ago",
                  detail: [("Meeting point", "Terminal 1 arrivals"), ("Drive", "≈ 55 min")]),
-        LiveCard(title: "Trip cost", symbol: "eurosign.circle.fill", status: .watch, primary: "€1,972",
+        LiveCard(key: "cost", title: "Trip cost", symbol: "eurosign.circle.fill", status: .watch, primary: "€1,972",
                  impact: "+7.2% vs €1,840 estimate", source: "Wallet · live",
                  detail: [("Biggest variance", "Food +€64"), ("Incidents", "€47")]),
     ]
-
-    static let timeline: [TimelineEvent] = [
-        TimelineEvent(time: at(-210), title: "Left home", subtitle: "Taxi to Malpensa · 48 min", symbol: "house.fill", state: .done),
-        TimelineEvent(time: at(-150), title: "Security cleared", subtitle: "Fast track · 9 min", symbol: "checkmark.shield.fill", state: .done),
-        TimelineEvent(time: at(-20), title: "At gate area", subtitle: "Lounge Pergolesi · 400 m from gate", symbol: "cup.and.saucer.fill", state: .now),
-        TimelineEvent(time: at(42), title: "Boarding", subtitle: "Gate B38 · Group 2", symbol: "figure.walk", state: .upcoming, status: .watch),
-        TimelineEvent(time: at(72), title: "Departure AZ 610", subtitle: "MXP → JFK · 8h 45m", symbol: "airplane.departure", state: .upcoming),
-        TimelineEvent(time: at(597), title: "Arrive JFK T1", subtitle: "Immigration ≈ 35 min · buffer 1h 05m", symbol: "airplane.arrival", state: .upcoming),
-        TimelineEvent(time: at(660), title: "Driver pickup", subtitle: "Blacklane · Terminal 1 arrivals", symbol: "car.fill", state: .upcoming),
-        TimelineEvent(time: at(720), title: "Check in", subtitle: "The Greenwich · Tribeca", symbol: "bed.double.fill", state: .upcoming),
-    ]
-
-    static let incidents: [Incident] = [
-        Incident(kind: .delay, title: "Leg 1 LIN → MXP shuttle late 40 min", time: at(-190), cost: 47, resolved: true,
-                 source: "Detected from operator data", severity: .delayed),
-        Incident(kind: .gate, title: "Gate moved B12 → B38", time: at(-35), cost: 0, resolved: true,
-                 source: "Cirium", severity: .info),
-        Incident(kind: .hotel, title: "Room not ready at early check-in request", time: at(-1440), cost: 0, resolved: false,
-                 source: "Stay channel", severity: .watch),
-    ]
-
-    static let expenses: [Expense] = [
-        Expense(category: .flight, title: "AZ 610 + seat 4A + 1 bag", amount: 1084, time: at(-20000)),
-        Expense(category: .hotel, title: "The Greenwich · 2 nights", amount: 612, time: at(-20000)),
-        Expense(category: .transport, title: "Taxi to Malpensa", amount: 96, time: at(-210)),
-        Expense(category: .food, title: "Lounge bar", amount: 38, time: at(-25)),
-        Expense(category: .food, title: "Breakfast, Milano Centrale", amount: 26, time: at(-240)),
-        Expense(category: .unexpected, title: "Shuttle delay: meal + rebook", amount: 47, time: at(-180)),
-        Expense(category: .transport, title: "Blacklane JFK → Tribeca", amount: 69, time: at(-3000)),
-    ]
-
-    static let estimate: Double = 1840
 
     static let staff = [
         ("Giulia Conti", "Manager"), ("Marcus Hill", "Front desk"), ("Ana Ruiz", "Concierge"),

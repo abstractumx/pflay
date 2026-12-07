@@ -42,7 +42,6 @@
 				"Features/Pack/README.md",
 				"Features/Profile/README.md",
 				"Features/StayChannel/README.md",
-				"Features/Timeline/README.md",
 				"Features/Wallet/README.md",
 				"Resources/README.md",
 			);

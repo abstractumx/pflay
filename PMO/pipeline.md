@@ -9,9 +9,9 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 As of 2026-12-07: 22 Done · 0 Review · 1 In progress · 4 Next · 9 Backlog · 0 Blocked.
 
 Attention: the owner accepted ADR 0018 on 2026-12-07, so AE-009 and AE-032 are committed, together (the move to
-`src/backend/` carries AE-009's files), and so is AE-029. AE-014 slice 1 is committed next in the same close-out.
-The repository was recreated private at `abstractumx/masterpolo` on 2026-12-07 and `main` pushed (CI passed on that
-push); these commits are pushed right after. Waiting for the owner on GitHub: a `master` branch (same commit as
+`src/backend/` carries AE-009's files), along with AE-029 and AE-014 slice 1 (AE-014 continues). The repository was
+recreated private at `abstractumx/masterpolo` on 2026-12-07 and `main` pushed (CI passed on that push); these
+commits are pushed right after. Waiting for the owner on GitHub: a `master` branch (same commit as
 `main`, not created by us) and 4 open Dependabot PRs (cross-spawn, zod, next 16.4.5, minimatch + typescript-eslint).
 Commit `0bf9f6a` "documentations update" carries no item id. The Development sector (`/development`) shows all of
 this live.
@@ -20,7 +20,7 @@ this live.
 
 | Id | Item | Area | Owner | Since | Last update |
 | --- | --- | --- | --- | --- | --- |
-| AE-014 | iOS parity with the web app (Journey git tree, Events, Pack, Archive, Services, Business…) | ios | `pflay-ios` | 2026-11-19 | 2026-11-19 — slice 1 in work: shared trip store and git-tree Journey Timeline on the web model |
+| AE-014 | iOS parity with the web app (Journey git tree, Events, Pack, Archive, Services, Business…) | ios | `pflay-ios` | 2026-11-19 | 2026-12-07 — slice 1 committed: shared trip store and git-tree Journey Timeline |
 
 ## Review
 

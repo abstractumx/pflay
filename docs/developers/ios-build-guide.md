@@ -148,8 +148,8 @@ apps/ios/
 ├── PFLAY/
 │   ├── App/                    PFLAYApp.swift (entry, RootView with 5 tabs), Router (new), DeepLink (new)
 │   ├── Core/
-│   │   ├── Models/             Models.swift + SampleData.swift today → split per domain (Journey, Phases, Gaps, Pack, Declarations, Emergency, Profile)
-│   │   ├── Store/        new   TripStore (@Observable), derived figures (totals, ledger), AlertCenter
+│   │   ├── Models/             Journey.swift, SampleJourney.swift, Schedule.swift (built); Models.swift + SampleData.swift for screens not yet on the store → add Phases, Gaps, Pack, Declarations, Emergency, Profile
+│   │   ├── Store/              TripStore.swift (@Observable), Derived.swift (totals, ledger, incident totals) — built; AlertCenter: new
 │   │   ├── Persistence/        local store + outbox (README only today)
 │   │   ├── Sync/               CKSyncEngine bridge (README only today)
 │   │   ├── Networking/         APIClient for the backend (README only today)
@@ -161,8 +161,7 @@ apps/ios/
 │   │   └── Haptics/            Haptics.swift (+ throttle and merge rules: new)
 │   ├── Features/
 │   │   ├── CommandCenter/      §5.1  (+ PhaseRail, FreeTime: new)
-│   │   ├── Journey/      new   §5.12 git-tree timeline (replaces Timeline/)
-│   │   ├── Timeline/           §5.5  linear timeline, superseded; delete once Journey ships
+│   │   ├── Journey/            §5.12 git-tree timeline (replaced the linear Timeline/, now removed)
 │   │   ├── Cost/               §5.6
 │   │   ├── Incidents/          §5.7
 │   │   ├── StayChannel/        §5.11
@@ -249,6 +248,8 @@ final class TripStore {
 }
 ```
 
+**Built (AE-014 slice 1):** `Core/Store/TripStore.swift` follows this sketch with these differences: `addNode(_ n: NewNode, origin: Origin)` takes a `NewNode` (web `NewNode`) and an `Origin` whose raw value is the web route (`/trips/journey`, `/trips/cost`, …), so `origin` reads the same on both clients; `updateNode(_:_:)` takes a closure; alerts are `alerts: [TripAlert]` with `clearAlert(_:)` and a timed expiry (no `AlertCenter` yet); declared sections hold only `review` for now; the trip clock is `clockNow()` (11:42 Milan at creation, then real time) and `liveWait()`; the store is created with `TripStore()` (`simulateLive: false` turns the gate change off). The gate simulation lives in the store.
+
 Inject it once at the root and read it with `@Environment(TripStore.self)`:
 
 ```swift
@@ -270,9 +271,9 @@ struct PFLAYApp: App {
 
 Rules that follow from this:
 
-- Views never read `SampleData` directly any more. `SampleData` seeds the store (`TripStore(sample: true)`), the same way `apps/web/src/lib/data.ts` and `journey.ts` seed the web store.
+- Views never read `SampleData` directly any more. `SampleData.journey` seeds the store (`TripStore()`), the same way `apps/web/src/lib/data.ts` and `journey.ts` seed the web store. Today Journey, Cost, Incidents and part of the Command Center follow this rule; Explore, Atlas, the Stay Channel and the Command Center's other cards still read `SampleData` until their slice.
 - Every write carries `origin`, the screen that wrote it (`.stay`, `.cost`, `.pack`, `.emergency`, `.archive`), so the timeline can show where an event came from.
-- Live behavior is simulated in the store, once, not in views. Move `CommandCenterView.simulateGateChange()` into `TripStore` (as web did): five seconds after launch the gate flips B38 → B42, an incident node `gate` is inserted before node `n11`, the boarding node's detail changes to "Gate B42 · group 2 · seat 4A", a `.warning` haptic plays and an alert is raised.
+- Live behavior is simulated in the store, once, not in views (`TripStore.applyGateChange()`, as web did): five seconds after launch the gate flips B38 → B42, a node `gate` is inserted before node `n11` (a `.status` node on the flight, an incident only if `gateChangeQualifies`), the boarding node's detail changes to "Gate B42 · group 2 · seat 4A", a `.warning` haptic plays and an alert is raised.
 - Derived figures are free functions over `[JourneyNode]` ([§6.3](#63-derived-figures)), so they are unit-testable and identical to web.
 
 ### 5.2 Concurrency
@@ -307,7 +308,7 @@ enum PhaseID: String, Codable, CaseIterable, Sendable {
 
 enum CostCategory: String, Codable, CaseIterable, Sendable {
     case flight = "Flight", hotel = "Hotel", food = "Food", transport = "Transport", unexpected = "Unexpected",
-         activities = "Activities"
+         activities = "Activities", services = "Services", trains = "Trains", art = "Art"
 }
 
 /// §5.16: what the traveller did between phases. Lives on a node with type == .event and manual == true.
@@ -326,7 +327,7 @@ struct EventInfo: Codable, Hashable, Sendable {
     var payerName: String?
     var recorded: Double?           // amount on the bill; your cash only when payer == .you
     var planned: Bool               // extra spend you paid also sets cost (delta vs plan)
-    var gapID: String?              // free-time gap used: its minutes leave the time cost
+    var gapId: String?              // free-time gap used: its minutes leave the time cost
     var receipt: Bool               // a photo marked as the receipt
 }
 
@@ -383,6 +384,8 @@ struct JourneyNode: Identifiable, Codable, Hashable, Sendable {
     var incident: IncidentInfo?     // §5.7, on .incident nodes
     var statusOf: String?           // on .status nodes: the node whose status changed
     var rateOverride: Double?       // EUR/h for this node only
+    var companyPaid: Bool?          // business trip: false = personal; unset = company (web Business view)
+    var chargeTo: String?           // business trip: branch charged; unset = the trip's branch
     var source: String              // "Cirium", "Apple Pay", "You"
     var lane: Lane = .trunk
     var branch: String?
@@ -392,7 +395,7 @@ struct JourneyNode: Identifiable, Codable, Hashable, Sendable {
     var links: [AppleLink] = []
     var media: Media?
     var person: Person?
-    var pending = false             // created offline, not yet in iCloud ("Waiting to sync")
+    var pending: Bool?              // nil = from the plan; true = not yet in iCloud ("Waiting to sync")
 
     struct Deletion: Codable, Hashable, Sendable { var at: Date; var reason: String }
     struct Attachment: Codable, Hashable, Sendable, Identifiable {
@@ -416,6 +419,8 @@ struct Branch: Identifiable, Codable, Hashable, Sendable {
     enum Status: String, Codable, Sendable { case merged, open }
 }
 ```
+
+**Built:** `Core/Models/Journey.swift` (this model, plus `Origin`, `NewNode`, `incidentOf`, `isSafetyIncident`, `isOpenIncident`, `gateChangeQualifies`) and `Core/Models/SampleJourney.swift` (the web sample trip, node for node). Not ported yet: `train: TrainInfo` (comes with rail in Explore).
 
 **Web uses strings for time, iOS uses `Date`.** Web keeps `time`/`utc` as fixed strings so server and browser render identical markup. iOS has no such constraint: store the instant plus the place's time zone, and format "08:52 · 06:52Z" at display time (§4: local time with the UTC offset in tertiary text).
 
@@ -442,11 +447,11 @@ Port each from the named web file. Shapes in brief:
 | `PartnerLine` | `lib/emergency.ts` | `{ id, name, labels, hours, covers, phone, chat, facetime?, secureLink?, assistanceDesk? }`; `ContactLabel` Medical/Legal/Police or local emergency/Insurer/Airline/Card benefit/Consular |
 | `Rates`, `TripType`, `Ledger`, `Frozen` | `store.tsx` | `Rates { work, leisure, night }` EUR/h; `TripType` work/leisure; `Ledger { time, cash, waitMin, lines }`; `Frozen` = ledger + rates + tripType at archive |
 | `Alert` | `store.tsx` | `{ id, text, route, level: watch/critical, expiresAt, leaving }` ([§11.1](#111-alert-lifecycle)) |
-| Schedule | `lib/schedule.ts` | Committed times for the sample trip (boarding 14:05, gate close 14:20, departure 14:35, block 525 min, pickup 18:00, check-in 19:00) and gates (B38 326 m / 7 min / 332°; B42 412 m / 9 min / 047°). All countdowns, gaps and ETAs derive from it so they cannot drift apart |
+| Schedule (built: `Core/Models/Schedule.swift`, the times the Journey and Command Center need) | `lib/schedule.ts` | Committed times for the sample trip (boarding 14:05, gate close 14:20, departure 14:35, block 525 min, pickup 18:00, check-in 19:00) and gates (B38 326 m / 7 min / 332°; B42 412 m / 9 min / 047°). All countdowns, gaps and ETAs derive from it so they cannot drift apart |
 
 ### 6.3 Derived figures
 
-These must give the same numbers as web. Put them in `Core/Store/Derived.swift` and cover them with tests.
+These must give the same numbers as web. They are in `Core/Store/Derived.swift` (built, without the gap functions, which come with Free time); tests wait for the test target ([§17](#17-testing-signing-and-release)).
 
 ```swift
 struct TripTotals { var spent: Double; var delta: Double; var variance: Double; var incidents: [JourneyNode] }
@@ -567,7 +572,7 @@ iOS follows the spec's §4 tokens: dark glass, SF Pro, spring motion. The web ap
 | bg.elevated | `Color.aeElevated` | `#141416` | `#F5F5F7` | Grouped sections behind glass |
 | bg.inset | `Color.aeInset` | `#1C1C1E` | `#EBEBF0` | Wells, input fields |
 | label.primary / secondary / tertiary | `.primary`, `.secondary`, `.tertiary` styles | `#F5F5F7` at 100 / 64 / 38% | `#0A0A0B` at 100 / 60 / 36% | Headlines; supporting text; timestamps and sources |
-| separator | `Color.aeSeparator` (add) | white 10% | black 10% | 0.5 pt hairlines |
+| separator | `Color.aeSeparator` | white 10% | black 10% | 0.5 pt hairlines |
 | accent | `Color.aeAccent` | `#0A84FF` | `#007AFF` | Actions, selection, links |
 | accent.live | `Color.aeLive` | `#64D2FF` | `#0A84FF` | Real-time data and its glow only |
 | status.onTime / watch / delayed / critical / info | `Color.aeOnTime` … `aeInfo` | system green / yellow / orange / red / indigo | same | Watch: delay risk ≥ 30%, variance 5–15%. Delayed: confirmed delay, variance > 15% |
@@ -620,7 +625,7 @@ Every changing number uses `.monospacedDigit()` and `.contentTransition(.numeric
 | spring.smooth | `Motion.smooth` (0.45, 0.9) | Card expand, sheet |
 | spring.bouncy | `Motion.bouncy` (0.5, 0.7) | Booking confirmed only |
 | numeric.roll | `.contentTransition(.numericText())` | Every changing number |
-| reduceMotion | all springs → 0.2 s crossfade, no glow, no parallax | Add a `Motion.adaptive(_:reduce:)` helper |
+| reduceMotion | all springs → 0.2 s crossfade, no glow, no parallax | `Motion.adaptive(_:reduce:)` |
 
 On iOS 26, `.glassEffect()` (Liquid Glass) can replace the material recipes where available; keep the §4 recipe as the iOS 18 fallback behind `if #available(iOS 26, *)`.
 
@@ -633,12 +638,13 @@ On iOS 26, `.glassEffect()` (Liquid Glass) can replace the material recipes wher
 | `SectionLabel` | Uppercase caption | Exists |
 | `CostMeter` | Estimate vs actual bar, category segments, variance in numeric.m | Exists; add variance-threshold color change + `.soft` haptic |
 | `StatusCard` | Icon, title, status pill, primary number (numeric.l), one-line impact, source and time in tertiary. Sizes: compact, standard, expanded | Partly (`LiveCardView`); add sizes and expand-in-place |
-| `TimelineNode` | Time column, 2 pt rail, node (filled = done, ring = upcoming, pulsing = now), content card | To build (inside Journey graph) |
+| `TimelineNode` | Time column, 2 pt rail, node (filled = done, ring = upcoming, pulsing = now), content card | Built inside the Journey (`JourneyRow`, `RowGraph`, `NodeMarker`) |
 | `IncidentRow` | Severity bar, type icon, title, timestamp, cost impact, resolution chip | To build (inline in `IncidentLogView` today) |
 | `AlertBanner` | What changed, what it means, one action; swipe to dismiss into the log | Partly (`alertBanner` in Command Center); see [§11](#11-alerts-and-haptics) |
 | `PriceCalendar` | Month grid, cell tint = price quintile, dot = forecast | To build (Explore, V1) |
 | `ComparisonMatrix` | Sticky header, one option per column, rows: total, door-to-door, changes, reliability, CO₂e, flexibility, comfort; best per row in accent | To build (V1) |
 | `PhaseRail`, `GapCard` | §5.14, §5.15 | To build |
+| `FlowLayout`, `ChipButton` | Wrapping row; selectable chip with count (checkmark when selected) | Exist |
 
 ## 9. Navigation, launch and deep links
 
@@ -703,15 +709,19 @@ Each screen below lists what to build, what it reads and writes, its states and 
 
 Web order today: flight status and Now card (the boarding countdown moved to the HUD bar next to SOS), live status, phase rail (detail closed until a phase is tapped or blocked), action queue (gaps, unresolved incidents, unreviewed declared sections), connections and free time. Follow that order.
 
+**Built so far:** the gate (Flight card, Now card), the alert banner (dismiss, "On timeline", two-minute expiry), the Trip cost card (`tripTotals`) and the Journey, Cost and Incidents link details read the store; the boarding countdown runs on the trip clock to `Schedule.boarding`. Header, other cards and vitals are still sample data.
+
 **Reads:** nodes (`tripTotals` for the cost card and vitals, incident nodes, Stay-origin node count), gate, decl, alerts. **Writes:** nothing directly; quick actions write through the screens they open.
 
 **Interactions:** tap a card to expand in place (`Motion.smooth`, `.selection` haptic). Long-press for quick actions (Share ETA via `ShareLink`, Add expense, Report incident) with `.contextMenu`. Pull to refresh (`.refreshable`) shows "Synced 12s ago · 6 sources", with a `.light` haptic at the threshold. Mirrored in the Live Activity.
 
 **States:** no active trip → next trip's countdown and pre-trip checklist, or "No trips yet. Forward a confirmation to trips@pflay.app". Loading → skeletons in final shapes (`.redacted(reason: .placeholder)`), cached data shown at once and stamped "as of 08:14". Offline → slim banner "Offline · showing data from 08:14 · alerts resume when connected"; stale cards show their age in status.watch. Failing source named on its card ("Gate data unavailable from airline, showing FlightAware").
 
-### 10.2 Journey Timeline — §5.12 — `Features/Journey/` (new) — Missing
+### 10.2 Journey Timeline — §5.12 — `Features/Journey/` — Partial
 
-The permanent record drawn as a git history. Replaces `Features/Timeline/TripTimelineView.swift` (linear, §5.5, superseded). Web: `app/trips/journey/`.
+The permanent record drawn as a git history. It replaced the linear `Features/Timeline/` (§5.5), now removed. Web: `app/trips/journey/`.
+
+**Built (AE-014 slice 1):** `JourneyView` (totals, time-cost ledger card, filter chips with counts and ticks for filtered-out nodes, phase legend that filters, oldest / newest first, Live · Completed · Empty preview), `JourneyRow` (graph per row in a `Canvas`: trunk in phase colors, dashed upcoming, yellow branch lane, fork and merge curves, a marker per node type), `PhaseHeaderRow`, the Now line pinned as the upcoming section's header (trip clock, free time to boarding, buffer, Add node; the ring pulses unless Reduce Motion), `NodeDetailView` (facts, time cost and cash split, per-node rate, attachments, status history, media, person, origin, delete with a reason), `AddNodeSheet` (PhotosPicker photos and videos copied to the temporary folder, never uploaded) and `JourneyView(focus:phase:)` as the in-app deep link. Manual nodes show "Waiting to sync" because iCloud sync is not built (web flips to "Synced · iCloud" after 1.8 s as a demo; iOS does not claim a sync that does not happen). Not yet: long-press on the graph, swipe a branch, pinch density, export, `pflay://` URL deep links, Follow up reminders, the debrief score.
 
 **Graph:** draw with SwiftUI `Canvas` (or `Path` in an overlay) over a `LazyVStack` of rows. Lane 0 = trunk, lane 1 = branch; a node with `fork` draws a curve from trunk to branch, `merge` draws it back. Trunk segments take the phase color ([§6.1](#61-journey-timeline-512)); branches are yellow. Done nodes solid, upcoming dashed (`StrokeStyle(dash:)`), the now node a ring that pulses (static with Reduce Motion). An abandoned path after a re-plan stays grey.
 
@@ -729,7 +739,7 @@ The permanent record drawn as a git history. Replaces `Features/Timeline/TripTim
 
 ### 10.3 Cost dashboard — §5.6 — `Features/Cost/` — Partial
 
-Hero CostMeter (estimate vs actual, variance in status color), category breakdown (Flight, Hotel, Food, Transport, Unexpected) with drill-in to line items, variance alert list, receipts inbox (parsed, awaiting confirmation), incident line from `incidentTotals` (cash is already in the totals; time cost shown apart). All figures from `tripTotals` over nodes; today the iOS view reads its own `Expense` array — move it to nodes.
+Hero CostMeter (estimate vs actual, variance in status color), category breakdown (Flight, Hotel, Food, Transport, Unexpected) with drill-in to line items, variance alert list, receipts inbox (parsed, awaiting confirmation), incident line from `incidentTotals` (cash is already in the totals; time cost shown apart). All figures from `tripTotals` over nodes (built: the iOS view reads the store; Scan receipt writes a sample expense node with `origin: .cost`).
 
 **Receipt scan:** VisionKit `VNDocumentCameraViewController` (or `DataScannerViewController` for live text) → on-device text recognition (Vision) → currency, VAT, category. Low-confidence parses are flagged for review and not counted until confirmed. A confirmed receipt writes `addNode(type: .expense, amount:, category:, origin: .cost)` and plays `.light`. Currency shows in the home currency with the original in tertiary text.
 
@@ -744,7 +754,7 @@ Web (`app/trips/incidents/IncidentLog.tsx`) is the reference:
 - **Per incident:** kind · severity and impact pills, payer picker, state picker (Open → Needs document → Claim drafted → With insurer → Resolved); Resolve asks for a disposition (Refunded, Claimed, Absorbed, False alarm). Attach receipts (photo, video, PDF; a "Needs document" incident returns to Open), attach the pack diff, Send to insurer (sets With insurer and writes a note node), pin/unpin to the Emergency line, Emergency line link for safety incidents (`attach=<id>`), delete with a reason if manual. Locked when archived or deleted.
 - **Status changes** (`.status` nodes) are listed apart and never counted.
 
-Older notes from the spec that still apply: reverse-chronological IncidentRows filtered by type (delay, cancellation, baggage, overbooking, medical, other), derived from incident nodes (today iOS reads its own `Incident` array — move to nodes). Detail page: time, sources, affected segments, cost breakdown ("3h delay: €47 meals + €180 lost productivity at your €60/h rate", priced through `pricing`), resolution status, entitlement ("EU261: you may claim €600") with a prefilled claim. Auto-detected incidents are labeled "Detected from flight data" and editable. Empty: "Clean run. No incidents logged".
+Older notes from the spec that still apply: reverse-chronological IncidentRows filtered by type (delay, cancellation, baggage, overbooking, medical, other), derived from incident nodes (built: the iOS log reads incident and status nodes from the store, read-only; the report form, pickers and claim workflow are next). Detail page: time, sources, affected segments, cost breakdown ("3h delay: €47 meals + €180 lost productivity at your €60/h rate", priced through `pricing`), resolution status, entitlement ("EU261: you may claim €600") with a prefilled claim. Auto-detected incidents are labeled "Detected from flight data" and editable. Empty: "Clean run. No incidents logged".
 
 ### 10.5 Stay Channel — §5.11 — `Features/StayChannel/` — Partial
 
@@ -1051,8 +1061,8 @@ flowchart LR
   H --> I[9 API client\n+ offline cache]
 ```
 
-1. **Store and models.** Add `Core/Store/TripStore.swift`, port the types in [§6](#6-data-model-in-swift), seed from sample data matching web `journey.ts`, move the gate simulation into the store, inject with `.environment`. Views stop reading `SampleData` directly.
-2. **Journey Timeline.** New `Features/Journey/`; graph, filters, expanded node, time-cost rail, deep links, add-node long-press. Remove `Features/Timeline/` once it ships.
+1. **Store and models** (done for the timeline, AE-014 slice 1; phases, gaps, pack and declarations still to port). Add `Core/Store/TripStore.swift`, port the types in [§6](#6-data-model-in-swift), seed from sample data matching web `journey.ts`, move the gate simulation into the store, inject with `.environment`. Views stop reading `SampleData` directly.
+2. **Journey Timeline** (done except the gestures, export and URL deep links listed in [§10.2](#102-journey-timeline--512--featuresjourney--partial)). New `Features/Journey/`; graph, filters, expanded node, time-cost rail, deep links, add-node long-press. Remove `Features/Timeline/` once it ships.
 3. **Command Center.** Alert banner with lifecycle, phase rail, free time and gap cards, cards and vitals derived from nodes, Live and Dossier section links with live details.
 4. **Cost and Incidents** derived from nodes; receipt scan writes expense nodes.
 5. **Events, Pack, declared sections, Archive** with freeze at archive.
@@ -1065,16 +1075,16 @@ Each step updates [status-and-roadmap.md](status-and-roadmap.md) and adds a line
 
 ### Parity checklist (iOS vs web)
 
-- [ ] Shared `TripStore`, all screens derive from nodes
-- [ ] Journey Timeline git-tree with branches, filters, time-cost rail, deep links
-- [ ] Alert banner with acknowledge and expiry
+- [ ] Shared `TripStore`, all screens derive from nodes (store built; Journey, Cost, Incidents and the Command Center's gate, alert and cost card read it; Stay, Insights, Atlas, Explore, Wallet, Profile not yet)
+- [ ] Journey Timeline git-tree with branches, filters, time-cost rail, deep links (built except `pflay://` URL deep links; screens open it with `JourneyView(focus:phase:)`)
+- [x] Alert banner with acknowledge and expiry (one alert at a time; merging several into one banner comes later)
 - [ ] Phase rail with blocked state and node counts
 - [ ] Connections and free time with live layover timer
-- [ ] Cost dashboard and incident log from nodes
-- [ ] Structured incidents (kind, severity, payer, impact, claim state, disposition), `.status` nodes for harmless gate changes, open incidents block a clean archive
+- [x] Cost dashboard and incident log from nodes
+- [ ] Structured incidents (kind, severity, payer, impact, claim state, disposition), `.status` nodes for harmless gate changes, open incidents block a clean archive (model, `.status` gate node and `isOpenIncident` built; editing the claim state and the archive block are not)
 - [ ] Flight status header with route and connections; live status cards also in a top status strip
 - [ ] Stay Channel writes nodes (`origin: .stay`)
-- [ ] Journey Now line: add manual nodes with photo/video attachments; delete manual nodes with a reason
+- [x] Journey Now line: add manual nodes with photo/video attachments; delete manual nodes with a reason
 - [ ] Events (§5.16): event nodes, people as encounters, cash only when you paid, gap minutes leave time cost, delete retires people
 - [ ] Pack inventory, declared sections, root node detail
 - [ ] Archive three steps (with Events summary), frozen pricing

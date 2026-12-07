@@ -1,10 +1,11 @@
 import SwiftUI
 
 // Live trip dashboard. Spec: product doc §5.1.
+// Gate, alerts, trip cost and the section details come from `TripStore`; the other cards are still sample data.
 struct CommandCenterView: View {
-    @State private var cards = SampleData.cards
+    @Environment(TripStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded: UUID?
-    @State private var banner: String?
     @State private var lastSync = Date()
 
     private let columns = [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible(), spacing: Space.s3)]
@@ -13,7 +14,7 @@ struct CommandCenterView: View {
         ScrollView {
             VStack(spacing: Space.s5) {
                 header
-                if let banner { alertBanner(banner) }
+                if let alert = store.alerts.first { alertBanner(alert) }
                 nowCard
                 VStack(spacing: Space.s3) {
                     SectionLabel(text: "Live status")
@@ -44,7 +45,8 @@ struct CommandCenterView: View {
         }
         .navigationTitle("Trips")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await simulateGateChange() }
+        .animation(Motion.adaptive(Motion.smooth, reduce: reduceMotion), value: store.gate)
+        .animation(Motion.adaptive(Motion.smooth, reduce: reduceMotion), value: store.alerts)
     }
 
     // MARK: Sections
@@ -54,10 +56,11 @@ struct CommandCenterView: View {
             Text(SampleData.tripName).font(.aeHero)
             Text(SampleData.leg).font(.aeCallout).foregroundStyle(.secondary)
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                let remaining = max(0, SampleData.boarding.timeIntervalSince(context.date))
+                // Trip clock: 11:42 Milan at launch; boarding 14:05 (Schedule), same as web.
+                let remaining = max(0, Schedule.boarding.timeIntervalSince(store.clockNow(context.date)))
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                     Text("Boarding in").font(.aeCallout).foregroundStyle(.secondary)
-                    Text(Duration.seconds(remaining).formatted(.time(pattern: .minuteSecond)))
+                    Text(Duration.seconds(remaining).formatted(.time(pattern: .hourMinuteSecond)))
                         .font(.aeNumericXL)
                         .foregroundStyle(Color.aeLive)
                         .contentTransition(.numericText(countsDown: true))
@@ -74,7 +77,7 @@ struct CommandCenterView: View {
                 SectionLabel(text: "Now")
                 StatusPill(status: .info, text: "Next action")
             }
-            Text("Head to Gate \(gate), 9 min walk")
+            Text("Head to Gate \(store.gate), \(Schedule.gate(store.gate).walkMin) min walk")
                 .font(.aeTitle2)
                 .contentTransition(.opacity)
             Text("Boarding 14:05 · Group 2 · Seat 4A")
@@ -118,14 +121,19 @@ struct CommandCenterView: View {
     }
 
     private var missionLinks: some View {
-        VStack(spacing: Space.s3) {
+        let live = store.nodes.filter { !$0.isDeleted }
+        let totals = tripTotals(store.nodes, estimate: store.estimate)
+        let open = store.nodes.filter(isOpenIncident).count
+        let merged = store.branches.filter { $0.status == .merged }.count
+        return VStack(spacing: Space.s3) {
             SectionLabel(text: "Mission")
             VStack(spacing: 0) {
-                link("Live timeline", "list.bullet.below.rectangle", "Arrive JFK 17:20") { TripTimelineView() }
+                link("Journey timeline", "arrow.triangle.branch",
+                     "\(live.count) nodes · \(store.branches.count) branch\(store.branches.count == 1 ? "" : "es"), \(merged) merged") { JourneyView() }
                 Divider().padding(.leading, 52)
-                link("Cost dashboard", "eurosign.circle", "+7.2% vs estimate") { CostDashboardView() }
+                link("Cost dashboard", "eurosign.circle", "\(percent(totals.variance)) vs estimate") { CostDashboardView() }
                 Divider().padding(.leading, 52)
-                link("Incident log", "exclamationmark.bubble", "\(SampleData.incidents.count) logged") { IncidentLogView() }
+                link("Incident log", "exclamationmark.bubble", "\(totals.incidents.count) logged · \(open) open") { IncidentLogView() }
                 Divider().padding(.leading, 52)
                 link("Stay channel", "bubble.left.and.bubble.right", "The Greenwich · 1 open request") { StayChannelView() }
             }
@@ -152,39 +160,61 @@ struct CommandCenterView: View {
         }
     }
 
-    private func alertBanner(_ text: String) -> some View {
+    /// A live alert from the store: it leaves on dismiss, when opened on the timeline, or when it goes stale.
+    private func alertBanner(_ alert: TripAlert) -> some View {
         HStack(alignment: .top, spacing: Space.s3) {
-            Image(systemName: "arrow.triangle.swap").foregroundStyle(Color.aeWatch)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Gate changed").font(.aeHeadline)
-                Text(text).font(.aeCallout).foregroundStyle(.secondary)
+            Image(systemName: "arrow.triangle.swap").foregroundStyle(alert.level == .critical ? Color.aeCritical : Color.aeWatch)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                HStack(spacing: Space.s2) {
+                    Text(alert.title).font(.aeHeadline)
+                    StatusPill(status: alert.level == .critical ? .critical : .watch)
+                }
+                Text(alert.text).font(.aeCallout).foregroundStyle(.secondary)
+                if let node = alert.node {
+                    NavigationLink {
+                        JourneyView(focus: node)
+                            .onAppear { store.clearAlert(alert.id) }
+                    } label: {
+                        Label("On timeline", systemImage: "arrow.triangle.branch").font(.aeFootnote.weight(.semibold))
+                    }
+                }
             }
             Spacer()
             Button {
-                withAnimation(Motion.smooth) { banner = nil }
+                Haptics.selection()
+                store.clearAlert(alert.id)
             } label: {
                 Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
             }
             .accessibilityLabel("Dismiss")
         }
         .glassCard()
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
     }
 
-    // MARK: Live simulation
+    // MARK: Store-derived cards (web `useLiveCards()` in lib/live.ts)
 
-    private var gate: String { cards.first?.primary.replacingOccurrences(of: "Gate ", with: "") ?? "B38" }
-
-    private func simulateGateChange() async {
-        try? await Task.sleep(for: .seconds(5))
-        guard cards.first?.primary == "Gate B38" else { return }
-        Haptics.warning()
-        withAnimation(Motion.smooth) {
-            cards[0].primary = "Gate B42"
-            cards[0].impact = "Gate moved · 4 min further · boarding unchanged"
-            cards[0].source = "Cirium · just now"
-            banner = "Now B42, 9 min walk. Boarding time unchanged."
-            lastSync = Date()
+    private var cards: [LiveCard] {
+        let totals = tripTotals(store.nodes, estimate: store.estimate)
+        let moved = store.gate != "B38"
+        return SampleData.cards.map { card in
+            var c = card
+            switch c.key {
+            case "flight":
+                c.primary = "Gate \(store.gate)"
+                if moved {
+                    let extra = Schedule.gate(store.gate).walkMin - Schedule.gate("B38").walkMin
+                    c.impact = "Gate moved to \(store.gate) · +\(extra) min walk · boarding unchanged"
+                    c.source = "Cirium · just now"
+                }
+            case "cost":
+                c.primary = euro(totals.spent)
+                c.impact = "\(percent(totals.variance)) vs \(euro(store.estimate)) estimate"
+                c.status = abs(totals.variance) < 0.05 ? .onTime : .watch
+                c.source = "Journey timeline · live"
+            default: break
+            }
+            return c
         }
     }
 }

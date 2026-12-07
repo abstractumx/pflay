@@ -12,6 +12,25 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-12-07 · AE-014 · iOS parity, slice 1: shared trip store and git-tree Journey Timeline — In progress
+- **Changed:** `apps/ios/PFLAY/Core/Store/{TripStore,Derived}.swift` and `Core/Models/{Journey,SampleJourney,
+  Schedule}.swift` port the web store and Journey model (the web sample trip node for node); the gate change B38 → B42
+  is simulated once, in the store; new `Features/Journey/` (`JourneyView`, `JourneyRow`, `NodeDetailView`,
+  `AddNodeSheet`, `TimeLedgerCard`) replaces the linear `Features/Timeline/` (removed, and dropped from
+  `membershipExceptions` in `project.pbxproj`); Cost, Incidents and the Command Center's gate, alert banner and trip
+  cost card read the store; tokens and components gain `aeSeparator`, `Motion.adaptive`, `FlowLayout`, `ChipButton`.
+- **Verified:** `membershipExceptions` match all 30 README / `.gitkeep` files; clean build of 38 Swift files, 0 errors,
+  0 Swift warnings; launched on the iPhone 17 Pro iOS 26.5 simulator; Command Center, the gate change from the store,
+  the Journey tree and node detail all render; time cost reads `pricing`; Reduce Motion respected.
+- **Commit:** `[AE-014] Port the trip store and git-tree Journey Timeline to iOS` (slice 1; the item stays In progress)
+- **Docs:** CLAUDE.md § iOS Architecture, `docs/developers/{README,architecture,data-model,status-and-roadmap,
+  ios-build-guide}.md` (AE-014 hunks; the AE-009 parts went with that commit), `apps/ios/README.md` and the folder
+  READMEs, CHANGELOG (AE-014 line). Memory: `pflay-ios`.
+- **Next / risks:** next slices: Events, Pack, Archive, declared sections, phase rail, free time, Services, Business;
+  Stay, Insights, Atlas, Explore, Wallet and Profile still read sample data in the view; no `pflay://` URL deep links
+  yet; no iOS test target, so `Derived.swift` matching the web's numbers is checked by hand. AE-035 (time ledger sums
+  deleted nodes' waits) applies to `TimeLedgerCard.swift:14` here as on the web.
+
 ## 2026-12-07 · AE-029 · Value chain screen — Done
 - **Changed:** new `apps/web/src/app/business/value-chain/` (`page.tsx`, `ValueChain.tsx`): business model switch,
   cases (one sale each) with a preview of what `advanceCase` will write, upsells from Propose, both chains stage by

@@ -17,7 +17,7 @@ PFLAY is a travel app with two clients (a Next.js web app and a SwiftUI iPhone a
 | Path | What | State |
 | --- | --- | --- |
 | `apps/web/` | Next.js 16 web app, current focus | Every screen, Services and Business included; trip and company data are sample data, Explore, Bookings and Admin call the backend; Development (`/development`) reads the repository, `PMO/` and the agents' records live under `next dev` |
-| `apps/ios/` | SwiftUI iPhone app, earlier screen set | Five tabs on sample data; every folder has a README with today and next |
+| `apps/ios/` | SwiftUI iPhone app, partly ported | Five tabs on sample data; one trip store and the git-tree Journey Timeline on the web model, read by Cost, Incidents and part of the Command Center; the other screens are the earlier set; every folder has a README with today and next |
 | `apps/host-web/` | Property-side inbox for the Stay Channel (§5.11) | README only; stack not chosen |
 | `src/backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API (flights, hotels, trains, cars, events, art), sandbox partners for every mode, Duffel, Ticketmaster, Uber and Lyft adapters; trip domains (followed segments, live status on a sandbox feed, incident classification and EU261 estimate, receipt parsing, sample currency rates; [ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)); 76 tests |
 | `shared/api-contracts/` | OpenAPI spec shared by all clients | `openapi.json`, exported by `make openapi` |
@@ -101,7 +101,7 @@ The project file is hand-written and uses a file-system-synchronized group: any 
 
 Full specification: [ios-build-guide.md](ios-build-guide.md).
 
-Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, haptics), `Core/Models/` (models and `SampleData`), `Features/<Screen>/`. `Core/Store/` and `Features/{Journey,Events,Pack,Archive,Emergency}/` hold only a README for now; when you add a folder with a README, add it to `membershipExceptions`. Respect `accessibilityReduceMotion` in any repeating animation.
+Layout: `App/` (entry point, five tabs, the one `TripStore` injected), `DesignSystem/` (tokens, components, haptics), `Core/Models/` (the Journey model, its sample trip and `Schedule`; `Models.swift` + `SampleData` for screens not yet on the store), `Core/Store/` (`TripStore`, `Derived` figures), `Features/<Screen>/`. `Features/{Events,Pack,Archive,Emergency}/` hold only a README for now; when you add a folder with a README, add it to `membershipExceptions`. Respect `accessibilityReduceMotion` in any repeating animation.
 
 ## Rules that are not negotiable
 
