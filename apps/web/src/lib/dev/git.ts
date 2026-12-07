@@ -58,7 +58,7 @@ export function commits(since: string, ref = "--all"): Commit[] {
 
 export const shaSet = (ref: string) => new Set((tryGit(["rev-list", ref]) ?? "").split("\n").filter(Boolean));
 
-// The branch's upstream (origin/main), or null when it has none.
+// The branch's upstream (origin/master), or null when it has none.
 export function upstream(): string | null {
   return tryGit(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])?.trim() || null;
 }

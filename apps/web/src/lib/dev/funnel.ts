@@ -52,6 +52,8 @@ export interface FunnelInput {
   // Commits on the branch (HEAD) in the window, newest first; `pushed` holds the upstream's shas.
   headCommits: Commit[];
   pushed: Set<string> | null;
+  // The branch's upstream (e.g. origin/master), or null when it has none.
+  upstream: string | null;
   pushes: { at: number; sha: string }[];
   worktrees: Worktree[];
   windowDays: number;
@@ -205,7 +207,7 @@ function buildEvents(x: FunnelInput): DevEvent[] {
   const events: DevEvent[] = x.runs.map((r) => ({ at: r.lastActivity, kind: kind[r.state], agent: r.agent, text: r.task ?? "" }));
   for (const c of x.headCommits) events.push({ at: isoOfEpoch(c.at), kind: "COMMIT", agent: null, text: `${c.sha.slice(0, 7)} ${c.subject}` });
   const since = x.nowS - x.windowDays * 86400;
-  for (const p of x.pushes.filter((p) => p.at >= since)) events.push({ at: isoOfEpoch(p.at), kind: "PUSHED", agent: null, text: `origin/main → ${p.sha.slice(0, 7)}` });
+  for (const p of x.pushes.filter((p) => p.at >= since)) events.push({ at: isoOfEpoch(p.at), kind: "PUSHED", agent: null, text: `${x.upstream ?? "upstream"} → ${p.sha.slice(0, 7)}` });
   // A status entry lands in the same commit as its item (pflay-pmo-update), so it takes that commit's time; an entry
   // without a commit on the branch keeps its date only (midnight UTC).
   const committed = new Map<string, number>();

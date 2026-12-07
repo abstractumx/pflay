@@ -20,4 +20,6 @@ Product definition: https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4
 
 Want to collaborate? See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
+Data licences: the train station directory (`src/backend/app/data/stations.json.gz`) is a derivative of Trainline EU stations, published under the ODbL 1.0 with attribution; Amtrak timetable data follows Amtrak's terms. See [src/backend/app/data/NOTICE.md](src/backend/app/data/NOTICE.md).
+
 Status: web and iOS clients run on sample data; the backend runs search and booking against labelled sandbox partners (Duffel, Ticketmaster, Uber and Lyft adapters ready for keys), used by the web app's Explore, Bookings and Admin screens, and the trip domains (followed segments, live status on a labelled sandbox feed, incident and cost helpers) that no client calls yet. Details: [docs/developers/status-and-roadmap.md](docs/developers/status-and-roadmap.md).

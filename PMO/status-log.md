@@ -12,6 +12,24 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-12-07 · AE-037 · Public repo `abstractumx/pflay` on `master`, ODbL notice — Done
+- **Changed:** the owner made the GitHub repo public, renamed it `abstractumx/pflay` and its default branch
+  `master`. `.github/workflows/ci.yml` now runs on pushes to `master` (it still said `main`, so CI would have stopped
+  running on pushes). CLAUDE.md, `.github/CONTRIBUTING.md` (clone URL, `cd pflay/apps/web`) and
+  `docs/developers/status-and-roadmap.md` name the new repo and branch. The dev board's PUSHED events name the real
+  upstream branch (`lib/dev/funnel.ts`, `view.ts`) instead of a hard-coded `origin/main`. With the repo public, the
+  station directory gets its ODbL 1.0 notice and attribution to Trainline EU stations in
+  `src/backend/app/data/NOTICE.md`, linked from the root README and CLAUDE.md. The local branch is renamed `master`,
+  tracks `origin/master`, and `origin` points at `abstractumx/pflay`. The duplicate `main` on GitHub (created by the
+  push of the three commits above after the rename) is deleted once `master` holds them.
+- **Verified:** `npm run lint` and `npm run typecheck` clean; `GET /api/dev/board` answers 200; `node agents/check.mjs`
+  passes; `make test` 76 passed.
+- **Commit:** `[AE-037] Follow the public repo to abstractumx/pflay on master, add the ODbL notice`
+- **Docs:** CLAUDE.md, CONTRIBUTING, status and roadmap, root README, CHANGELOG, new data NOTICE.
+- **Next / risks:** the owner confirms Amtrak's GTFS terms (`[To complete]` in the NOTICE); the 4 Dependabot PRs
+  address 14 alerts (3 critical) on `apps/web/package-lock.json`. The dev board's push history restarts with
+  `origin/master`'s reflog (earlier pushes were recorded on `origin/main`).
+
 ## 2026-12-07 · AE-014 · iOS parity, slice 1: shared trip store and git-tree Journey Timeline — In progress
 - **Changed:** `apps/ios/PFLAY/Core/Store/{TripStore,Derived}.swift` and `Core/Models/{Journey,SampleJourney,
   Schedule}.swift` port the web store and Journey model (the web sample trip node for node); the gate change B38 → B42

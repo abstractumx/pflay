@@ -1,6 +1,6 @@
 # Status and roadmap
 
-As of 2026-12-07: both clients demonstrate the product on sample data and the web app is the most complete, now with the Services sector and the Business sector (company planning and the operating machine, §5.17). The FastAPI backend runs search and booking across partners (sandbox partners for every category; Duffel, Ticketmaster, Uber and Lyft adapters ready for keys; the real Amtrak timetable), which Explore, Bookings and Admin use, and the four trip domains under iCloud residency (followed segments, live status on a labelled sandbox feed, incident classification with an EU261 estimate, receipt parsing and sample currency rates), which no client calls yet. A voice morning assistant, SHELBY, briefs the day across the trip and every branch. Seventeen AI agents work in the repository; delivery is tracked in `PMO/`. The project is a git repository, published as the private GitHub repo `abstractumx/masterpolo`.
+As of 2026-12-07: both clients demonstrate the product on sample data and the web app is the most complete, now with the Services sector and the Business sector (company planning and the operating machine, §5.17). The FastAPI backend runs search and booking across partners (sandbox partners for every category; Duffel, Ticketmaster, Uber and Lyft adapters ready for keys; the real Amtrak timetable), which Explore, Bookings and Admin use, and the four trip domains under iCloud residency (followed segments, live status on a labelled sandbox feed, incident classification with an EU261 estimate, receipt parsing and sample currency rates), which no client calls yet. A voice morning assistant, SHELBY, briefs the day across the trip and every branch. Seventeen AI agents work in the repository; delivery is tracked in `PMO/`. The project is a git repository, published as the public GitHub repo `abstractumx/pflay` (default branch `master`).
 
 ## What is built
 
@@ -128,7 +128,7 @@ consistency check (`node agents/check.mjs`). Business agents cannot write to the
 run with the entries for the owner to record. Every implementation is closed out in `PMO/` (pipeline board and status
 log, [PMO/README.md](../../PMO/README.md)) and committed locally with an `[AE-###]` subject.
 
-CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)): on every push to `main` and every PR, a web job (lint, `npm run typecheck`, `check:ops`, `check:wheel`, `agents/check.mjs`, build) and a backend job (`make test`, then the exported OpenAPI contract and `api-types.ts` must match the code). The iOS app is not built in CI.
+CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)): on every push to `master` and every PR, a web job (lint, `npm run typecheck`, `check:ops`, `check:wheel`, `agents/check.mjs`, build) and a backend job (`make test`, then the exported OpenAPI contract and `api-types.ts` must match the code). The iOS app is not built in CI.
 
 ### Not built
 

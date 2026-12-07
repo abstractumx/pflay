@@ -104,7 +104,7 @@ export async function buildDevBoard(): Promise<DevBoard> {
     board,
     sync: readSync(boardText(), log),
     log,
-    pipeline: buildPipeline({ agents, work, runs, segments, sessions, board, log, headCommits, pushed, pushes: pushList, worktrees, windowDays: WINDOW_DAYS, nowS }),
+    pipeline: buildPipeline({ agents, work, runs, segments, sessions, board, log, headCommits, pushed, upstream: up, pushes: pushList, worktrees, windowDays: WINDOW_DAYS, nowS }),
     devops: buildDevops(agents, work, runs),
     sphere: buildSphere(agents, runs, sessions, WINDOW_DAYS),
     today: buildDay(runs, allCommits, nowS),

@@ -15,8 +15,8 @@ The repository is **private**. To join:
 You need [Git](https://git-scm.com), a GitHub account, and Node.js 20.9 or newer for the web app (Next.js 16 needs it; CI uses Node 22). You only need Xcode (on a Mac) if you work on the iPhone app.
 
 ```sh
-git clone https://github.com/abstractumx/masterpolo.git
-cd masterpolo/apps/web
+git clone https://github.com/abstractumx/pflay.git
+cd pflay/apps/web
 npm install
 npm run dev        # open http://localhost:3000
 ```
@@ -27,7 +27,7 @@ Tip: if you don't want your personal email address in the project history, use y
 
 ## 3. Make a change
 
-Never push directly to `main`. Every change goes through a Pull Request.
+Never push directly to `master`. Every change goes through a Pull Request.
 
 ```sh
 git checkout main

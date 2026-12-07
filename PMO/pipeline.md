@@ -6,13 +6,15 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-12-07: 22 Done · 0 Review · 1 In progress · 4 Next · 9 Backlog · 0 Blocked.
+As of 2026-12-07: 23 Done · 0 Review · 1 In progress · 4 Next · 9 Backlog · 0 Blocked.
 
 Attention: the owner accepted ADR 0018 on 2026-12-07, so AE-009 and AE-032 are committed, together (the move to
 `src/backend/` carries AE-009's files), along with AE-029 and AE-014 slice 1 (AE-014 continues). The repository was
-recreated private at `abstractumx/masterpolo` on 2026-12-07 and `main` pushed (CI passed on that push); these
-commits are pushed right after. Waiting for the owner on GitHub: a `master` branch (same commit as
-`main`, not created by us) and 4 open Dependabot PRs (cross-spawn, zod, next 16.4.5, minimatch + typescript-eslint).
+recreated on 2026-12-07; the owner then made it public as `abstractumx/pflay` with default branch `master`, and
+CI, the docs and the local checkout follow (AE-037). The station directory's ODbL notice is in
+`src/backend/app/data/NOTICE.md`; Amtrak's GTFS terms wait for the owner ([To complete] there). Waiting for the owner
+on GitHub: 4 open Dependabot PRs (cross-spawn, zod, next 16.4.5, minimatch + typescript-eslint), which address the
+14 open Dependabot alerts on `apps/web/package-lock.json` (3 critical, 3 high, 8 moderate: next, cross-spawn, minimatch).
 Commit `0bf9f6a` "documentations update" carries no item id. The Development sector (`/development`) shows all of
 this live.
 
@@ -79,5 +81,6 @@ _None._
 | AE-009 | FastAPI trip domains: trips, live_status, incidents, costs (ADR 0018: followed segments' identifiers only, deleted 12 h after arrival; incidents and costs store nothing), 16 routes, 76 tests, contract in `shared/` | backend | `[AE-009] [AE-032]` commit | 2026-12-07 |
 | AE-032 | Backend moved to `src/backend/` (ADR 0019): imports, venv, `make openapi`, CI, docs, agents and the dev board follow; `.env.example` lists every partner key | backend, infra, docs | `[AE-009] [AE-032]` commit | 2026-12-07 |
 | AE-029 | Value chain screen (`/business/value-chain`, SEC-06.14): the business model and the cases moving through the chain; the Business Journey's case entries link there (they 404'd before) | web | `[AE-029]` commit | 2026-12-07 |
+| AE-037 | Public repo `abstractumx/pflay` on `master`: CI runs on `master`, docs and the dev board's push label follow the owner's rename; ODbL notice for the station directory (`src/backend/app/data/NOTICE.md`) | infra, docs, web, backend | `[AE-037]` commit | 2026-12-07 |
 
 Last reviewed: 2026-12-07
