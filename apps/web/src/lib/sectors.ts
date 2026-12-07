@@ -9,6 +9,7 @@ import { kpiCatalog } from "@/lib/kpis";
 import { portfolioMoney, portfolios, walletItems } from "@/lib/wallet";
 import { spendSide, type Lens } from "@/lib/lens";
 import { dependencyEdges } from "@/lib/ops/graph";
+import { casesOf } from "@/lib/ops/cases";
 import type { DevBoard } from "@/lib/dev/types";
 
 // Dependency links between processes: fixed by the design, counted once.
@@ -147,6 +148,10 @@ export const sectors: Record<string, Sector> = {
         label: "Operate",
         items: [
           { code: "MX", href: "/business/matrix", label: "Operating matrix", detail: (_, b) => plural(gapsAll(b.ops), "PROCESS GAP") },
+          { code: "VC", href: "/business/value-chain", label: "Value chain", detail: (_, b) => {
+            const n = casesOf(b.log).filter((c) => c.next).length;
+            return b.ops.model === "both" ? plural(n, "OPEN CASE") : `${n} OPEN · ${b.ops.model.toUpperCase()}S ONLY`;
+          } },
           { code: "OJ", href: "/business/operations", label: "Operations journal", detail: (_, b) => `${b.ops.open.size} OPEN · ${overdueAll(b.ops).length} OVERDUE` },
           { code: "TR", href: "/business/triage", label: "Overdue triage", detail: (_, b) => { const n = overdueAll(b.ops).length; return n ? `${n} LATE · ${b.ops.escalated.size} ESCALATED` : "ALL ON TIME"; } },
           { code: "FN", href: "/business/functions", label: "Functions", detail: () => `${functions.length} FUNCTIONS · ${processes.length} PROCESSES` },

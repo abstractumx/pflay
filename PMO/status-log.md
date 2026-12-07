@@ -12,6 +12,21 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-12-07 · AE-029 · Value chain screen — Done
+- **Changed:** new `apps/web/src/app/business/value-chain/` (`page.tsx`, `ValueChain.tsx`): business model switch,
+  cases (one sale each) with a preview of what `advanceCase` will write, upsells from Propose, both chains stage by
+  stage, deep link `#case=<id>`; `apps/web/src/lib/sectors.ts` adds Value chain (VC) to the Business Operate group
+  after the Operating matrix, with its open-case count. The seeded case entries on the Business Journey resolve now.
+- **Verified:** `npm run lint`, `npm run typecheck`, `npm run build` (228 pages), `check:ops` (759 steps, 337 KPIs)
+  and `check:wheel` pass; screenshots show `/business/value-chain` and the Business Journey case links resolving (no
+  more 404); no console errors.
+- **Commit:** `[AE-029] Add the value chain screen and link case entries to it`
+- **Docs:** CLAUDE.md (SubNav Operate list, Business paragraph), `docs/developers/status-and-roadmap.md` (route row),
+  `docs/developers/data-model.md` (Value chain paragraph), CHANGELOG (AE-029 line only). Memory: `pflay-web`
+  (deep-link screenshots over CDP, `localhost` not `127.0.0.1`).
+- **Next / risks:** AE-031 (Business pages scroll sideways on phones) applies to this page too; the SEC-06.10 code is
+  used twice (Functions and Triage), logged in AE-036.
+
 ## 2026-12-07 · AE-032 · Backend moved to `src/backend/` — Done
 - **Changed:** committed with AE-009 (git records the move as 117 renames from `backend/` to `src/backend/`, plus
   AE-009's 29 new files, so the two cannot be split). Same paths as logged on 2026-12-04: CI

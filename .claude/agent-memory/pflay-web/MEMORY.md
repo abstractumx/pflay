@@ -10,4 +10,4 @@ Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committ
 
 ## Memories
 
-_None yet._
+- [Deep-link screenshots](verify-deeplink-screenshots.md) — drive Chrome over CDP for #hash routes and clicks; use localhost:3000 (127.0.0.1 never hydrates)
