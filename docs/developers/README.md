@@ -19,7 +19,7 @@ PFLAY is a travel app with two clients (a Next.js web app and a SwiftUI iPhone a
 | `apps/web/` | Next.js 16 web app, current focus | Every screen, Services and Business included; trip and company data are sample data, Explore, Bookings and Admin call the backend; Development (`/development`) reads the repository, `PMO/` and the agents' records live under `next dev` |
 | `apps/ios/` | SwiftUI iPhone app, earlier screen set | Five tabs on sample data; every folder has a README with today and next |
 | `apps/host-web/` | Property-side inbox for the Stay Channel (§5.11) | README only; stack not chosen |
-| `backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API (flights, hotels, trains, cars, events, art), sandbox partners for every mode, Duffel, Ticketmaster, Uber and Lyft adapters, 51 tests |
+| `src/backend/` | Python / FastAPI, Postgres (SQLite in dev), Redis | Search and booking API (flights, hotels, trains, cars, events, art), sandbox partners for every mode, Duffel, Ticketmaster, Uber and Lyft adapters; trip domains (followed segments, live status on a sandbox feed, incident classification and EU261 estimate, receipt parsing, sample currency rates; [ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)); 76 tests |
 | `shared/api-contracts/` | OpenAPI spec shared by all clients | `openapi.json`, exported by `make openapi` |
 | `infra/`, `.github/workflows/` | Docker for local services; CI | `docker/compose.yml` (Postgres, Redis); `ci.yml` runs the web, backend, contract and agent checks on every push and PR |
 | `agents/`, `.claude/` | AI agent team: roster, charter, machine CLI, business knowledge; subagent roles, skills and memory | `node agents/check.mjs` ([agents/README.md](../../agents/README.md)) |
@@ -72,7 +72,7 @@ Headless screenshot (kill Chrome once the PNG appears; it won't exit by itself):
 Requires Python 3.11+.
 
 ```sh
-cd backend
+cd src/backend
 make install       # .venv with the app and dev dependencies
 make dev           # http://localhost:8000 (docs at /docs); SQLite + in-memory cache by default
 make test          # pytest
@@ -81,6 +81,8 @@ make migrate       # alembic upgrade head (Postgres)
 ```
 
 Copy `.env.example` to `.env`. Without partner keys every mode uses its labelled sandbox partner, which has a stand-in checkout page and sends signed webhooks, so the full flow works locally. For Postgres and Redis: `docker compose -f infra/docker/compose.yml up -d`, then set `DATABASE_URL` and `REDIS_URL`. The web app reads `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`) and sends `X-Dev-User` until Sign in with Apple exists.
+
+The live status worker starts with `make dev` and follows segments on a labelled sandbox feed; `POST /v1/admin/live/segments/{id}/sandbox` (admin token) injects a gate change, delay, cancellation, diversion or belt.
 
 ## iOS app
 
@@ -113,4 +115,4 @@ Layout: `App/` (entry point, five tabs), `DesignSystem/` (tokens, components, ha
 - **Connect · 18+ is off by default:** no hotel or exact location shown, no accuracy claim, other dating apps only linked, never read or merged.
 - **Status is never color alone.** Always a label and an icon.
 
-Last reviewed: 2026-11-19
+Last reviewed: 2026-12-07

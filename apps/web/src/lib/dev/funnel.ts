@@ -236,8 +236,8 @@ export function buildDay(runs: Run[], commits: Commit[], nowS: number): DevDay {
 // (a push to GitHub, where CI runs) and rollback (a revert).
 const UPDATES: [RegExp, string][] = [
   [/^apps\/web\/package-lock\.json$/, "Web dependencies"],
-  [/^backend\/pyproject\.toml$/, "Backend dependencies"],
-  [/^backend\/migrations\/versions\/.+\.py$/, "Schema migration"],
+  [/^(?:src\/)?backend\/pyproject\.toml$/, "Backend dependencies"],
+  [/^(?:src\/)?backend\/migrations\/versions\/.+\.py$/, "Schema migration"],
   [/^shared\/api-contracts\/openapi\.json$/, "API contract"],
 ];
 const QUARTERS_SHOWN = 4;

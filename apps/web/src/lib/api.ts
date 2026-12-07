@@ -1,4 +1,4 @@
-// Client for the PFLAY backend (backend/, FastAPI). Types come from the OpenAPI contract:
+// Client for the PFLAY backend (src/backend/, FastAPI). Types come from the OpenAPI contract:
 // `npm run api:types` regenerates src/lib/api-types.ts from shared/api-contracts/openapi.json.
 // Payment never goes through these calls: checkout only returns the partner's URL.
 import type { components } from "@/lib/api-types";
@@ -37,7 +37,7 @@ export function hotelQueryFrom(p: URLSearchParams): HotelQuery | null {
 }
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-// Dev sign-in until Sign in with Apple is set up (backend/app/core/auth.py).
+// Dev sign-in until Sign in with Apple is set up (src/backend/app/core/auth.py).
 const DEV_USER = process.env.NEXT_PUBLIC_DEV_USER ?? "dev-traveller";
 const ADMIN_TOKEN = process.env.NEXT_PUBLIC_ADMIN_TOKEN ?? "dev-admin"; // dev only; never ship an admin token to browsers
 
@@ -53,7 +53,7 @@ async function call<T>(path: string, init: RequestInit = {}, admin = false): Pro
       headers: { "content-type": "application/json", ...(admin ? { "X-Admin-Token": ADMIN_TOKEN } : { "X-Dev-User": DEV_USER }), ...init.headers },
     });
   } catch {
-    throw new ApiError(0, `Backend unreachable at ${API_URL}. Start it with \`make dev\` in backend/.`);
+    throw new ApiError(0, `Backend unreachable at ${API_URL}. Start it with \`make dev\` in src/backend/.`);
   }
   if (!res.ok) {
     const body = await res.json().catch(() => null);

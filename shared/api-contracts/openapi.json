@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "PFLAY API",
-    "description": "Search and booking across travel partners. Payment always happens at the partner.",
+    "description": "Search and booking across travel partners, live status of followed segments, incident and cost helpers. Payment always happens at the partner; the trip record stays in the user's iCloud.",
     "version": "0.1.0"
   },
   "paths": {
@@ -1360,6 +1360,1027 @@
         }
       }
     },
+    "/v1/trips/segments": {
+      "post": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Follow Segment",
+        "description": "Follow a flight or train live. Identifiers only (ADR 0018); following the same service again updates it (200).",
+        "operationId": "follow_segment_v1_trips_segments_post",
+        "parameters": [
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SegmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Followed Segments",
+        "operationId": "followed_segments_v1_trips_segments_get",
+        "parameters": [
+          {
+            "name": "trip_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trip Key"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SegmentOut"
+                  },
+                  "title": "Response Followed Segments V1 Trips Segments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trips/segments/from-booking": {
+      "post": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Follow Booking",
+        "description": "Follow every leg of a train booked through Explore; legs with a live seller feed read it from the booking.",
+        "operationId": "follow_booking_v1_trips_segments_from_booking_post",
+        "parameters": [
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromBookingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SegmentOut"
+                  },
+                  "title": "Response Follow Booking V1 Trips Segments From Booking Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trips/segments/{segment_id}": {
+      "get": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Followed Segment",
+        "operationId": "followed_segment_v1_trips_segments__segment_id__get",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Unfollow Segment",
+        "operationId": "unfollow_segment_v1_trips_segments__segment_id__delete",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trips/{trip_key}": {
+      "delete": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Forget Trip",
+        "description": "Delete every followed segment of a trip from PFLAY's server.",
+        "operationId": "forget_trip_v1_trips__trip_key__delete",
+        "parameters": [
+          {
+            "name": "trip_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Trip Key"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/live/segments": {
+      "get": {
+        "tags": [
+          "live"
+        ],
+        "summary": "Live Segments",
+        "description": "The user's followed segments with their current status and the last few events. Sandbox feeds say so.",
+        "operationId": "live_segments_v1_live_segments_get",
+        "parameters": [
+          {
+            "name": "trip_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trip Key"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LiveSegmentOut"
+                  },
+                  "title": "Response Live Segments V1 Live Segments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/live/segments/{segment_id}": {
+      "get": {
+        "tags": [
+          "live"
+        ],
+        "summary": "Live Segment",
+        "operationId": "live_segment_v1_live_segments__segment_id__get",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveSegmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/live/segments/{segment_id}/refresh": {
+      "post": {
+        "tags": [
+          "live"
+        ],
+        "summary": "Refresh Segment",
+        "description": "Ask the feed now (at most once per LIVE_STATUS_MIN_REFRESH_S per service, shared by everyone on it).",
+        "operationId": "refresh_segment_v1_live_segments__segment_id__refresh_post",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveSegmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/live/events": {
+      "get": {
+        "tags": [
+          "live"
+        ],
+        "summary": "Live Events",
+        "description": "Recent status events across the user's segments, newest first. The client decides what reaches the timeline.",
+        "operationId": "live_events_v1_live_events_get",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only events observed after this time",
+              "title": "Since"
+            },
+            "description": "Only events observed after this time"
+          },
+          {
+            "name": "trip_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trip Key"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatusEvent"
+                  },
+                  "title": "Response Live Events V1 Live Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/live/segments/{segment_id}/sandbox": {
+      "post": {
+        "tags": [
+          "live",
+          "admin"
+        ],
+        "summary": "Sandbox Feed",
+        "description": "Make the sandbox status feed report a gate or platform change, a delay, a cancellation, a diversion or a belt.\nBooked trains read the seller's feed: drive those with /v1/admin/bookings/{id}/sandbox-rail.",
+        "operationId": "sandbox_feed_v1_admin_live_segments__segment_id__sandbox_post",
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "x-admin-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxFeedIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveSegmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/incidents/classify": {
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Classify Events",
+        "description": "Which status events are incident candidates. Nothing is stored: the client writes the node to iCloud.",
+        "operationId": "classify_events_v1_incidents_classify_post",
+        "parameters": [
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassifyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentCandidate"
+                  },
+                  "title": "Response Classify Events V1 Incidents Classify Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/incidents/eu261": {
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Eu261 Estimate",
+        "description": "EU261 entitlement estimate for one disruption. An estimate, not legal advice; nothing is stored.",
+        "operationId": "eu261_estimate_v1_incidents_eu261_post",
+        "parameters": [
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Eu261In"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Eu261Out"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/costs/receipts/parse": {
+      "post": {
+        "tags": [
+          "costs"
+        ],
+        "summary": "Parse Receipt",
+        "description": "Merchant, date, total, currency and a category guess from one receipt. Read in memory and dropped: nothing is\nwritten to disk, the database or the logs. Photos are recognised on the device and sent as text/plain.",
+        "operationId": "parse_receipt_v1_costs_receipts_parse_post",
+        "parameters": [
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptFields"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The receipt itself as the request body (not multipart)",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/html": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/costs/rates": {
+      "get": {
+        "tags": [
+          "costs"
+        ],
+        "summary": "Currency Rates",
+        "description": "Rates per unit of `base`, to convert on the device (amounts never leave it). Sample rates are labelled mock.",
+        "operationId": "currency_rates_v1_costs_rates_get",
+        "parameters": [
+          {
+            "name": "base",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{3}$",
+              "default": "EUR",
+              "title": "Base"
+            }
+          },
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateTable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/costs/convert": {
+      "post": {
+        "tags": [
+          "costs"
+        ],
+        "summary": "Convert",
+        "description": "Convert amounts for one request; nothing is kept. Prefer /v1/costs/rates and converting on the device.",
+        "operationId": "convert_v1_costs_convert_post",
+        "parameters": [
+          {
+            "name": "x-dev-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -2152,6 +3173,370 @@
         ],
         "title": "CheckoutOut"
       },
+      "ClassifyIn": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/StatusEvent"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events"
+        ],
+        "title": "ClassifyIn"
+      },
+      "ConvertIn": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "title": "To"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to",
+          "items"
+        ],
+        "title": "ConvertIn"
+      },
+      "ConvertOut": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Converted"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "as_of": {
+            "type": "string",
+            "title": "As Of"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PartnerInfo"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to",
+          "items",
+          "total",
+          "as_of",
+          "provider",
+          "note"
+        ],
+        "title": "ConvertOut"
+      },
+      "Converted": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "converted": {
+            "type": "number",
+            "title": "Converted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "rate",
+          "converted"
+        ],
+        "title": "Converted"
+      },
+      "Coord": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "Coord"
+      },
+      "DeletedOut": {
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "title": "Deleted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deleted"
+        ],
+        "title": "DeletedOut"
+      },
+      "Eu261In": {
+        "properties": {
+          "origin_country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$",
+            "title": "Origin Country",
+            "description": "ISO 3166 country of the departure airport"
+          },
+          "destination_country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$",
+            "title": "Destination Country",
+            "description": "Country of the final destination"
+          },
+          "eu_carrier": {
+            "type": "boolean",
+            "title": "Eu Carrier",
+            "description": "The operating airline holds an EU, EEA or Swiss operating licence"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "description": "Great-circle distance to the final destination"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instead of distance_km: the two airports' positions"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disruption": {
+            "type": "string",
+            "enum": [
+              "delay",
+              "cancellation",
+              "diversion"
+            ],
+            "title": "Disruption"
+          },
+          "arrival_delay_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Delay Min",
+            "description": "Delay at the final destination (delay, diversion)"
+          },
+          "departure_delay_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Delay Min",
+            "description": "For the right to care; arrival delay used if absent"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days",
+            "description": "Cancellation: days before departure you were told"
+          },
+          "rerouting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rerouting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extraordinary_circumstances": {
+            "type": "boolean",
+            "title": "Extraordinary Circumstances",
+            "description": "Weather, air traffic control, security\u2026",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin_country",
+          "destination_country",
+          "eu_carrier",
+          "disruption"
+        ],
+        "title": "Eu261In"
+      },
+      "Eu261Out": {
+        "properties": {
+          "estimate": {
+            "type": "boolean",
+            "const": true,
+            "title": "Estimate",
+            "default": true
+          },
+          "in_scope": {
+            "type": "boolean",
+            "title": "In Scope"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "distance_km": {
+            "type": "integer",
+            "title": "Distance Km"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "short",
+              "medium",
+              "long"
+            ],
+            "title": "Band"
+          },
+          "band_label": {
+            "type": "string",
+            "title": "Band Label"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "compensation_eur": {
+            "type": "integer",
+            "title": "Compensation Eur"
+          },
+          "full_compensation_eur": {
+            "type": "integer",
+            "title": "Full Compensation Eur"
+          },
+          "reduced": {
+            "type": "boolean",
+            "title": "Reduced"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "rights": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rights"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Estimate under Regulation (EC) No 261/2004, not legal advice. The operating airline decides first; verify with it or with the national enforcement body."
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_scope",
+          "scope",
+          "distance_km",
+          "band",
+          "band_label",
+          "eligible",
+          "compensation_eur",
+          "full_compensation_eur",
+          "reduced",
+          "reasons",
+          "rights"
+        ],
+        "title": "Eu261Out"
+      },
       "FeeQuote": {
         "properties": {
           "kind": {
@@ -2218,6 +3603,33 @@
         ],
         "title": "FeeQuote",
         "description": "PFLAY's fee as the partner quotes it before redirect; shown as its own line."
+      },
+      "FromBookingIn": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Booking Id"
+          },
+          "trip_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "booking_id"
+        ],
+        "title": "FromBookingIn"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2713,6 +4125,102 @@
         ],
         "title": "HotelSearchResponse"
       },
+      "IncidentCandidate": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "segment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Id"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "incident",
+              "client_decides",
+              "status"
+            ],
+            "title": "Outcome"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Delay",
+                  "Cancellation",
+                  "Missed connection",
+                  "Bag",
+                  "Medical",
+                  "Theft",
+                  "Refusal at security",
+                  "Other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Low",
+                  "Medium",
+                  "High",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "client_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Rule"
+          },
+          "eu261": {
+            "type": "boolean",
+            "title": "Eu261",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "segment_id",
+          "outcome",
+          "kind",
+          "severity",
+          "reason"
+        ],
+        "title": "IncidentCandidate"
+      },
       "Inclusions": {
         "properties": {
           "insurance": {
@@ -2753,6 +4261,41 @@
         "title": "Inclusions",
         "description": "What a rental price includes, as the provider states it."
       },
+      "LiveSegmentOut": {
+        "properties": {
+          "segment": {
+            "$ref": "#/components/schemas/SegmentOut"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PartnerInfo"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SegmentStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/StatusEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment",
+          "provider",
+          "status",
+          "events"
+        ],
+        "title": "LiveSegmentOut"
+      },
       "ManualConfirmIn": {
         "properties": {
           "confirmation_code": {
@@ -2776,6 +4319,27 @@
         ],
         "title": "ManualConfirmIn",
         "description": "For deep-link partners that send no callback: the user reports the booking."
+      },
+      "Money": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "title": "Currency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "Money"
       },
       "Offer": {
         "properties": {
@@ -3475,6 +5039,185 @@
         ],
         "title": "RailLeg"
       },
+      "RateTable": {
+        "properties": {
+          "base": {
+            "type": "string",
+            "title": "Base"
+          },
+          "as_of": {
+            "type": "string",
+            "title": "As Of"
+          },
+          "rates": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Rates"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PartnerInfo"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base",
+          "as_of",
+          "rates",
+          "provider"
+        ],
+        "title": "RateTable"
+      },
+      "ReceiptFields": {
+        "properties": {
+          "merchant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Flight",
+                  "Hotel",
+                  "Food",
+                  "Transport",
+                  "Unexpected",
+                  "Activities",
+                  "Services",
+                  "Trains",
+                  "Art"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "category_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Hint"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "text",
+              "html",
+              "pdf"
+            ],
+            "title": "Source"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "stored": {
+            "type": "boolean",
+            "const": false,
+            "title": "Stored",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchant",
+          "date",
+          "total",
+          "currency",
+          "category",
+          "category_hint",
+          "source",
+          "warnings"
+        ],
+        "title": "ReceiptFields"
+      },
+      "Rerouting": {
+        "properties": {
+          "departs_earlier_min": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Departs Earlier Min",
+            "description": "How much earlier than the original departure",
+            "default": 0
+          },
+          "arrives_later_min": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Arrives Later Min",
+            "description": "How much later than the original arrival, at the final destination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arrives_later_min"
+        ],
+        "title": "Rerouting",
+        "description": "The alternative flight the airline offered, against the original schedule."
+      },
       "RoomGroup": {
         "properties": {
           "room_type": {
@@ -3672,6 +5415,86 @@
           "status"
         ],
         "title": "SandboxArtIn"
+      },
+      "SandboxFeedIn": {
+        "properties": {
+          "gate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "delay_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1440.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Min"
+          },
+          "cancelled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled"
+          },
+          "diverted_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diverted To"
+          },
+          "belt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SandboxFeedIn",
+        "description": "What the sandbox feed should report next (flights: gate, belt, diversion; trains: platform)."
       },
       "SandboxRailIn": {
         "properties": {
@@ -3914,6 +5737,237 @@
         ],
         "title": "SearchResponse"
       },
+      "SegmentIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "flight",
+              "train"
+            ],
+            "title": "Mode"
+          },
+          "carrier": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Carrier"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Number"
+          },
+          "origin": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Origin",
+            "description": "IATA code (flight) or station id (train)"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Destination"
+          },
+          "departs_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Departs At",
+            "description": "Scheduled departure, local time with its UTC offset"
+          },
+          "arrives_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrives At"
+          },
+          "trip_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Key",
+            "description": "Opaque client id grouping a trip's segments; never a title"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "carrier",
+          "number",
+          "origin",
+          "destination",
+          "departs_at",
+          "arrives_at"
+        ],
+        "title": "SegmentIn",
+        "description": "A segment to follow live. Identifiers only: any other field (a name, a seat, a note, a price) is refused."
+      },
+      "SegmentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "trip_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Key"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "flight",
+              "train"
+            ],
+            "title": "Mode"
+          },
+          "carrier": {
+            "type": "string",
+            "title": "Carrier"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "service_date": {
+            "type": "string",
+            "title": "Service Date"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "departs_at": {
+            "type": "string",
+            "title": "Departs At"
+          },
+          "arrives_at": {
+            "type": "string",
+            "title": "Arrives At"
+          },
+          "booking_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "trip_key",
+          "mode",
+          "carrier",
+          "number",
+          "service_date",
+          "origin",
+          "destination",
+          "departs_at",
+          "arrives_at",
+          "booking_id",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "SegmentOut"
+      },
+      "SegmentStatus": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "departed",
+              "arrived",
+              "cancelled",
+              "diverted"
+            ],
+            "title": "Phase"
+          },
+          "departure": {
+            "$ref": "#/components/schemas/StopStatus"
+          },
+          "arrival": {
+            "$ref": "#/components/schemas/StopStatus"
+          },
+          "departure_delay_min": {
+            "type": "integer",
+            "title": "Departure Delay Min",
+            "default": 0
+          },
+          "arrival_delay_min": {
+            "type": "integer",
+            "title": "Arrival Delay Min",
+            "default": 0
+          },
+          "delay_min": {
+            "type": "integer",
+            "title": "Delay Min",
+            "default": 0
+          },
+          "diverted_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diverted To"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PartnerInfo"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phase",
+          "departure",
+          "arrival",
+          "provider",
+          "observed_at"
+        ],
+        "title": "SegmentStatus"
+      },
       "SessionOut": {
         "properties": {
           "id": {
@@ -4145,6 +6199,116 @@
         ],
         "title": "StationRequestOut"
       },
+      "StatusEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "gate_change",
+              "platform_change",
+              "delay",
+              "cancellation",
+              "diversion",
+              "baggage_belt"
+            ],
+            "title": "Kind"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "flight",
+              "train"
+            ],
+            "title": "Mode"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "departure",
+                  "arrival"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "delay_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Min"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PartnerInfo"
+          },
+          "segment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "mode",
+          "text",
+          "observed_at",
+          "provider"
+        ],
+        "title": "StatusEvent",
+        "description": "A change on a feed, found by diffing two polls. Stored per feed (no user); `segment_id` is filled on read."
+      },
       "StayDetails": {
         "properties": {
           "hotel_id": {
@@ -4278,6 +6442,90 @@
         ],
         "title": "StayDetails",
         "description": "Carried on a hotel room's `Offer` so checkout and the booking keep hotel, room and guests."
+      },
+      "StopStatus": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "scheduled": {
+            "type": "string",
+            "title": "Scheduled"
+          },
+          "estimated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          },
+          "terminal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal"
+          },
+          "gate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "belt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "scheduled"
+        ],
+        "title": "StopStatus"
       },
       "TicketDetails": {
         "properties": {

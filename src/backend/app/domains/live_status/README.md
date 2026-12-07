@@ -1,0 +1,9 @@
+# live_status
+
+Flight and rail status of the segments users follow ([ADR 0018](../../../../docs/adr/0018-trip-domains-under-icloud-residency.md)). Non-personal: status and events are cached per service (a flight or train on a day), shared by everyone following it; the user's link is their `trip_segments` row.
+
+- **Providers** implement `StatusProvider` (`app/integrations/status.py`). `registry.status_provider()` returns the labelled sandbox (`integrations/mock/status.py`, `provider.mock = true`) until a real flight feed is keyed (AE-013). Trains booked through Explore with `rail.live` read the seller's operator feed from the booking (`feeds.py`), driven for the rail sandbox by `POST /v1/admin/bookings/{id}/sandbox-rail`.
+- **Worker** (`app/workers/live_status.py`, in process, every `LIVE_STATUS_INTERVAL_S`): deletes ended segments (on every pass: `LIVE_STATUS_ENABLED=false` turns off polling only), polls each followed feed once, diffs it against the previous poll (`diff.py`, pure) and keeps the current status and the last `LIVE_EVENTS_KEEP` events in the cache (Redis with `REDIS_URL`, memory otherwise). Events: `gate_change`, `platform_change`, `delay` (when it moves by `LIVE_DELAY_STEP_MIN` from the last delay reported), `cancellation`, `diversion`, `baggage_belt`. A feed is asked at most once per `LIVE_STATUS_MIN_REFRESH_S`.
+- **Routes**: `GET /v1/live/segments`, `GET /v1/live/segments/{id}` (status asked once if the feed has not answered yet), `POST /v1/live/segments/{id}/refresh`, `GET /v1/live/events?since=`; admin `POST /v1/admin/live/segments/{id}/sandbox` injects a gate or platform change, delay, cancellation, diversion or belt on the sandbox feed.
+
+The client decides what reaches the Journey Timeline (`POST /v1/incidents/classify` helps). Push and Live Activities belong to `notifications`, later; weather to WeatherKit and AE-013.

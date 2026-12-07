@@ -37,7 +37,7 @@ agents/                          the organisation (this folder; not part of the 
 | Agent | Role | Scope | Skills |
 | --- | --- | --- | --- |
 | `pflay-web` | Web engineer | `apps/web` (Next.js 16) and the Business machine's design | guardrails, verify-web, ops-design, docs-sync |
-| `pflay-backend` | Backend engineer | `backend/`, `shared/api-contracts`, `infra/` | guardrails, verify-backend, docs-sync |
+| `pflay-backend` | Backend engineer | `src/backend/`, `shared/api-contracts`, `infra/` | guardrails, verify-backend, docs-sync |
 | `pflay-ios` | iOS engineer | `apps/ios` (SwiftUI) | guardrails, verify-ios, docs-sync |
 | `pflay-docs` | Documentation keeper | `docs/`, `CLAUDE.md`, READMEs | docs-sync, guardrails |
 | `pflay-reviewer` | Reviewer and rules guard (read-only) | every diff | guardrails, verify-web, verify-backend, verify-ios |

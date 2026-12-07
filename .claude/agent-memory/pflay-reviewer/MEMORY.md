@@ -10,4 +10,6 @@ Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committ
 
 ## Memories
 
-_None yet._
+- [ADR "Accepted" is not the owner's word](adr-accepted-vs-owner.md) — check PMO for "waits for the owner" before granting a guardrail exception
+- [Docs that drift per implementation](docs-drift-per-implementation.md) — CHANGELOG, CLAUDE.md counts and iOS paragraph, status rows, charter and guardrail rows
+- [Fixed dates in backend tests](fixed-dates-in-tests.md) — literal 2027 dates expire; ended-segment 422 turns CI red

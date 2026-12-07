@@ -1,5 +1,5 @@
-# Local Postgres + Redis for the backend. Then set DATABASE_URL and REDIS_URL in backend/.env
-# (see backend/.env.example) and run `alembic upgrade head`.
+# Local Postgres + Redis for the backend. Then set DATABASE_URL and REDIS_URL in src/backend/.env
+# (see src/backend/.env.example) and run `alembic upgrade head`.
 services:
   postgres:
     image: postgres:16

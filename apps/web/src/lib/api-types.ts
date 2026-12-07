@@ -389,6 +389,284 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/trips/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Followed Segments */
+        get: operations["followed_segments_v1_trips_segments_get"];
+        put?: never;
+        /**
+         * Follow Segment
+         * @description Follow a flight or train live. Identifiers only (ADR 0018); following the same service again updates it (200).
+         */
+        post: operations["follow_segment_v1_trips_segments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/segments/from-booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow Booking
+         * @description Follow every leg of a train booked through Explore; legs with a live seller feed read it from the booking.
+         */
+        post: operations["follow_booking_v1_trips_segments_from_booking_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/segments/{segment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Followed Segment */
+        get: operations["followed_segment_v1_trips_segments__segment_id__get"];
+        put?: never;
+        post?: never;
+        /** Unfollow Segment */
+        delete: operations["unfollow_segment_v1_trips_segments__segment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/{trip_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forget Trip
+         * @description Delete every followed segment of a trip from PFLAY's server.
+         */
+        delete: operations["forget_trip_v1_trips__trip_key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live Segments
+         * @description The user's followed segments with their current status and the last few events. Sandbox feeds say so.
+         */
+        get: operations["live_segments_v1_live_segments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/segments/{segment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live Segment */
+        get: operations["live_segment_v1_live_segments__segment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/segments/{segment_id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Segment
+         * @description Ask the feed now (at most once per LIVE_STATUS_MIN_REFRESH_S per service, shared by everyone on it).
+         */
+        post: operations["refresh_segment_v1_live_segments__segment_id__refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live Events
+         * @description Recent status events across the user's segments, newest first. The client decides what reaches the timeline.
+         */
+        get: operations["live_events_v1_live_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/segments/{segment_id}/sandbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sandbox Feed
+         * @description Make the sandbox status feed report a gate or platform change, a delay, a cancellation, a diversion or a belt.
+         *     Booked trains read the seller's feed: drive those with /v1/admin/bookings/{id}/sandbox-rail.
+         */
+        post: operations["sandbox_feed_v1_admin_live_segments__segment_id__sandbox_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/incidents/classify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Classify Events
+         * @description Which status events are incident candidates. Nothing is stored: the client writes the node to iCloud.
+         */
+        post: operations["classify_events_v1_incidents_classify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/incidents/eu261": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Eu261 Estimate
+         * @description EU261 entitlement estimate for one disruption. An estimate, not legal advice; nothing is stored.
+         */
+        post: operations["eu261_estimate_v1_incidents_eu261_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/costs/receipts/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Parse Receipt
+         * @description Merchant, date, total, currency and a category guess from one receipt. Read in memory and dropped: nothing is
+         *     written to disk, the database or the logs. Photos are recognised on the device and sent as text/plain.
+         */
+        post: operations["parse_receipt_v1_costs_receipts_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/costs/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Currency Rates
+         * @description Rates per unit of `base`, to convert on the device (amounts never leave it). Sample rates are labelled mock.
+         */
+        get: operations["currency_rates_v1_costs_rates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/costs/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert
+         * @description Convert amounts for one request; nothing is kept. Prefer /v1/costs/rates and converting on the device.
+         */
+        post: operations["convert_v1_costs_convert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -629,6 +907,147 @@ export interface components {
              */
             checkout: "hosted" | "deep_link" | "affiliate";
         };
+        /** ClassifyIn */
+        ClassifyIn: {
+            /** Events */
+            events: components["schemas"]["StatusEvent"][];
+        };
+        /** ConvertIn */
+        ConvertIn: {
+            /** To */
+            to: string;
+            /** Items */
+            items: components["schemas"]["Money"][];
+        };
+        /** ConvertOut */
+        ConvertOut: {
+            /** To */
+            to: string;
+            /** Items */
+            items: components["schemas"]["Converted"][];
+            /** Total */
+            total: number;
+            /** As Of */
+            as_of: string;
+            provider: components["schemas"]["PartnerInfo"];
+            /** Note */
+            note: string | null;
+        };
+        /** Converted */
+        Converted: {
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /** Rate */
+            rate: number;
+            /** Converted */
+            converted: number;
+        };
+        /** Coord */
+        Coord: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
+        /** DeletedOut */
+        DeletedOut: {
+            /** Deleted */
+            deleted: number;
+        };
+        /** Eu261In */
+        Eu261In: {
+            /**
+             * Origin Country
+             * @description ISO 3166 country of the departure airport
+             */
+            origin_country: string;
+            /**
+             * Destination Country
+             * @description Country of the final destination
+             */
+            destination_country: string;
+            /**
+             * Eu Carrier
+             * @description The operating airline holds an EU, EEA or Swiss operating licence
+             */
+            eu_carrier: boolean;
+            /**
+             * Distance Km
+             * @description Great-circle distance to the final destination
+             */
+            distance_km?: number | null;
+            /** @description Instead of distance_km: the two airports' positions */
+            origin?: components["schemas"]["Coord"] | null;
+            destination?: components["schemas"]["Coord"] | null;
+            /**
+             * Disruption
+             * @enum {string}
+             */
+            disruption: "delay" | "cancellation" | "diversion";
+            /**
+             * Arrival Delay Min
+             * @description Delay at the final destination (delay, diversion)
+             */
+            arrival_delay_min?: number | null;
+            /**
+             * Departure Delay Min
+             * @description For the right to care; arrival delay used if absent
+             */
+            departure_delay_min?: number | null;
+            /**
+             * Notice Days
+             * @description Cancellation: days before departure you were told
+             */
+            notice_days?: number | null;
+            rerouting?: components["schemas"]["Rerouting"] | null;
+            /**
+             * Extraordinary Circumstances
+             * @description Weather, air traffic control, security…
+             * @default false
+             */
+            extraordinary_circumstances: boolean;
+        };
+        /** Eu261Out */
+        Eu261Out: {
+            /**
+             * Estimate
+             * @default true
+             * @constant
+             */
+            estimate: true;
+            /** In Scope */
+            in_scope: boolean;
+            /** Scope */
+            scope: string;
+            /** Distance Km */
+            distance_km: number;
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "short" | "medium" | "long";
+            /** Band Label */
+            band_label: string;
+            /** Eligible */
+            eligible: boolean;
+            /** Compensation Eur */
+            compensation_eur: number;
+            /** Full Compensation Eur */
+            full_compensation_eur: number;
+            /** Reduced */
+            reduced: boolean;
+            /** Reasons */
+            reasons: string[];
+            /** Rights */
+            rights: string[];
+            /**
+             * Disclaimer
+             * @default Estimate under Regulation (EC) No 261/2004, not legal advice. The operating airline decides first; verify with it or with the national enforcement body.
+             */
+            disclaimer: string;
+        };
         /**
          * FeeQuote
          * @description PFLAY's fee as the partner quotes it before redirect; shown as its own line.
@@ -652,6 +1071,13 @@ export interface components {
             added_to_price: boolean;
             /** Note */
             note?: string | null;
+        };
+        /** FromBookingIn */
+        FromBookingIn: {
+            /** Booking Id */
+            booking_id: string;
+            /** Trip Key */
+            trip_key?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -790,6 +1216,31 @@ export interface components {
              */
             cached: boolean;
         };
+        /** IncidentCandidate */
+        IncidentCandidate: {
+            /** Event Id */
+            event_id: string;
+            /** Segment Id */
+            segment_id: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "incident" | "client_decides" | "status";
+            /** Kind */
+            kind: ("Delay" | "Cancellation" | "Missed connection" | "Bag" | "Medical" | "Theft" | "Refusal at security" | "Other") | null;
+            /** Severity */
+            severity: ("Low" | "Medium" | "High" | "Critical") | null;
+            /** Reason */
+            reason: string;
+            /** Client Rule */
+            client_rule?: string | null;
+            /**
+             * Eu261
+             * @default false
+             */
+            eu261: boolean;
+        };
         /**
          * Inclusions
          * @description What a rental price includes, as the provider states it.
@@ -801,6 +1252,14 @@ export interface components {
             mileage?: string | null;
             /** Deposit */
             deposit?: string | null;
+        };
+        /** LiveSegmentOut */
+        LiveSegmentOut: {
+            segment: components["schemas"]["SegmentOut"];
+            provider: components["schemas"]["PartnerInfo"];
+            status: components["schemas"]["SegmentStatus"] | null;
+            /** Events */
+            events: components["schemas"]["StatusEvent"][];
         };
         /**
          * ManualConfirmIn
@@ -814,6 +1273,13 @@ export interface components {
              * @default []
              */
             travellers: string[];
+        };
+        /** Money */
+        Money: {
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
         };
         /** Offer */
         Offer: {
@@ -1030,6 +1496,65 @@ export interface components {
             /** Platform To */
             platform_to?: string | null;
         };
+        /** RateTable */
+        RateTable: {
+            /** Base */
+            base: string;
+            /** As Of */
+            as_of: string;
+            /** Rates */
+            rates: {
+                [key: string]: number;
+            };
+            provider: components["schemas"]["PartnerInfo"];
+            /** Note */
+            note?: string | null;
+        };
+        /** ReceiptFields */
+        ReceiptFields: {
+            /** Merchant */
+            merchant: string | null;
+            /** Date */
+            date: string | null;
+            /** Total */
+            total: number | null;
+            /** Currency */
+            currency: string | null;
+            /** Category */
+            category: ("Flight" | "Hotel" | "Food" | "Transport" | "Unexpected" | "Activities" | "Services" | "Trains" | "Art") | null;
+            /** Category Hint */
+            category_hint: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "text" | "html" | "pdf";
+            /** Warnings */
+            warnings: string[];
+            /**
+             * Stored
+             * @default false
+             * @constant
+             */
+            stored: false;
+        };
+        /**
+         * Rerouting
+         * @description The alternative flight the airline offered, against the original schedule.
+         */
+        Rerouting: {
+            /**
+             * Departs Earlier Min
+             * @description How much earlier than the original departure
+             * @default 0
+             */
+            departs_earlier_min: number;
+            /**
+             * Arrives Later Min
+             * @description How much later than the original arrival, at the final destination
+             */
+            arrives_later_min: number;
+        };
         /** RoomGroup */
         RoomGroup: {
             /** Room Type */
@@ -1095,6 +1620,24 @@ export interface components {
              */
             status: "shipped" | "delivered" | "damaged" | "lost";
         };
+        /**
+         * SandboxFeedIn
+         * @description What the sandbox feed should report next (flights: gate, belt, diversion; trains: platform).
+         */
+        SandboxFeedIn: {
+            /** Gate */
+            gate?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Delay Min */
+            delay_min?: number | null;
+            /** Cancelled */
+            cancelled?: boolean | null;
+            /** Diverted To */
+            diverted_to?: string | null;
+            /** Belt */
+            belt?: string | null;
+        };
         /** SandboxRailIn */
         SandboxRailIn: {
             /** Delay Min */
@@ -1159,6 +1702,115 @@ export interface components {
              * @default false
              */
             cached: boolean;
+        };
+        /**
+         * SegmentIn
+         * @description A segment to follow live. Identifiers only: any other field (a name, a seat, a note, a price) is refused.
+         */
+        SegmentIn: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "flight" | "train";
+            /** Carrier */
+            carrier: string;
+            /** Number */
+            number: string;
+            /**
+             * Origin
+             * @description IATA code (flight) or station id (train)
+             */
+            origin: string;
+            /** Destination */
+            destination: string;
+            /**
+             * Departs At
+             * Format: date-time
+             * @description Scheduled departure, local time with its UTC offset
+             */
+            departs_at: string;
+            /**
+             * Arrives At
+             * Format: date-time
+             */
+            arrives_at: string;
+            /**
+             * Trip Key
+             * @description Opaque client id grouping a trip's segments; never a title
+             */
+            trip_key?: string | null;
+        };
+        /** SegmentOut */
+        SegmentOut: {
+            /** Id */
+            id: string;
+            /** Trip Key */
+            trip_key: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "flight" | "train";
+            /** Carrier */
+            carrier: string;
+            /** Number */
+            number: string;
+            /** Service Date */
+            service_date: string;
+            /** Origin */
+            origin: string;
+            /** Destination */
+            destination: string;
+            /** Departs At */
+            departs_at: string;
+            /** Arrives At */
+            arrives_at: string;
+            /** Booking Id */
+            booking_id: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** SegmentStatus */
+        SegmentStatus: {
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "scheduled" | "departed" | "arrived" | "cancelled" | "diverted";
+            departure: components["schemas"]["StopStatus"];
+            arrival: components["schemas"]["StopStatus"];
+            /**
+             * Departure Delay Min
+             * @default 0
+             */
+            departure_delay_min: number;
+            /**
+             * Arrival Delay Min
+             * @default 0
+             */
+            arrival_delay_min: number;
+            /**
+             * Delay Min
+             * @default 0
+             */
+            delay_min: number;
+            /** Diverted To */
+            diverted_to?: string | null;
+            provider: components["schemas"]["PartnerInfo"];
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
         };
         /** SessionOut */
         SessionOut: {
@@ -1237,6 +1889,42 @@ export interface components {
             note: string | null;
         };
         /**
+         * StatusEvent
+         * @description A change on a feed, found by diffing two polls. Stored per feed (no user); `segment_id` is filled on read.
+         */
+        StatusEvent: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "gate_change" | "platform_change" | "delay" | "cancellation" | "diversion" | "baggage_belt";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "flight" | "train";
+            /** Endpoint */
+            endpoint?: ("departure" | "arrival") | null;
+            /** Before */
+            before?: string | null;
+            /** After */
+            after?: string | null;
+            /** Delay Min */
+            delay_min?: number | null;
+            /** Text */
+            text: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            provider: components["schemas"]["PartnerInfo"];
+            /** Segment Id */
+            segment_id?: string | null;
+        };
+        /**
          * StayDetails
          * @description Carried on a hotel room's `Offer` so checkout and the booking keep hotel, room and guests.
          */
@@ -1279,6 +1967,25 @@ export interface components {
             taxes_included?: number | null;
             /** Fees At Property */
             fees_at_property?: number | null;
+        };
+        /** StopStatus */
+        StopStatus: {
+            /** Code */
+            code: string;
+            /** Scheduled */
+            scheduled: string;
+            /** Estimated */
+            estimated?: string | null;
+            /** Actual */
+            actual?: string | null;
+            /** Terminal */
+            terminal?: string | null;
+            /** Gate */
+            gate?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Belt */
+            belt?: string | null;
         };
         /** TicketDetails */
         TicketDetails: {
@@ -2059,6 +2766,553 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArtVenue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    followed_segments_v1_trips_segments_get: {
+        parameters: {
+            query?: {
+                trip_key?: string | null;
+            };
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    follow_segment_v1_trips_segments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    follow_booking_v1_trips_segments_from_booking_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromBookingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    followed_segment_v1_trips_segments__segment_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unfollow_segment_v1_trips_segments__segment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_trip_v1_trips__trip_key__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path: {
+                trip_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_segments_v1_live_segments_get: {
+        parameters: {
+            query?: {
+                trip_key?: string | null;
+            };
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSegmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_segment_v1_live_segments__segment_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_segment_v1_live_segments__segment_id__refresh_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_events_v1_live_events_get: {
+        parameters: {
+            query?: {
+                /** @description Only events observed after this time */
+                since?: string | null;
+                trip_key?: string | null;
+            };
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_feed_v1_admin_live_segments__segment_id__sandbox_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-token"?: string | null;
+            };
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxFeedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    classify_events_v1_incidents_classify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentCandidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eu261_estimate_v1_incidents_eu261_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Eu261In"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Eu261Out"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_receipt_v1_costs_receipts_parse_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The receipt itself as the request body (not multipart) */
+        requestBody: {
+            content: {
+                "text/plain": string;
+                "text/html": string;
+                "application/pdf": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptFields"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    currency_rates_v1_costs_rates_get: {
+        parameters: {
+            query?: {
+                base?: string;
+            };
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateTable"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_v1_costs_convert_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dev-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertOut"];
                 };
             };
             /** @description Validation Error */

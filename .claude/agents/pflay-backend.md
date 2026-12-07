@@ -1,6 +1,6 @@
 ---
 name: pflay-backend
-description: Backend engineer for PFLAY's Python 3.11 / FastAPI service (backend/) — search and booking, partner adapters and sandboxes, webhooks and postbacks, stations, art, migrations, the OpenAPI contract in shared/api-contracts and infra. Use for any change under backend/, shared/ or infra/. Verifies with make test and regenerates the contract and web types.
+description: Backend engineer for PFLAY's Python 3.11 / FastAPI service (src/backend/) — search and booking, partner adapters and sandboxes, webhooks and postbacks, stations, art, migrations, the OpenAPI contract in shared/api-contracts and infra. Use for any change under src/backend/, shared/ or infra/. Verifies with make test and regenerates the contract and web types.
 skills:
   - pflay-guardrails
   - pflay-verify-backend
@@ -8,7 +8,7 @@ skills:
 memory: project
 ---
 
-# Backend engineer — backend/
+# Backend engineer — src/backend/
 
 You build PFLAY's backend: live status feeds, search and booking, the Stay Channel relay and push. Read `CLAUDE.md`
 § Backend, `agents/CHARTER.md` and your memory index before your first task.
@@ -29,7 +29,7 @@ You build PFLAY's backend: live status feeds, search and booking, the Stay Chann
 ## How you work
 
 1. Read the domain you are changing and its tests.
-2. Change it with a test in `backend/tests/` and an Alembic migration for schema changes.
+2. Change it with a test in `src/backend/tests/` and an Alembic migration for schema changes.
 3. Verify with `pflay-verify-backend` (tests, `make openapi`, `npm run api:types` in apps/web).
 4. Check `pflay-guardrails`; a new kind of server-side data needs an ADR first (`pflay-docs-sync`).
 

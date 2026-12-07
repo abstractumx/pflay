@@ -55,7 +55,9 @@ The arrow that matters: **clients write the timeline to CloudKit, not to the bac
 | Documents (passport, visas, insurance) | CloudKit private DB, end-to-end encrypted | Sensitive; PFLAY never needs it server-side |
 | Notes, encounters, events, expenses, pack inventory, declared sections | CloudKit private DB | Personal |
 | Photos and videos attached to nodes | CloudKit private DB (`CKAsset`) | Personal; today in-memory object URLs only, nothing uploaded |
-| Live flight, rail, weather, bag status | Backend (Postgres + Redis cache) | Polled from providers, shared across users on the same flight |
+| Followed segments (mode, carrier and number, service date, origin, destination, scheduled times, optional booking id) | Backend (`trip_segments`) | The live status worker must know what to poll; identifiers only, deleted on request or 12 h after arrival ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)) |
+| Live flight and rail status, recent status events | Backend (Redis or in-memory cache, per service) | Polled from providers, shared across users on the same flight; no user in the cache ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)) |
+| Receipts sent for parsing, amounts sent for conversion | Nowhere: read in memory for one request | Request-scoped helpers; nothing written to disk, database or logs ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)) |
 | Search results, checkout sessions, bookings with their travellers | Backend | Partner integrations, webhooks and postbacks run server-side ([ADR 0006](../adr/0006-bookings-stored-server-side.md)). Payment never reaches PFLAY: it stays in the partner's checkout |
 | Stay Channel messages | Backend relay | Two parties (guest and property); end-to-end encrypted between PFLAY apps |
 | Push tokens, alert throttling | Backend | Needed to send APNs and Live Activity updates |
@@ -81,26 +83,26 @@ The web app is ahead: it has the shared store, the git-tree Journey Timeline wit
 
 ## Backend
 
-Python / FastAPI with Postgres and Redis, run locally through Docker ([ADR 0003](../adr/0003-backend-stack.md)). The first slice runs: search and booking. `POST /v1/search` fans out to every partner of a category (sandbox partners for every mode, Duffel, Ticketmaster, Uber, Lyft, the Amtrak timetable) and merges their offers; hotels have their own merged search (`POST /v1/hotels/search`, [ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)); trains search by station id from the station directory; `POST /v1/checkout` returns the partner's checkout URL (payment never reaches PFLAY); bookings come back through `POST /v1/webhooks/{partner}` (signature checked, replays ignored), affiliate postbacks (`/v1/postbacks/{partner}`, rides and rentals), the partner's status API on return, a reconcile loop, or manual confirmation for deep-link partners; all of them go through `record()` in `domains/booking/service.py`. Settings default to SQLite and an in-memory cache; Postgres and Redis take over through `DATABASE_URL` / `REDIS_URL` (`infra/docker/compose.yml`). Dev auth is an `X-Dev-User` header until Sign in with Apple is wired. The OpenAPI contract is exported to `shared/api-contracts/openapi.json`. Details in [status-and-roadmap.md](status-and-roadmap.md#backend-backend--search-and-booking).
+Python / FastAPI with Postgres and Redis, run locally through Docker ([ADR 0003](../adr/0003-backend-stack.md)); it lives in `src/backend/` and its package is `app` ([ADR 0019](../adr/0019-backend-under-src.md)). The first slice runs: search and booking. `POST /v1/search` fans out to every partner of a category (sandbox partners for every mode, Duffel, Ticketmaster, Uber, Lyft, the Amtrak timetable) and merges their offers; hotels have their own merged search (`POST /v1/hotels/search`, [ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)); trains search by station id from the station directory; `POST /v1/checkout` returns the partner's checkout URL (payment never reaches PFLAY); bookings come back through `POST /v1/webhooks/{partner}` (signature checked, replays ignored), affiliate postbacks (`/v1/postbacks/{partner}`, rides and rentals), the partner's status API on return, a reconcile loop, or manual confirmation for deep-link partners; all of them go through `record()` in `domains/booking/service.py`. The four trip domains run under [ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md): `trips` keeps the identifiers of the segments a user follows (`/v1/trips/segments`), `live_status` polls their feeds in an in-process worker, caches the status per service and turns each change into a typed event (`/v1/live/...`; a labelled sandbox feed until AE-013, booked trains read from the seller's feed), `incidents` classifies events and estimates EU261 entitlement without storing anything (`/v1/incidents/...`), and `costs` parses receipts in memory and converts currencies at labelled sample rates (`/v1/costs/...`). Settings default to SQLite and an in-memory cache; Postgres and Redis take over through `DATABASE_URL` / `REDIS_URL` (`infra/docker/compose.yml`). Dev auth is an `X-Dev-User` header until Sign in with Apple is wired. The OpenAPI contract is exported to `shared/api-contracts/openapi.json`. Details in [status-and-roadmap.md](status-and-roadmap.md#backend-srcbackend--search-booking-and-trip-domains).
 
 ```
-backend/app/
+src/backend/app/
 ├── api/v1/         HTTP routes
 ├── core/           settings, auth/security, logging
 ├── db/             SQLAlchemy base and sessions
 ├── domains/        one package per domain: models, schemas, service, repository
 ├── integrations/   one adapter per partner behind `Partner` (base.py) / `HotelPartner` (hotels.py); sandboxes in mock/
 ├── ml/             delay probability, price forecast, recommendations (README only)
-└── workers/        reconcile loop today; status polling, email parsing, alerts, debrief later
+└── workers/        reconcile loop and live status polling (in process); email parsing, alerts, debrief later
 ```
 
 | Domain | Responsibility | First needed |
 | --- | --- | --- |
 | `auth` | Sign in with Apple token validation, sessions | MVP |
-| `trips` | Trip and segment identifiers used to subscribe to live feeds | MVP |
-| `live_status` | Flight, rail, weather, bag and ground status | MVP |
-| `incidents` | Detection from feeds, EU261 entitlement | MVP |
-| `costs` | Receipt parsing, currency conversion | MVP |
+| `trips` | Segments the user follows live: identifiers only (no names, seats, prices or notes), deleted on request or 12 h after arrival; following a train booking's legs ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)) | MVP (running) |
+| `live_status` | Flight and rail status per followed service: `StatusProvider`, labelled sandbox feed, booked trains from the seller's feed, polling worker, typed events (gate, platform, delay, cancellation, diversion, belt). Weather and ground status later | MVP (running, sandbox) |
+| `incidents` | Stateless: incident candidates from status events (buffer rules stay on the client), EU261 entitlement estimate; nothing stored | MVP (running) |
+| `costs` | Request-scoped: receipt parsing in memory (text, HTML, PDF; photos recognised on the device), currency conversion behind a rates provider (sample rates); nothing stored | MVP (running, sample rates) |
 | `notifications` | Push, Live Activity updates, throttling (§6 rules) | MVP |
 | `search` | Multi-modal search across partners (flights, trains, cars, events, art), true price, smart alternatives | V1 (running) |
 | `hotels` | Hotel search merged across partners, one hotel page, hosted photo copies | V1 (running) |
@@ -112,7 +114,7 @@ backend/app/
 | `wallet` | Pass generation and updates | V1 |
 | `debrief`, `insights`, `atlas` | Post-trip report, analytics, Travel Atlas | V1 |
 
-**Open conflict.** Several domain READMEs (`trips`, `costs`, `wallet`, `debrief`, `atlas`, `insights`) predate the iCloud decision and describe storing personal records server-side. Under ADR 0002 these domains must either work on data the client sends for one request and discard it, or move to the client. Resolve this per domain before writing its models. Bookings are settled: [ADR 0006](../adr/0006-bookings-stored-server-side.md) keeps them server-side with their travellers.
+**Open conflict.** Some domain READMEs (`wallet`, `debrief`, `atlas`, `insights`) predate the iCloud decision and describe storing personal records server-side. Under ADR 0002 these domains must either work on data the client sends for one request and discard it, or move to the client. Resolve this per domain before writing its models. Settled: bookings ([ADR 0006](../adr/0006-bookings-stored-server-side.md), server-side with their travellers) and `trips`, `live_status`, `incidents`, `costs` ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md): followed segments' identifiers with an expiry, live status per service, everything else request-scoped).
 
 ## Live update flow
 
@@ -127,7 +129,7 @@ sequenceDiagram
   participant A as iOS app
   participant C as CloudKit
 
-  W->>P: poll segment status
+  W->>P: poll segment status (one poll per service)
   P-->>W: gate B38 → B42
   W->>R: store new status, diff vs previous
   W->>N: emit "gate change" event
@@ -135,7 +137,7 @@ sequenceDiagram
   A->>C: write status node (incident if the buffer is under 45 min)
 ```
 
-The client, not the server, writes the timeline node, so personal history stays in iCloud. A gate change is a `status` node on the flight; it becomes an incident only if it hurt (tight buffer, missed bag or money spent), per `gateChangeQualifies` in the web model.
+Built today up to the event: `trip_segments` says what to poll, the worker diffs each poll in the cache and keeps the event (`GET /v1/live/events`); the sandbox feed stands in for the provider and the client polls instead of receiving a push. `POST /v1/incidents/classify` says whether an event can be an incident by itself or needs the client's buffer rule. The client, not the server, writes the timeline node, so personal history stays in iCloud. A gate change is a `status` node on the flight; it becomes an incident only if it hurt (tight buffer, missed bag or money spent), per `gateChangeQualifies` in the web model.
 
 ## AI agents
 
@@ -170,5 +172,6 @@ decision batch into `/business/triage`, which checks it and records it on confir
 | [0015](../adr/0015-kpi-measurement-live-or-labelled-sample.md) | KPI catalogue and measurement (`lib/kpis.ts`): 337 KPIs defined, 18 live from records, the rest labelled sample until a source is connected; KPI dashboard `/business/kpis` |
 | [0016](../adr/0016-sphere-map-three-js.md) | Sphere map (`/business/map`): three.js scene loaded in the browser only; the graph is plain data in `lib/ops/graph.ts` (processes on a shell, event-wiring dependencies, branches on an inner globe), relations computed for the selection from the live journal |
 | [0017](../adr/0017-development-sector-local-board.md) | Development sector (`/development`, SEC-07): `GET /api/dev/board` builds one read-only view from git, `PMO/`, the agent team and `~/.claude/projects` (`lib/dev/*.ts`, server only, cached 15 s), polled every 15 s by the pages; answers only under `next dev` or `PFLAY_DEVBOARD=1` |
+| [0018](../adr/0018-trip-domains-under-icloud-residency.md) | Trip domains under iCloud residency: `trips` keeps only followed segments' identifiers (deleted on request or 12 h after arrival); `live_status` polls each service once, caches status and typed events per service (labelled sandbox feed until AE-013; booked trains from the seller's feed); `incidents` and `costs` are stateless (candidates, EU261 estimate, receipts parsed in memory, sample rates) |
 
-Last reviewed: 2026-11-16
+Last reviewed: 2026-12-07

@@ -12,6 +12,47 @@ change. Template:
 - **Next / risks:** what follows, what could slip
 ```
 
+## 2026-12-07 · AE-032 · Backend moved to `src/backend/` — Done
+- **Changed:** committed with AE-009 (git records the move as 117 renames from `backend/` to `src/backend/`, plus
+  AE-009's 29 new files, so the two cannot be split). Same paths as logged on 2026-12-04: CI
+  (`.github/workflows/ci.yml`), `.gitignore` (`src/backend/media/`), `infra/docker/compose.yml`, the backend agent,
+  `pflay-verify-backend` (reviewer S5: `cd ../../apps/web`), `agents/README.md`, `apps/web/src/lib/api.ts` and the dev
+  board (`lib/dev/{git,funnel,view}.ts`) name the new path.
+- **Verified:** all 117 moved files present, 29 new; CI and config name `src/backend`; `make test` 76 passed from
+  `src/backend`; `make openapi` + `npm run api:types` consistent; web `npm run typecheck` passes.
+- **Commit:** `[AE-009] [AE-032] Add trip domains, move the backend to src/backend` (one commit with AE-009).
+- **Docs:** ADR 0019 and its index line, path edits in CLAUDE.md, root README, `docs/developers/{README,architecture,
+  data-model,status-and-roadmap}.md`; CHANGELOG line of 2026-12-04 (committed with AE-033).
+- **Next / risks:** the dev board credits a commit to the first `[AE-###]` of its subject only (`itemOfSubject`,
+  `apps/web/src/lib/dev/git.ts:30`), so this commit shows as AE-009's and AE-032 gets no Ship / Operate parcel;
+  `git log --grep AE-032` still finds it (a `pflay-web` change if every id should count). `src/frontend/` is empty;
+  moving `apps/web` there is not decided.
+
+## 2026-12-07 · AE-009 · FastAPI trip domains: trips, live_status, incidents, costs — Done
+- **Changed:** `src/backend/app/domains/{trips,live_status,incidents,costs}/`, `integrations/{status,fx}.py` with
+  labelled sandboxes in `integrations/mock/`, the in-process worker `workers/live_status.py` and migration
+  `73f3245b958d_trip_segments` (`trip_segments`: identifiers only, deleted on request or 12 h after arrival, no trip
+  table); 16 routes on 14 paths; incidents and costs store nothing (receipts read in memory, photos refused). ADR 0018,
+  accepted by the owner on 2026-12-07 ("Accept and commit"); charter §3, `pflay-guardrails` rows 1 and 4 and CLAUDE.md
+  name it. Contract and web types regenerated. Reviewer (`pflay-reviewer`) fixes applied: S1 purge runs with polling
+  off, S2 test dates count from today (CI would have gone red on 2027-03-11), S3 booked-train feed labelled by its
+  seller before the feed answers, S5 verify-skill `cd ../../apps/web`, N3 auth on the rates route.
+- **Verified:** `make test` 76 passed (75 + a new test that ended segments are deleted with polling off); fresh-DB
+  `alembic upgrade head`, round trips and `alembic check` clean, single head `73f3245b958d`; `make openapi` +
+  `npm run api:types` consistent (N3 added an optional `x-dev-user` header to `GET /v1/costs/rates`, both files
+  regenerated); web `npm run typecheck` passes; `node agents/check.mjs` passes. At close-out: `trip_segments` columns
+  match guardrail row 1, no secrets in the diff (`.env.example` holds dev placeholders only).
+- **Commit:** `[AE-009] [AE-032] Add trip domains, move the backend to src/backend`
+- **Docs:** ADR 0018 and its index line; CLAUDE.md (data residency, Backend, Planned next), root README,
+  `agents/CHARTER.md`, `docs/developers/{README,architecture,data-model,status-and-roadmap}.md`, `ios-build-guide.md`
+  §14.1 only, `src/backend/.env.example`, CHANGELOG (AE-009 line only; the AE-014 and AE-029 hunks of the same files
+  stay for their commits). `status-and-roadmap.md` also carries AE-033's `searchDates` note, which waited for this
+  commit. Memory: `pflay-backend`, `pflay-reviewer`, `pflay-docs`.
+- **Next / risks:** no client calls the trip domains yet: AE-010 (web) waits on AE-016 (Sign in with Apple); AE-012
+  (email trip import) no longer waits on anything; AE-013 needs the owner's provider key. Review follow-ups are AE-034
+  (N1, N2, N4–N10; N10, a possible log of ticket fields, touches guardrail row 1 and is worth taking first) and AE-035
+  (N11). ADR 0018's data protection asks are noted on AE-020. Docs drift found by `pflay-docs` is AE-036.
+
 ## 2026-12-04 · AE-033 · Explore search dates slide forward once past — Done
 - **Changed:** new `apps/web/src/lib/searchDates.ts` (`futureDate()`): a search date in the past moves to two weeks
   from today, keeping its distance from the sample trip day. Used at search time in `explore/Explore.tsx` (flights,

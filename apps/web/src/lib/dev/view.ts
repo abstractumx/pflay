@@ -62,7 +62,7 @@ async function readBackend(): Promise<Backend> {
     const ms = Math.round(performance.now() - t0);
     return { ok: res.ok, ms, url: API_URL, detail: res.ok ? `answered in ${ms} ms` : `HTTP ${res.status}` };
   } catch {
-    return { ok: false, ms: null, url: API_URL, detail: "not reachable (start it with `make dev` in backend/)" };
+    return { ok: false, ms: null, url: API_URL, detail: "not reachable (start it with `make dev` in src/backend/)" };
   }
 }
 

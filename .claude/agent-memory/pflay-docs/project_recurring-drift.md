@@ -15,6 +15,13 @@ Seen so far:
   against `app-path-routes-manifest.json` instead of running a build while others work).
 - "Last reviewed" dates lag commits that only renamed text; `git log --after=<date> -- <doc>` finds them.
 - GitHub can't be queried from the sandbox (gh unauthenticated); `git remote -v` is the source for the repo name.
+- Renaming a heading breaks its anchor links: the `backend/` → `src/backend/` move changed the status-and-roadmap
+  backend heading and silently broke links in architecture.md and ios-build-guide §14.1. After any heading edit,
+  `grep -rn '#<old-slug>' --include='*.md'` (GitHub slug: lowercase, drop punctuation and backticks, spaces → `-`).
+- Feature counts and "not built" lists live in several places per doc (status summary line, section intro, Not built,
+  roadmap mermaid, open questions); a landed item usually needs all five, not just its own row.
+- Several uncommitted items often share the same docs; keep each item's edits on separate lines and one CHANGELOG
+  line per item so the PMO close-out can stage them hunk by hunk.
 
 **Why:** AE-028 audit (2026-11-19) found all of these at once; they come from edits that update one doc only.
 **How to apply:** on any doc task, grep the touched symbol across all docs before closing; report copies in files

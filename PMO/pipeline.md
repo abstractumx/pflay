@@ -6,13 +6,15 @@ Stages and ids: [README.md](README.md). Detail of what is built:
 
 ## Summary
 
-As of 2026-12-04: 19 Done · 3 Review · 1 In progress · 4 Next · 6 Backlog · 0 Blocked.
+As of 2026-12-07: 21 Done · 1 Review · 1 In progress · 4 Next · 9 Backlog · 0 Blocked.
 
-Attention: AE-032 (backend now in `src/backend/`) is built and verified but not committed: the moved folder carries
-AE-009's uncommitted files, so the two can only be committed together, on the owner's word. AE-009 waits for the owner to accept ADR 0018 (followed flight and train identifiers kept server-side until
-they end) before it is committed. 7 commits on `main` wait for the owner's push (CI has never run on GitHub); commit `0bf9f6a`
-"documentations update" carries no item id (it also brought the value-chain model whose screen is AE-029). The
-Development sector (`/development`) shows all of this live.
+Attention: the owner accepted ADR 0018 on 2026-12-07, so AE-009 and AE-032 are committed, together (the move to
+`src/backend/` carries AE-009's files). AE-029 (Review) and AE-014 slice 1 are committed next in the same close-out.
+The repository was recreated private at `abstractumx/masterpolo` on 2026-12-07 and `main` pushed (CI passed on that
+push); these commits are pushed right after. Waiting for the owner on GitHub: a `master` branch (same commit as
+`main`, not created by us) and 4 open Dependabot PRs (cross-spawn, zod, next 16.4.5, minimatch + typescript-eslint).
+Commit `0bf9f6a` "documentations update" carries no item id. The Development sector (`/development`) shows all of
+this live.
 
 ## In progress
 
@@ -24,17 +26,15 @@ Development sector (`/development`) shows all of this live.
 
 | Id | Item | Area | Owner | Since | Last update |
 | --- | --- | --- | --- | --- | --- |
-| AE-009 | FastAPI skeleton: trips, live_status, incidents, costs domains on Postgres + Redis, OpenAPI in `shared/` (search and booking already run) | backend | `pflay-backend` | 2026-10-06 | 2026-11-19 — built: ADR 0018, 4 domains, 16 routes, 75 tests pass; `pflay-reviewer` running; commit waits for the owner's call on ADR 0018 |
 | AE-029 | Value chain screen (`/business/value-chain`): the business model and the cases moving through the chain; the seeded case entries on the Business Journey link there and 404 today | web | `pflay-web` | 2026-11-19 | 2026-11-19 — built, lint / typecheck / build / `check:ops` / `check:wheel` pass; `pflay-reviewer` running |
-| AE-032 | Backend moved to `src/backend/` (owner's layout, ADR 0019): imports back to `app.…`, venv rebuilt, `make openapi` path, CI, docs, agents and the dev board follow; `.env.example` lists every partner key | backend, infra, docs | owner + Claude | 2026-12-04 | 2026-12-04 — built: 75 tests pass, contract unchanged, Explore fills; not committed (mixed with AE-009's uncommitted files) |
 
 ## Next (agreed order)
 
 | Id | Item | Area | Owner | Depends on |
 | --- | --- | --- | --- | --- |
-| AE-010 | Wire the web app to the API and CloudKit JS | web | `pflay-web` | AE-009, AE-016 |
+| AE-010 | Wire the web app to the API and CloudKit JS | web | `pflay-web` | AE-016 (AE-009 done) |
 | AE-011 | Wire the iOS app to the API, with an offline cache | ios | `pflay-ios` | AE-010 |
-| AE-012 | Email trip import | backend | `pflay-backend` | AE-009 |
+| AE-012 | Email trip import | backend | `pflay-backend` | AE-009 (done) |
 | AE-013 | Real flight and weather providers | backend | `pflay-backend` | the owner's provider account and key |
 
 ## Backlog
@@ -46,7 +46,10 @@ Development sector (`/development`) shows all of this live.
 | AE-018 | Signed partners for hotels, trains, cars (live results and fees) | backend | needs agreements and keys |
 | AE-019 | Company-data ADR and an API so business agents write to the Business Journey | business, backend | needs an ADR first |
 | AE-031 | Business pages overflow on phones: at 500 px every `/business/*` page lays out ~587 px wide (shell or SubNav strip) and scrolls sideways | web | found while building AE-029 |
-| AE-020 | Booking data protection before real partners (ADR 0006: encryption at rest, access logs, retention, deletion) | backend | blocks going live |
+| AE-020 | Booking data protection before real partners (ADR 0006: encryption at rest, access logs, retention, deletion) | backend | blocks going live; ADR 0018 asks the same of followed segments (deletion with the account, logged admin reads) |
+| AE-034 | Live status follow-ups from the AE-009 review | backend | N1 one follower's times shape the shared sandbox feed; N2 unknown flights are never throttled; N4 booked-train cache entry per booking; N5 partial follow from a booking on a 422; N6 segments delayed > 12 h expire before landing; N7 segment order sorts offset strings; N8 `DELETE /v1/trips/segments` with no id matches trip key "segments"; N9 a trip key cannot be cleared; N10 possible validation-error log of ticket fields (check against guardrail row 1 first) |
+| AE-035 | Journey time ledger sums deleted nodes' waits (reviewer N11) | web, ios | web `app/trips/journey/JourneyTimeline.tsx` ~246 (`TimeRail`), iOS `Features/Journey/TimeLedgerCard.swift:14`; totals must skip `deleted` nodes |
+| AE-036 | Docs drift found by `pflay-docs` on 2026-12-07 | docs | CLAUDE.md's Business Plan nav omits My desk; CLAUDE.md says iOS has "the same screens"; `architecture.md` and `status-and-roadmap.md` say Profile is 07 (it is 08); status "Not built" still lists KPI measurement; investors whitepaper §10 and kickstarted status dated October; `ios-build-guide.md` ~258 sketch shows `TripStore(sample: true)`; SEC-06.10 used twice (Functions and Triage) |
 
 ## Blocked
 
@@ -75,5 +78,7 @@ _None._
 | AE-028 | Docs drift fixes: repo `abstractumx/masterpolo`, CONTRIBUTING clone path, `routeGlobe()` in `lib/routeglobe.ts`, build-output claims, data model caught up with the code, stale "Last reviewed" dates | docs | `[AE-028]` commit | 2026-11-19 |
 | AE-030 | Time cost priced through `pricing`: the cost dashboard's time line used the editable Profile rates and kept ticking after archive; free-time cards read `rates` too | web | `[AE-030]` commit | 2026-11-19 |
 | AE-033 | Explore search dates slide forward once past (`lib/searchDates.ts`): flights, hotels, trains, cars, events and Art no longer search the sample trip's past dates, which live partners reject | web | `[AE-033]` commit | 2026-12-04 |
+| AE-009 | FastAPI trip domains: trips, live_status, incidents, costs (ADR 0018: followed segments' identifiers only, deleted 12 h after arrival; incidents and costs store nothing), 16 routes, 76 tests, contract in `shared/` | backend | `[AE-009] [AE-032]` commit | 2026-12-07 |
+| AE-032 | Backend moved to `src/backend/` (ADR 0019): imports, venv, `make openapi`, CI, docs, agents and the dev board follow; `.env.example` lists every partner key | backend, infra, docs | `[AE-009] [AE-032]` commit | 2026-12-07 |
 
-Last reviewed: 2026-11-19
+Last reviewed: 2026-12-07

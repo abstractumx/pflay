@@ -26,7 +26,8 @@ committed locally with its PMO update (§4 step 6, the `pflay-pmo-update` skill)
 
 These come from `CLAUDE.md` and the ADRs. Breaking one is a failed task, however good the rest is.
 
-- **Personal data stays in the user's iCloud** (ADR 0002). The only server-side exception is bookings (ADR 0006).
+- **Personal data stays in the user's iCloud** (ADR 0002). The only server-side exceptions are bookings (ADR 0006)
+  and the identifiers of the flights and trains a user follows live, deleted 12 h after arrival (ADR 0018).
   Agents never put personal data (names, IDs, health, addresses, salaries of real people) in memory, knowledge,
   drafts in the repository or commit messages.
 - **Payment never touches PFLAY.** No card fields, no card data, no "pay here". Agents never move money, approve a

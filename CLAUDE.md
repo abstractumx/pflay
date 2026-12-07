@@ -6,14 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PFLAY: a travel app that books every leg of a trip, then runs it from a live "Command Center" (status, delays, incidents, costs). The product spec is a Claude Docs doc: https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4780c52e4 — READMEs and code comments cite its sections (e.g. "Spec: §5.11"). Read it with the Claude Docs tools, never by web-fetching.
 
-Data residency (spec §9): Sign in with Apple is the only sign-in, and personal data (Journey Timeline, documents, notes, encounters, expenses) lives in the user's CloudKit private database. PFLAY's backend holds only live status feeds, search/booking, the Stay Channel relay and push — not the personal timeline. The web app reaches iCloud via CloudKit JS.
+Data residency (spec §9): Sign in with Apple is the only sign-in, and personal data (Journey Timeline, documents, notes, encounters, expenses) lives in the user's CloudKit private database. PFLAY's backend holds only live status feeds (with the identifiers of the segments a user follows, deleted 12 h after arrival; [ADR 0018](docs/adr/0018-trip-domains-under-icloud-residency.md)), search/booking, the Stay Channel relay and push — not the personal timeline. The web app reaches iCloud via CloudKit JS.
 
 ## Current state
 
 - `apps/web/` — Next.js web app (current focus; the user chose web first, then the iOS app). Sample data only.
 - `apps/ios/` — SwiftUI iPhone app with the same screens, also on sample data.
-- `backend/` — Python 3.11 / FastAPI. Runs search and booking (see Backend below); other domains are README placeholders. `shared/api-contracts/openapi.json` is its exported contract; `infra/docker/compose.yml` has Postgres + Redis.
-- Data residency exception ([ADR 0006](docs/adr/0006-bookings-stored-server-side.md); 0005 stays reserved for CloudKit sync): bookings made through Explore are stored server-side with their travellers. **Payment never touches PFLAY**: checkout is always a redirect or deep link to the partner; never add card fields.
+- `src/backend/` — Python 3.11 / FastAPI. Runs search and booking, and the trip domains `trips`, `live_status`, `incidents` and `costs` (see Backend below); the other domains are README placeholders. `shared/api-contracts/openapi.json` is its exported contract; `infra/docker/compose.yml` has Postgres + Redis.
+- Data residency exceptions ([ADR 0006](docs/adr/0006-bookings-stored-server-side.md); 0005 stays reserved for CloudKit sync): bookings made through Explore are stored server-side with their travellers, and the identifiers of followed segments until 12 h after arrival ([ADR 0018](docs/adr/0018-trip-domains-under-icloud-residency.md)). **Payment never touches PFLAY**: checkout is always a redirect or deep link to the partner; never add card fields.
 - `apps/host-web/` (web stack not chosen) — README placeholder only.
 - Git repo, private on GitHub at `abstractumx/masterpolo` (branch `main`). Commits use the GitHub profile identity set in the repo-local git config (`ABX`, noreply email), not the global one.
 
@@ -86,13 +86,13 @@ There are no tests or lint setup yet (`PFLAYTests/`, `PFLAYUITests/` are empty p
 - Every doc update adds a line to `docs/CHANGELOG.md` and bumps that doc's "Last reviewed" date.
 - Never invent investor figures: unsourced numbers stay marked **[To validate]**, founder-only facts stay **[To complete]**.
 
-## Backend (`backend`)
+## Backend (`src/backend`)
 
 ```sh
-cd backend
+cd src/backend
 make install   # .venv (Python 3.11 from Homebrew)
 make dev       # http://localhost:8000/docs; SQLite + in-memory cache unless DATABASE_URL / REDIS_URL are set
-make test      # pytest (51 tests: every booking path, signatures, replays, scoping, hotels, trains, art)
+make test      # pytest (76 tests: every booking path, signatures, replays, scoping, hotels, trains, art, live status, incidents, receipts)
 make openapi   # then `npm run api:types` in apps/web to regenerate src/lib/api-types.ts
 ```
 
@@ -101,6 +101,7 @@ make openapi   # then `npm run api:types` in apps/web to regenerate src/lib/api-
 - Trains: searches take station ids only (`origin_id`, `destination_id`) from the directory in `domains/stations/` (`app/data/stations.json.gz`, rebuilt by `scripts/build_stations.py` from Trainline EU stations — **ODbL: a public derivative must be published under ODbL with attribution** — and Amtrak GTFS, which also gives `amtrak_timetable.json.gz`). `partners_for("trains")` = rail sandbox (eu:* stations) + Amtrak timetable (us-amtrak:*). Web: `explore/Trains.tsx`, `StationPicker.tsx` (uses `Combobox` `idle` / `noMatch`), `components/RailWatch.tsx` writes train trunk / status / incident nodes; `addNode` accepts `state: "upcoming"`. Webhook replays are ignored by partner event id.
 - Art (Services → Art, `/services/art`): art bought on a trip, never a marketplace — PFLAY hosts no listings and holds no money. Backend `mode: "art"` (sandbox gallery `integrations/mock/art.py`, `/v1/art/venues`, `ArtDetails` on Offer and Booking); web rules in `lib/art.ts` are sample data to verify; `components/ArtWatch.tsx` writes the Art expense, courier status and damage incident nodes.
 - Connect · 18+ (`/services/connect`): opt-in traveller matching on trip overlap, sample data in `lib/connect.ts`. Never claim an accuracy figure (no "99.9%"); the score is explained factor by factor. Never read, scrape or merge other dating apps — link out only. Off by default, adults only, no hotel or exact location shown.
+- Trip domains ([ADR 0018](docs/adr/0018-trip-domains-under-icloud-residency.md)): `trips` keeps only the identifiers of the segments a user follows (`trip_segments`: mode, carrier, number, service date, origin, destination, scheduled times, optional `booking_id`, opaque `trip_key`); the request schemas forbid any other field (422), a segment is deleted on request or `SEGMENT_GRACE_H` (12) hours after its arrival, and there is no trip table — never add names, seats, prices, notes or a trip title. `live_status` polls each followed service once in an in-process worker (`workers/live_status.py`), caches status and typed events per service, never per user (`/v1/live/...`). `incidents` and `costs` store nothing: classification and the EU261 estimate work on the request; receipts are read in memory and never written to disk, the database or the logs (errors never quote them), and photos are refused (415, the device sends recognised text). The sandbox status feed and the sample FX rates carry `provider.mock = true`; never present them as live.
 - Auth is a dev `X-Dev-User` header (web sends `NEXT_PUBLIC_DEV_USER`, default `dev-traveller`) until Sign in with Apple; admin routes take `X-Admin-Token`.
 - Web side: `src/lib/api.ts` (client + generated types), `/explore` (scanner pinned under the HUD bar, `sticky top-9`), `/explore/return`, `/trips/bookings[/id]`, `/admin`, `components/BookingStatus.tsx`; `ActionQueue` lists partner-changed or cancelled bookings.
 
@@ -125,4 +126,4 @@ can do the close-out or answer "where do we stand".
 
 ## Planned next (agreed order)
 
-FastAPI backend skeleton (trips, live_status, incidents, costs domains; Postgres/Redis via Docker; OpenAPI in `shared/api-contracts`) → wire the web app, then iOS, to the API (iOS with offline cache) → email trip import → real flight/weather providers (flight data provider needs the user's account and key).
+Wire the web app, then iOS, to the API (iOS with offline cache) → email trip import → real flight/weather providers (flight data provider needs the user's account and key).

@@ -46,22 +46,22 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: src/backend/pyproject.toml
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: Install
-        working-directory: backend
+        working-directory: src/backend
         run: make install
       - name: Tests
-        working-directory: backend
+        working-directory: src/backend
         run: make test
       # The exported contract and the web types must match the code (ADR 0003).
       - name: Contract is up to date
         run: |
-          make -C backend openapi
+          make -C src/backend openapi
           (cd apps/web && npm ci --no-audit --no-fund && npm run api:types)
           git diff --exit-code -- shared/api-contracts/openapi.json apps/web/src/lib/api-types.ts \
-            || { echo "::error::Run 'make openapi' in backend and 'npm run api:types' in apps/web, then commit."; exit 1; }
+            || { echo "::error::Run 'make openapi' in src/backend and 'npm run api:types' in apps/web, then commit."; exit 1; }

@@ -1,0 +1,1 @@
+Background jobs, in process for now: `reconcile.py` (open checkouts and bookings without webhooks) and `live_status.py` (followed segments' feeds, ADR 0018). Email parsing, alerts and debrief generation later.

@@ -1,6 +1,6 @@
 # Status and roadmap
 
-As of 2026-10-07: both clients demonstrate the product on sample data and the web app is the most complete, now with the Services sector and the Business sector (company planning and the operating machine, §5.17). The FastAPI backend runs its first slice, search and booking across partners (sandbox partners for every category; Duffel, Ticketmaster, Uber and Lyft adapters ready for keys; the real Amtrak timetable); Explore, Bookings and Admin use it. A voice morning assistant, SHELBY, briefs the day across the trip and every branch. Seventeen AI agents work in the repository; delivery is tracked in `PMO/`. The project is a git repository, published as the private GitHub repo `abstractumx/masterpolo`.
+As of 2026-12-07: both clients demonstrate the product on sample data and the web app is the most complete, now with the Services sector and the Business sector (company planning and the operating machine, §5.17). The FastAPI backend runs search and booking across partners (sandbox partners for every category; Duffel, Ticketmaster, Uber and Lyft adapters ready for keys; the real Amtrak timetable), which Explore, Bookings and Admin use, and the four trip domains under iCloud residency (followed segments, live status on a labelled sandbox feed, incident classification with an EU261 estimate, receipt parsing and sample currency rates), which no client calls yet. A voice morning assistant, SHELBY, briefs the day across the trip and every branch. Seventeen AI agents work in the repository; delivery is tracked in `PMO/`. The project is a git repository, published as the private GitHub repo `abstractumx/masterpolo`.
 
 ## What is built
 
@@ -65,9 +65,9 @@ Shared: one in-memory trip store; every page writes events to the timeline. One 
 
 Five tabs with Command Center, Timeline (linear, pre-§5.12), Cost, Incidents, Stay Channel, Explore, Wallet, Insights, Atlas and Profile. `Features/Booking` and `Features/Debrief` are README placeholders. Every folder now has a README stating what is there today and what comes next, and `Core/Store/` plus `Features/{Journey,Events,Pack,Archive,Emergency}/` exist as README-only placeholders for the screens still to port. Not yet ported from web: shared store, git-tree Journey Timeline with manual nodes and deletion, Events, pack and archive, declared sections, phase rail, connections and free time, alert ticker, emergency line (with nearest jail), structured incidents and status nodes, Insights computed from trip history, Atlas world map and year filter, Explore flight preview minimap, flight status header and HUD live status, Explore over the backend (hotels, trains, cars, events) and Bookings, the Services sector and the Business sector.
 
-### Backend (`backend`) — search and booking
+### Backend (`src/backend`) — search, booking and trip domains
 
-Python 3.11, FastAPI, SQLAlchemy async + Alembic, httpx. Run with `make install && make dev` in `backend/` (port 8000); `make test` runs 51 tests. SQLite and an in-memory cache by default; Postgres and Redis through `DATABASE_URL` / `REDIS_URL` and `infra/docker/compose.yml`.
+Python 3.11, FastAPI, SQLAlchemy async + Alembic, httpx. Run with `make install && make dev` in `src/backend/` (port 8000); `make test` runs 76 tests. SQLite and an in-memory cache by default; Postgres and Redis through `DATABASE_URL` / `REDIS_URL` and `infra/docker/compose.yml`.
 
 | Route | What |
 | --- | --- |
@@ -85,13 +85,28 @@ Python 3.11, FastAPI, SQLAlchemy async + Alembic, httpx. Run with `make install 
 | `GET` or `POST /v1/postbacks/{partner}` | Affiliate conversion (rides, rentals): our checkout session as `subid`, the provider's order id, final price, currency, and our fee rate, amount and status **only if the partner reports them** (never computed). Shared token per partner; replays ignored |
 | `GET /v1/admin/bookings`, `POST /v1/admin/bookings/{id}/sandbox-status` | Admin tracking (admin token); sandbox status simulation |
 | `/sandbox/{partner}/…` | Stand-in checkout, hand-off and manage pages for sandbox partners (names only, no card fields). The rides and rentals hand-off page shows the real provider link with the search filled in, then sends the postback |
+| `POST /v1/trips/segments`, `GET /v1/trips/segments?trip_key=` | Follow a flight or train live by its identifiers only (mode, carrier, number, origin, destination, scheduled times, optional opaque `trip_key`); any other field is refused (422); following the same service again updates it. List the user's followed segments ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)) |
+| `POST /v1/trips/segments/from-booking` | Follow every leg of a train booked through Explore, copying only the legs' identifiers |
+| `GET`, `DELETE /v1/trips/segments/{id}`, `DELETE /v1/trips/{trip_key}` | One followed segment; stop following it; delete every segment of a trip key. Segments are also deleted 12 h after their scheduled arrival (`SEGMENT_GRACE_H`) |
+| `GET /v1/live/segments`, `/v1/live/segments/{id}` | The user's followed segments with their current status (phase, gate or platform, belt, delays, diversion) and recent events; `provider.mock` marks the sandbox feed |
+| `POST /v1/live/segments/{id}/refresh` | Ask the feed now, at most once per `LIVE_STATUS_MIN_REFRESH_S` per service, shared by everyone following it |
+| `GET /v1/live/events?since=&trip_key=` | Recent typed status events across the user's segments, newest first: gate change, platform change, delay, cancellation, diversion, baggage belt. The client decides what reaches the timeline |
+| `POST /v1/admin/live/segments/{id}/sandbox` | Admin: make the sandbox status feed report a gate or platform change, a delay, a cancellation, a diversion or a belt (booked trains are driven through `sandbox-rail` above) |
+| `POST /v1/incidents/classify` | Status events → incident candidates: `incident`, `client_decides` (with the web rule that settles it: `gateChangeQualifies`, `railChangeQualifies`, `flightGapAlert`) or `status`. Nothing stored |
+| `POST /v1/incidents/eu261` | EU261 entitlement estimate for one disruption, labelled an estimate, not legal advice. Nothing stored |
+| `POST /v1/costs/receipts/parse` | One receipt as the request body (`text/plain`, `text/html`, `application/pdf`, up to `RECEIPT_MAX_BYTES`): merchant, date, total, currency and a category guess to confirm. Read in memory, never written to disk, the database or the logs; photos are refused (415) because the device recognises their text |
+| `GET /v1/costs/rates?base=`, `POST /v1/costs/convert` | Currency rates to convert on the device (preferred), or a conversion for one request; labelled sample rates (`provider.mock`) |
+
+Explore's first searches use the sample trip's dates; once a date is in the past it slides forward (`futureDate()` in `apps/web/src/lib/searchDates.ts`, two weeks ahead, keeping its distance from the trip day), because live partners reject past dates. `src/backend/.env.example` lists every partner key (Duffel, Ticketmaster, Uber, Lyft) and says which modes are sandbox only.
 
 A reconcile loop (in-process; arq on Redis later) checks open checkouts older than 2 minutes against the partner and refreshes bookings of partners without webhooks every 30 minutes.
+
+Trip domains ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)): the only trip data on the server is `trip_segments`, the identifiers of the segments a user follows; there is no trip table. A live status worker (in-process, `app/workers/live_status.py`) runs every `LIVE_STATUS_INTERVAL_S` (60 s): it deletes ended segments, polls each followed service once and diffs the poll against the cache (Redis or memory, per service, never per user) into typed events, a delay only when it moves by `LIVE_DELAY_STEP_MIN` (5 min). Until a flight feed is connected (AE-013) a labelled sandbox feed answers; booked trains read the rail seller's feed. `incidents` and `costs` keep nothing. No client calls these routes yet (AE-010); shapes in [data-model.md](data-model.md#followed-segments-live-status-incidents-and-costs-backend).
 
 | Category | Partner now | Live when |
 | --- | --- | --- |
 | Flights | Air sandbox; **Duffel** (offer requests, Duffel Links checkout, order webhooks) | `DUFFEL_TOKEN` + `DUFFEL_WEBHOOK_SECRET` set (test mode works) |
-| Hotels | Three sandboxes over one invented catalog, so merging is exercised: **Stays** (booking site, GIATA codes on some listings, reviews, fee reported on confirmation), **Halcyon Hotels** (chain, own brand only, richest content, fee not reported yet), **Bedbank** (renamed listings, pins shifted tens of metres, no reviews, hosted photo copies required, fee reported) | A signed hotel partner (Expedia Rapid, Booking.com Demand API, Hotelbeds…) with its affiliate or distribution agreement and keys; an adapter implements `HotelPartner` in `backend/app/integrations/hotels.py` |
+| Hotels | Three sandboxes over one invented catalog, so merging is exercised: **Stays** (booking site, GIATA codes on some listings, reviews, fee reported on confirmation), **Halcyon Hotels** (chain, own brand only, richest content, fee not reported yet), **Bedbank** (renamed listings, pins shifted tens of metres, no reviews, hosted photo copies required, fee reported) | A signed hotel partner (Expedia Rapid, Booking.com Demand API, Hotelbeds…) with its affiliate or distribution agreement and keys; an adapter implements `HotelPartner` in `src/backend/app/integrations/hotels.py` |
 | Trains | **Station directory** (44,081 European stations from Trainline EU, ODbL; 647 Amtrak stations from GTFS). **Amtrak timetable**: real trains for the date from Amtrak GTFS, direct and one change, fares at Amtrak (deep link, the traveller confirms on return). **Rail sandbox** for European pairs: generated trains between real stations, direct first, changes through a major hub, seller-hosted checkout returning ticket, coach, seat, Wallet / PDF, cancel deadline and the referral fee | A rail seller API (Trainline Partner, Rail Europe, carrier APIs) for European fares and tickets; licences for more national station sets (VIA, JR, KTX, IR…) |
 | Cars · Ride now | Rides sandbox (Uber, Lyft, Curb fares from a distance model); **Uber** (price and time estimates) and **Lyft** (cost and ETA) adapters. Deep links open the provider with pickup and drop-off coordinates filled in (geocoded with OpenStreetMap Nominatim) | `UBER_SERVER_TOKEN` or `LYFT_CLIENT_ID` + `LYFT_CLIENT_SECRET` (both need partner API access), plus the affiliate program and its postback token |
 | Cars · Rent a car | Rentals sandbox (SIXT, Hertz, Avis, Europcar, Enterprise: class, total, insurance, mileage, deposit, pickup point) | A signed rental API (CarTrawler, SIXT partner API…) and affiliate deep-link templates; the sandbox links only open the provider's home page |
@@ -114,7 +129,7 @@ CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)): on every push
 
 ### Not built
 
-Trips, live status, incidents and costs API domains; Sign in with Apple; host-web inbox; persistence on the clients; real flight status and weather providers; signed train, car and hotel partners. Business: agents writing to the Business Journey (needs the company-data ADR and an API), agents calling each other, and KPI measurement; the machine's structure, wheel and Archive stage are built, with sample data that is removed at go-live.
+Clients calling the trip domains (followed segments, live status, incidents, costs); push and Live Activities (`notifications`); Sign in with Apple; host-web inbox; persistence on the clients; real flight status and weather providers; signed train, car and hotel partners. Business: agents writing to the Business Journey (needs the company-data ADR and an API), agents calling each other, and KPI measurement; the machine's structure, wheel and Archive stage are built, with sample data that is removed at go-live.
 
 ## Roadmap
 
@@ -122,7 +137,7 @@ Engineering order agreed with the founder, mapped to the spec's product phases (
 
 ```mermaid
 flowchart LR
-  A[git init ✓] --> B[FastAPI skeleton ◐\ntrips, live_status,\nincidents, costs\nPostgres + Redis in Docker\nOpenAPI in shared/]
+  A[git init ✓] --> B[FastAPI skeleton ✓\ntrips, live_status,\nincidents, costs\nPostgres + Redis in Docker\nOpenAPI in shared/]
   B --> C[Wire web app to API\n+ CloudKit JS]
   C --> D[Wire iOS to API\n+ offline cache]
   D --> E[Email trip import]
@@ -140,8 +155,8 @@ flowchart LR
 
 | Question | Context | Blocks |
 | --- | --- | --- |
-| Which backend domains may persist what, under the iCloud rule? | Domain READMEs predate ADR 0002. Bookings are settled by ADR 0006 (server-side, travellers included); the other domains are still open | Backend models |
-| Booking data protection before real partners | ADR 0006 requires encryption at rest, admin access logging, a retention rule and account deletion for bookings | Going live with partners |
+| Which backend domains may persist what, under the iCloud rule? | Domain READMEs predate ADR 0002. Bookings are settled by ADR 0006 (server-side, travellers included); `trips`, `live_status`, `incidents` and `costs` by ADR 0018 (followed segments' identifiers until 12 h after arrival, live status per service, the rest request-scoped); `wallet`, `debrief`, `insights` and `atlas` are still open | Backend models |
+| Booking data protection before real partners | ADR 0006 requires encryption at rest, admin access logging, a retention rule and account deletion for bookings; ADR 0018 asks the same of followed segments (deletion with the account, logged admin reads), and Sign in with Apple in place of the dev header | Going live with partners |
 | Train, car and hotel partners | No self-serve sandboxes; each needs a signed partner or affiliate agreement and keys | Live results in those modes |
 | Connect · 18+ for real | Matching other people needs a server-side service holding profiles (sensitive data under GDPR: sexual orientation, intentions), age verification, moderation for reports, and an ADR amending 0002. Merging Tinder, Bumble and others is not possible without partnerships (no public APIs; scraping breaks their terms) | Live Connect |
 | Art partners and rules | Real galleries need an art partner (affiliate programmes such as Saatchi Art or Singulart, a discovery source such as Artsy) and an art shipper; the carry, sales-tax, allowance and import-VAT rules in `lib/art.ts` are sample values to verify per country. Art purchases currently count in the trip total under Art, which swamps the travel variance (a €1,840 trip shows +470% with two pieces); decide whether purchases stay inside the trip budget | Live art, cost dashboard semantics |
@@ -162,4 +177,4 @@ flowchart LR
 | Agents acting on the Business machine | Business agents read the machine and draft; the owner records their journal entries by hand because the machine has no API | Where company data lives (ADR), then a Business API the agents can write through |
 | Test runner for web and test targets for iOS | None set up; CI runs lint, types, build, the Business checks and backend tests, but no web or iOS tests | Test coverage in CI |
 
-Last reviewed: 2026-11-16
+Last reviewed: 2026-12-07

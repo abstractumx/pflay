@@ -1,1 +1,0 @@
-Expenses, receipts, budgets, variance.

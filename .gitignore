@@ -27,7 +27,7 @@ out.png
 .venv/
 __pycache__/
 *.db
-backend/media/
+src/backend/media/
 .pytest_cache/
 *.egg-info/
 

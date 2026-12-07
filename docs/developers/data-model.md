@@ -183,7 +183,7 @@ Process steps (ADR 0009): `lib/ops/design/steps/{core,front,back}.ts` (server on
 
 ## Offers and bookings (backend)
 
-Explore talks to the backend, not the store. Shapes live in `backend/app/integrations/base.py` and `backend/app/domains/booking/schemas.py`; the web types are generated from `shared/api-contracts/openapi.json` into `apps/web/src/lib/api-types.ts` (`npm run api:types`) and re-exported by `src/lib/api.ts`.
+Explore talks to the backend, not the store. Shapes live in `src/backend/app/integrations/base.py` and `src/backend/app/domains/booking/schemas.py`; the web types are generated from `shared/api-contracts/openapi.json` into `apps/web/src/lib/api-types.ts` (`npm run api:types`) and re-exported by `src/lib/api.ts`.
 
 | Shape | Fields | Notes |
 | --- | --- | --- |
@@ -201,20 +201,34 @@ On the timeline, `components/RailWatch.tsx` (mounted in `AppShell`) turns each t
 
 Car bookings also store `car_mode`, `provider`, `service_level` and PFLAY's referral fee: `fee_rate`, `commission`, `commission_currency`, `commission_status` (`pending`, `approved` or `reversed`). Fee fields are filled only from the partner's postback and stay empty until it reports them; a cancellation reverses a reported fee. Source `postback` joins `webhook`, `status_api` and `manual`.
 
-Hotels ([ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)) use their own shapes, in `backend/app/integrations/hotels.py` and `backend/app/domains/hotels/service.py`:
+Hotels ([ADR 0007](../adr/0007-hotel-search-merge-and-stay-data.md)) use their own shapes, in `src/backend/app/integrations/hotels.py` and `src/backend/app/domains/hotels/service.py`:
 
 | Shape | Fields | Notes |
 | --- | --- | --- |
 | `HotelQuery` | `place` (label), `lat`, `lon` (search point), `check_in`, `check_out`, `guests`, `rooms`, `radius_km` (default 5) | Check-out after check-in; at least one guest per room |
 | `HotelContent` | One partner's listing: `partner_ref`, `name`, `address`, `lat`, `lon`, `stars`, `review_score` (0–10), `review_count`, `description`, `amenities`, `house_rules`, `check_in_time`, `check_out_time`, `cancellation_summary`, `photos [{url, caption, credit, hosting}]`, `phone`, `codes` (e.g. `giata`) | `hosting = copy` means the partner forbids hotlinking: PFLAY serves its own copy |
 | `RoomOffer` | `room_name` (partner's wording), `room_type` (normalized, e.g. `deluxe-king`), `bed_type`, `max_occupancy`, `rooms`, `price_per_night`, `total`, `currency`, `taxes_included`, `fees_at_property`, `meal_plan`, `refundable`, `cancellation`, `available` | `room_type` groups offers from different partners side by side |
-| `HotelCard` / `HotelDetail` | Merged property: `id` (`g-<giata>` or `h-<hash>`, and it answers to every member listing), best price and its partner, partners with rooms and their from-price, distance, review score with its source; the detail adds content, photos and `sources` | Built by `merge()` in `backend/app/domains/hotels/merge.py` |
+| `HotelCard` / `HotelDetail` | Merged property: `id` (`g-<giata>` or `h-<hash>`, and it answers to every member listing), best price and its partner, partners with rooms and their from-price, distance, review score with its source; the detail adds content, photos and `sources` | Built by `merge()` in `src/backend/app/domains/hotels/merge.py` |
 | `StayDetails` | On a hotel `Offer` and `Booking` as `stay`: hotel id, name, address, position, room name and type, bed, meal plan, dates and times, nights, guests, rooms, nightly price, taxes, fees at property | Hotel bookings keep no guest names: `travellers` stays empty |
 | `HotelPhoto` | `id`, `partner_id`, `source_url`, `credit`, `content_type`, `stored` | Index of hosted photo copies (`/v1/hotels/photos/{id}`) |
 
 Hotel bookings use the same fee fields as cars, filled only from what the partner reports (in its booking webhook or later); a partner that reports later leaves them empty.
 
 Booking status: `pending` → `confirmed` → `changed` / `cancelled` / `refunded`, as the partner reports it. When a booking is confirmed, the return page also writes a `milestone` node ("Booked · …") to the timeline.
+
+## Followed segments, live status, incidents and costs (backend)
+
+[ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md). Shapes live in `src/backend/app/integrations/status.py`, `src/backend/app/domains/{trips,live_status,incidents,costs}/` and `src/backend/app/integrations/fx.py`; the web types come from the same OpenAPI export. None of them is a timeline node: the client turns what it keeps into nodes in iCloud.
+
+| Shape | Fields | Notes |
+| --- | --- | --- |
+| `Segment` (`trip_segments`) | `mode` (`flight`, `train`), `carrier`, `number`, `service_date`, `origin`, `destination` (IATA codes or station ids), `departs_at`, `arrives_at` (local ISO with offset), `trip_key`, `booking_id`, `expires_at` | The only trip data on the server; identifiers only, extra fields refused; deleted on request or 12 h after the scheduled arrival |
+| `SegmentStatus` | `phase` (`scheduled`, `departed`, `arrived`, `cancelled`, `diverted`), `departure` / `arrival` (`scheduled`, `estimated`, `actual`, `terminal`, `gate`, `platform`, `belt`), `departure_delay_min`, `arrival_delay_min`, `delay_min` (headline), `diverted_to`, `provider {id, name, mock}`, `observed_at` | Cached per service; `provider.mock` marks the sandbox feed |
+| `StatusEvent` | `kind` (`gate_change`, `platform_change`, `delay`, `cancellation`, `diversion`, `baggage_belt`), `mode`, `endpoint`, `before`, `after`, `delay_min`, `text`, `observed_at`, `provider`, `segment_id` | From diffing two polls; `segment_id` is added on read |
+| `IncidentCandidate` | `event_id`, `segment_id`, `outcome` (`incident`, `client_decides`, `status`), `kind` (the web's `IncidentKind`), `severity`, `reason`, `client_rule`, `eu261` | Suggestion only; `client_decides` names the web rule (`gateChangeQualifies`, `railChangeQualifies`, `flightGapAlert`) |
+| `Eu261Out` | `estimate: true`, `in_scope`, `scope`, `distance_km`, `band`, `eligible`, `compensation_eur`, `full_compensation_eur`, `reduced`, `reasons`, `rights`, `disclaimer` | Not legal advice; kept, if at all, on the client's incident node |
+| `ReceiptFields` | `merchant`, `date`, `total`, `currency`, `category` (the web's `CostCategory`), `category_hint`, `source`, `warnings`, `stored: false` | Guesses for the traveller to confirm before the client writes the `expense` node |
+| `RateTable` / `ConvertOut` | `base`, `as_of`, `rates`, `provider`, `note` / `to`, `items [{amount, currency, rate, converted}]`, `total` | Sample rates (`provider.mock`) until a provider is connected |
 
 ## iOS
 
@@ -233,4 +247,4 @@ Target mapping, to confirm when the sync layer is built:
 | Declarations | `Declaration` | One per section per trip; never shared unless the user attaches it |
 | Documents | `Document` | Encrypted fields; Wallet vault |
 
-Last reviewed: 2026-11-19
+Last reviewed: 2026-12-07

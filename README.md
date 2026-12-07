@@ -11,7 +11,7 @@ Product definition: https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4
 | `apps/web/` | Next.js web app, the current focus: every screen, including the Business sector |
 | `apps/ios/` | Native SwiftUI client (iOS first; Watch, Mac, visionOS, CarPlay later) |
 | `apps/host-web/` | Property-side web inbox for the Stay Channel |
-| `backend/` | Python / FastAPI API, workers and ML (Postgres + Redis) |
+| `src/backend/` | Python / FastAPI API, workers and ML (Postgres + Redis) |
 | `shared/api-contracts/` | OpenAPI spec shared by all clients |
 | `infra/`, `.github/workflows/` | Docker for local Postgres and Redis; CI (`ci.yml`) |
 | `agents/`, `.claude/` | AI agent team (engineering and business agents, skills, knowledge); see [agents/README.md](agents/README.md) |
@@ -20,4 +20,4 @@ Product definition: https://claude.ai/code/artifact/4d13ae14-6307-4e16-8993-43d4
 
 Want to collaborate? See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
-Status: web and iOS clients run on sample data; the backend runs search and booking against labelled sandbox partners (Duffel, Ticketmaster, Uber and Lyft adapters ready for keys), used by the web app's Explore, Bookings and Admin screens. Details: [docs/developers/status-and-roadmap.md](docs/developers/status-and-roadmap.md).
+Status: web and iOS clients run on sample data; the backend runs search and booking against labelled sandbox partners (Duffel, Ticketmaster, Uber and Lyft adapters ready for keys), used by the web app's Explore, Bookings and Admin screens, and the trip domains (followed segments, live status on a labelled sandbox feed, incident and cost helpers) that no client calls yet. Details: [docs/developers/status-and-roadmap.md](docs/developers/status-and-roadmap.md).

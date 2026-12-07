@@ -989,7 +989,7 @@ Next node via iCloud, critical-alert haptics only (Profile 04), complications fr
 
 ### 14.1 Backend — in progress
 
-FastAPI with Postgres and Redis (ADR 0003); the contract is exported to `shared/api-contracts/openapi.json` (`make openapi`). The search and booking slice runs: `POST /v1/search`, `POST /v1/hotels/search` and `GET /v1/hotels/{id}`, the station directory, checkout sessions, bookings, webhooks and affiliate postbacks, with labelled sandbox partners for every mode (dev auth via `X-Dev-User` until Sign in with Apple). Booking hands the user to the partner's own checkout, so the app never collects card data; see [status-and-roadmap.md](status-and-roadmap.md#backend-backend--search-and-booking). Until it exists, `Core/Networking` exposes protocols with a sample implementation, so swapping in the real client changes no views:
+FastAPI with Postgres and Redis (ADR 0003); the contract is exported to `shared/api-contracts/openapi.json` (`make openapi`). The search and booking slice runs: `POST /v1/search`, `POST /v1/hotels/search` and `GET /v1/hotels/{id}`, the station directory, checkout sessions, bookings, webhooks and affiliate postbacks, with labelled sandbox partners for every mode (dev auth via `X-Dev-User` until Sign in with Apple). Booking hands the user to the partner's own checkout, so the app never collects card data; see [status-and-roadmap.md](status-and-roadmap.md#backend-srcbackend--search-booking-and-trip-domains). The trip domains run too ([ADR 0018](../adr/0018-trip-domains-under-icloud-residency.md)): follow a segment by its identifiers only (`POST /v1/trips/segments`), read its live status and events (`/v1/live/...`, a labelled sandbox feed with `provider.mock = true` until a real provider is connected), turn events into incident candidates and an EU261 estimate (`/v1/incidents/...`), and parse a receipt's recognised text or fetch currency rates (`/v1/costs/...`; photos are read on the device with Vision and never uploaded). Until the app calls them, `Core/Networking` exposes protocols with a sample implementation, so swapping in the real client changes no views:
 
 ```swift
 protocol LiveStatusService { func status(for segment: SegmentID) async throws -> SegmentStatus }
@@ -999,10 +999,10 @@ protocol SearchService { func search(_ query: SearchQuery) -> AsyncThrowingStrea
 | Backend domain | Client use | Phase |
 | --- | --- | --- |
 | `auth` | Exchange Sign in with Apple token for a session | MVP |
-| `trips` | Register trip and segment identifiers to subscribe to live feeds (no personal timeline) | MVP |
-| `live_status` | Flight, rail, weather, bag, ground status | MVP |
-| `incidents` | Detection from feeds, EU261 entitlement | MVP |
-| `costs` | Receipt parsing fallback, currency conversion | MVP |
+| `trips` | Follow segments by their identifiers only (no names, seats, prices or notes; no personal timeline), grouped by an opaque `trip_key`; deleted on request or 12 h after arrival | MVP (running) |
+| `live_status` | Flight and rail status per followed service and typed events (gate, platform, delay, cancellation, diversion, belt); weather (WeatherKit), bag and ground status later | MVP (running, sandbox feed) |
+| `incidents` | Incident candidates from status events (buffer rules stay on the device), EU261 estimate; nothing stored | MVP (running) |
+| `costs` | Receipt fields from the text Vision recognised on the device, currency rates to convert on the device; nothing stored | MVP (running, sample rates) |
 | `notifications` | APNs and Live Activity tokens | MVP |
 | `search`, `hotels`, `stations`, `booking` | Normalized offers across partners (flights, hotels, trains, cars, events, art); hand-off to partner checkout, booking status back by webhook, postback or status API | V1 (running) |
 | `stay_channel`, `wallet` | Stay relay, pass issuing | V1 |
@@ -1144,4 +1144,4 @@ Quality guardrails (§8): crash-free sessions ≥ 99.8%, push opt-out below 10%,
 | How the iOS session token and CloudKit identity map to one user on the backend | Sign in with Apple wiring | Backend + iOS |
 | Where Services and Business live in a five-tab app (web has seven sectors) | Porting Services and Business | Founder |
 
-Last reviewed: 2026-10-07
+Last reviewed: 2026-12-07

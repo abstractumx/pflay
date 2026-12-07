@@ -10,10 +10,10 @@ changed the rule in an ADR. Each rule names where it comes from.
 
 | # | Rule | Look for | Source |
 | --- | --- | --- | --- |
-| 1 | Personal data (timeline, documents, notes, encounters, expenses) stays in the user's CloudKit private DB. Only bookings, with their travellers, are stored server-side; hotel bookings keep no guest names | new backend tables or fields holding personal data; logging of traveller details | ADR 0002, 0006, 0007 |
+| 1 | Personal data (timeline, documents, notes, encounters, expenses) stays in the user's CloudKit private DB. Server-side exceptions: bookings with their travellers (hotel bookings keep no guest names), and the identifiers of followed segments (`trip_segments`: no names, seats, prices or notes, no trip table, deleted on request or 12 h after arrival). Incidents and costs store nothing; receipts are never written to disk, DB or logs | new backend tables or fields holding personal data; extra fields on `trip_segments` or a trip table; a receipt persisted, spooled or logged; logging of traveller details | ADR 0002, 0006, 0007, 0018 |
 | 2 | Payment never touches PFLAY: checkout is the partner's redirect or deep link | card fields, card numbers, payment SDKs, "pay" forms | CLAUDE.md, ADR 0006 |
 | 3 | PFLAY's fee (`fee_rate`, `commission`, `commission_status`) is stored only as a partner postback reports it | any computed or assumed fee | CLAUDE.md · Backend |
-| 4 | Sandbox offers (`partner.mock = true`) show the Sandbox badge; sample data is labelled | a mock presented as live; unlabelled sample figures | CLAUDE.md · Backend |
+| 4 | Sandbox offers (`partner.mock = true`) show the Sandbox badge; the sandbox status feed and sample FX rates carry `provider.mock = true` and are never shown as live; sample data is labelled | a mock presented as live; unlabelled sample figures | CLAUDE.md · Backend, ADR 0018 |
 | 5 | The emergency line never dials or opens FaceTime in the demo | `tel:`, `facetime:` links that fire | CLAUDE.md · Web, spec §5.14 |
 | 6 | Declared sections (Medical, Kids, Pets, Weapons) store entries only | diagnosis, dose suggestions, weapon instructions | spec §5.13 |
 | 7 | Gaming: adults-only per-visit age gate, no bets, no operator links, help line always shown | removed gate, betting, operator URLs | CLAUDE.md · Web |

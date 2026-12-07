@@ -10,4 +10,5 @@ Timeline or in the code). Rules: `agents/CHARTER.md` §5. This folder is committ
 
 ## Memories
 
-_None yet._
+- [Autogenerate sees nothing on the dev DB](migrations-autogenerate-dev-db.md) — dev server's create_all already made the table; hand-write, check on a scratch DB
+- [Process-wide test state](test-process-globals.md) — cache and sandbox feeds outlive a test; fixture resets them; dates relative to now (never fixed), patched clocks

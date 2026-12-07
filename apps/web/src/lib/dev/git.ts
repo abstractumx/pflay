@@ -94,7 +94,7 @@ export function readRepo(): Repo {
 
 // Path prefix → area, first match wins.
 const AREAS: [string, string][] = [
-  ["apps/web/", "web"], ["apps/ios/", "ios"], ["backend/", "backend"], ["docs/", "docs"], ["PMO/", "pmo"],
+  ["apps/web/", "web"], ["apps/ios/", "ios"], ["src/backend/", "backend"], ["backend/", "backend"], ["docs/", "docs"], ["PMO/", "pmo"],
   [".claude/", "agents"], ["agents/", "agents"], ["shared/", "contract"], ["infra/", "infra"],
 ];
 export const areaOf = (file: string) => AREAS.find(([prefix]) => file.startsWith(prefix))?.[1] ?? "other";
